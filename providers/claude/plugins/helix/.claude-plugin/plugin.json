@@ -1,6 +1,6 @@
 {
   "name": "helix",
-  "version": "0.1.0",
+  "version": "0.1.0-ci-setup.20261204T193916.dac2b53",
   "description": "Agentic dev workflows — code review, brainstorming, planning, specs, ADRs, and tickets",
   "author": {
     "name": "Samsul Arefin",
