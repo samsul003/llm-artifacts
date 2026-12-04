@@ -1,2 +1,2 @@
-docs/wip/
-docs/code-review/
+docs/_*/
+node_modules/
