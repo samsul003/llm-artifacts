@@ -1,4 +1,4 @@
-# Design: helix:review-code
+# helix:review-code
 
 ## Overview
 

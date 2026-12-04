@@ -7,9 +7,6 @@ argument-hint: "review [this repo / PR #123 / local changes]"
 
 - Only the user triggers `/helix:review-code` — never re-invoke the plugin
 - Do not invoke any skill — follow these instructions directly
-- If plan mode is active, ask: `Run as manual mode (single inline pass) or switch to auto mode (press Shift+Tab)?`
-  - Manual mode: single inline pass; prepend `Note: ran as single inline pass (manual mode).` to output file
-  - Auto mode: tell the user `Press Shift+Tab to switch — I'll continue automatically once you do.` then wait; resume from step 2 without further user input
 - Follow the output format in § 6 exactly — no deviations
 - Agents launch only after the user answers `Y` to Proceed
 - Only review lines changed in this PR — discard everything else
@@ -129,10 +126,10 @@ Results scoring below the user's threshold go into a `## Dropped Findings (score
 ### 6. Record results
 
 **Output file**
-- Saved to `docs/code-review/<branch-name>.md` — if no branch name, use the review target as the filename (e.g. `local-changes`, `branch-diff`)
+- Saved to `docs/_code-review/<branch-name>.md` — if no branch name, use the review target as the filename (e.g. `local-changes`, `branch-diff`)
 - Ordered by severity (Critical first)
-- Check if `docs/code-review/` exists before creating it — only run `mkdir` if it does not
-- Check if `docs/code-review/` is already in `.gitignore` before appending — only append if it is not present
+- Check if `docs/_code-review/` exists before creating it — only run `mkdir` if it does not
+- `docs/_*/` is already in `.gitignore` — do not append anything
 - Re-runs append to the same file; duplicates skipped by Topic
 - If no results pass the threshold, file is saved with `No results above confidence threshold (<user's threshold>).`
 
@@ -161,7 +158,7 @@ PR: <PR number or N/A>
 **Suggestion:** one concrete action with a code reference — include a code block where it aids clarity; code blocks must show only the relevant diff lines, not entire functions or files
 ```
 
-Repeat the finding block (from `**Topic:**` to `**Suggestion:**`) for each finding, separated by a blank line. Do not add any other fields, paragraphs, or notes outside this structure — except the plan mode note permitted by Agent Rules.
+Repeat the finding block (from `**Topic:**` to `**Suggestion:**`) for each finding, separated by a blank line. Do not add any other fields, paragraphs, or notes outside this structure.
 
 
 ### 7. Save & post results
