@@ -125,18 +125,21 @@ The default threshold of **50** requires a minimum combination such as:
 | Severity | Confidence | Score |
 |---|---|---|
 | Critical (4) × Certain (4) | 16/16 | 100 — passes |
-| Critical (4) × Probable (3) | 12/16 | 75 — passes (at boundary) |
-| Critical (4) × Possible (2) | 8/16 | 50 — suppressed |
-| High (3) × Certain (4) | 12/16 | 75 — passes (at boundary) |
-| Medium (2) × Certain (4) | 8/16 | 50 — suppressed |
+| Critical (4) × Probable (3) | 12/16 | 75 — passes |
+| Critical (4) × Possible (2) | 8/16 | 50 — passes (at boundary) |
+| High (3) × Certain (4) | 12/16 | 75 — passes |
+| High (3) × Probable (3) | 9/16 | 56 — passes |
+| Medium (2) × Certain (4) | 8/16 | 50 — passes (at boundary) |
+| Medium (2) × Probable (3) | 6/16 | 37 — suppressed |
+| Low (1) × Certain (4) | 4/16 | 25 — suppressed |
 
-A vague hunch about a critical bug is suppressed. Only findings with strong evidence and meaningful severity survive at the default threshold.
+At the default threshold of 50, High and Medium findings with reasonable confidence surface. Speculative and low-confidence findings are suppressed.
 
 The threshold is user-configurable per run — lower it to widen the net, raise it to tighten signal.
 
 ### Severity floor
 
-A Critical+Possible finding scores 50 — below the default threshold. To prevent silent drops, Critical findings always bypass the threshold and are surfaced flagged as `⚠ Low Confidence`. High/Medium/Low findings remain gated by the threshold.
+A Critical+Speculative finding scores 25 — below the default threshold. To prevent silent drops, Critical findings always bypass the threshold and are surfaced flagged as `⚠ Low Confidence`. High/Medium/Low findings remain gated by the threshold.
 
 ---
 
