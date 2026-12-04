@@ -57,7 +57,7 @@ Use `AskUserQuestion`. Each question requires a `header` field (max 12 chars):
 
 **Call 1** (3 questions):
 - header: `Target` — What would you like to review? (options: An open PR / Local changes / Branch diff)
-- header: `Threshold` — Confidence threshold? (options: 75 — balanced / 50 — broad / 90 — strict)
+- header: `Threshold` — Confidence threshold? (options: 50 — balanced / 75 — strict / 90 — very strict)
 - header: `Output` — Review output? (options: Save & await approval / Save & post automatically) — omit if no remote, default to Save & await approval
 
 If "An open PR" was selected, ask the user to type the PR / MR number directly: `Which PR number?` — do not use AskUserQuestion for this, accept free-text input.

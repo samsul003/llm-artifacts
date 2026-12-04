@@ -55,9 +55,9 @@ Review criteria (select all that apply):
   [x] Security + a11y
 
 Confidence threshold:
-  [x] 75 — balanced, filters speculative findings
-  [ ] 50 — broad, includes uncertain findings
-  [ ] 90 — strict, near-certain only
+  [x] 50 — balanced, filters speculative findings
+  [ ] 75 — strict, near-certain and high-impact only
+  [ ] 90 — very strict, near-certain only
 
 Review output:
   [x] Save & await approval
@@ -120,7 +120,7 @@ Classic FMEA uses **Occurrence** (how often the failure happens) and **Detection
 
 ## Threshold Design
 
-The default threshold of **75** requires a minimum combination such as:
+The default threshold of **50** requires a minimum combination such as:
 
 | Severity | Confidence | Score |
 |---|---|---|
