@@ -29,6 +29,12 @@ claude plugin marketplace add samsul003/llm-artifacts
 claude plugin install helix@llm-artifacts
 ```
 
+## Update
+
+```bash
+claude plugin update helix@llm-artifacts
+```
+
 ## Development
 
 Clone the repo to contribute or develop plugins locally:

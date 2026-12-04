@@ -57,7 +57,7 @@ Use `AskUserQuestion`. Each question requires a `header` field (max 12 chars):
 
 **Call 1** (3 questions):
 - header: `Target` — What would you like to review? (options: An open PR / Local changes / Branch diff)
-- header: `Threshold` — Confidence threshold? (options: 50 — broad / 75 — balanced / 90 — strict)
+- header: `Threshold` — Confidence threshold? (options: 75 — balanced / 50 — broad / 90 — strict)
 - header: `Output` — Review output? (options: Save & await approval / Save & post automatically) — omit if no remote, default to Save & await approval
 
 If "An open PR" was selected, ask the user to type the PR / MR number directly: `Which PR number?` — do not use AskUserQuestion for this, accept free-text input.
@@ -80,6 +80,11 @@ Launch worker agents #1–3 in parallel based on active criteria:
 | Coordinator #4 | Cross-finding correlation, escalation, deduplication (runs after workers) |
 
 If one area in a pair is inactive, the paired worker reviews the remaining area only. If both areas in a pair are inactive, skip that worker entirely.
+
+Each worker must, before reporting a finding:
+- Read the exact lines referenced — no pattern-matching without reading the code
+- Trace the full call chain relevant to the concern within the diff
+- If the chain cannot be completed from the diff alone, assign confidence Possible (2) or lower
 
 Wait for all active workers to complete before proceeding.
 
@@ -151,9 +156,9 @@ PR: <PR number or N/A>
 
 **File:** src/auth/token.ts:42
 
-**Concern:** ...
+**Concern:** exact file paths, line numbers, type signatures, the trigger condition, and why existing code does not prevent it — no hedging, no "could potentially", no summaries
 
-**Suggestion:** ...
+**Suggestion:** one concrete action with a code reference — include a code block where it aids clarity; code blocks must show only the relevant diff lines, not entire functions or files
 ```
 
 Repeat the finding block (from `**Topic:**` to `**Suggestion:**`) for each finding, separated by a blank line. Do not add any other fields, paragraphs, or notes outside this structure — except the plan mode note permitted by Agent Rules.
@@ -165,4 +170,4 @@ Save the output file immediately — the user already consented at `Proceed`. Th
 
 - Save & await approval: print the file path and stop. Post only when the user explicitly asks.
 - Save & post automatically: post each result as an inline PR comment immediately after saving.
-- When posting: use the Topic text as the comment heading — omit the `### N.` number prefix.
+- When posting: use the value of the `**Topic:**` field as the comment heading (e.g. `**Topic:** Null check missing on user.id` → heading `Null check missing on user.id`). Post all remaining fields (`**Severity:**`, `**File:**`, `**Concern:**`, `**Suggestion:**`) verbatim beneath it — do not remove or rename any field label.
