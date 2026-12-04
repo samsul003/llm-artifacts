@@ -10,10 +10,10 @@ A public GitHub repository serving as a distributable marketplace for LLM toolin
 
 ```
 llm-artifacts/
+├── .claude-plugin/
+│   └── marketplace.json
 ├── claude/
 │   └── plugins/
-│       ├── .claude-plugin/
-│       │   └── marketplace.json
 │       └── helix/
 ├── openai/           ← future
 └── gemini/           ← future
@@ -23,7 +23,7 @@ llm-artifacts/
 
 ```bash
 # 1. Register as a Claude Code marketplace (once)
-claude plugin marketplace add github:samsul003/llm-artifacts --name llm-artifacts
+claude plugin marketplace add samsul003/llm-artifacts
 
 # 2. Install plugins
 claude plugin install helix@llm-artifacts
