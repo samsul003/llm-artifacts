@@ -2,18 +2,22 @@
   "name": "llm-artifacts",
   "version": "1.0.0",
   "description": "Distributable marketplace for LLM tooling — plugins, skills, and future tooling for other LLM providers.",
+  "type": "module",
   "private": true,
   "scripts": {
-    "prepare": "husky"
+    "prepare": "husky",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=26"
   },
   "author": "Samsul Arefin",
   "license": "MIT",
   "devDependencies": {
     "@commitlint/cli": "^20.5.3",
     "@commitlint/config-conventional": "^20.5.3",
-    "husky": "^9.1.7"
+    "husky": "^9.1.7",
+    "prettier": "^3.10.2"
   }
 }
