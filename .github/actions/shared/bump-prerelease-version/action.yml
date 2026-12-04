@@ -30,6 +30,7 @@ runs:
         COMMIT_SHA: ${{ inputs.commit-sha }}
         GH_TOKEN: ${{ inputs.github-token }}
       run: |
+        set -x
         TIMESTAMP=$(date -u +%Y%m%dT%H%M%S)
         SHORT_SHA="${COMMIT_SHA:0:7}"
 
@@ -58,6 +59,7 @@ runs:
           # create annotated tag at current commit
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git tag -a "$TAG" -m "prerelease: $PLUGIN $PRERELEASE"
           git push origin "$TAG"
 
