@@ -7,6 +7,10 @@ argument-hint: "review [this repo / PR #123 / local changes]"
 
 - Only the user triggers `/helix:review-code` — never re-invoke the plugin
 - Do not invoke any skill — follow these instructions directly
+- If plan mode is active, ask: `Run as manual mode (single inline pass) or press Shift+Tab to switch to auto mode?`
+  - Manual mode: single inline pass; prepend `Note: ran as single inline pass (manual mode).` to output file
+  - Auto mode: wait for user to switch, then continue from step 2
+- Follow the output format in § 6 exactly — no deviations
 - Agents launch only after the user answers `Y` to Proceed
 - Only review lines changed in this PR — discard everything else
 - Only read diffs and post review comments
@@ -128,15 +132,32 @@ Results scoring below the user's threshold go into a `## Dropped Findings (score
 - Re-runs append to the same file; duplicates skipped by Topic
 - If no results pass the threshold, file is saved with `No results above confidence threshold (<user's threshold>).`
 
-**Result format**
+**Output format**
 
-Each finding uses this structure — no numbered prefix on Topic:
+The output file must follow this structure exactly — one field per line, no collapsing fields onto a single line, no extra paragraphs:
 
-**Topic:** clear, precise, short headline
+```markdown
+# Code Review — <branch-name>
+
+Reviewer: <git config user.name>
+Date: <YYYY-MM-DD>
+Ticket: <ticket id or N/A>
+PR: <PR number or N/A>
+
+---
+
+**Topic:** Topic headline
+
 **Severity:** Critical / High / Medium / Low
-**File:** file path and line number (e.g. `src/auth/token.ts:42`)
-**Concern:** dense and technical: file paths, line numbers, type annotations, code references. No filler.
-**Suggestion:** dense and direct: concrete next step with code references. No filler.
+
+**File:** src/auth/token.ts:42
+
+**Concern:** ...
+
+**Suggestion:** ...
+```
+
+Repeat the finding block (from `**Topic:**` to `**Suggestion:**`) for each finding, separated by a blank line. Do not add any other fields, paragraphs, or notes outside this structure — except the plan mode note permitted by Agent Rules.
 
 
 ### 7. Save & post results
