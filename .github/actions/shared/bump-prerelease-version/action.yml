@@ -1,0 +1,52 @@
+name: bump-prerelease-version
+description: Set a prerelease version in plugin.json based on branch name, timestamp, and commit SHA
+
+inputs:
+  plugin-names:
+    description: Space-separated list of plugin names
+    required: true
+  plugins-path:
+    description: Path prefix for plugins (e.g. providers/claude/plugins)
+    required: true
+  branch:
+    description: Current branch name
+    required: true
+  commit-sha:
+    description: Full commit SHA
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: bump
+      shell: bash
+      env:
+        PLUGIN_NAMES: ${{ inputs.plugin-names }}
+        PLUGINS_PATH: ${{ inputs.plugins-path }}
+        BRANCH: ${{ inputs.branch }}
+        COMMIT_SHA: ${{ inputs.commit-sha }}
+      run: |
+        SANITIZED=$(echo "$BRANCH" | sed 's|/|-|g')
+        TIMESTAMP=$(date -u +%Y%m%dT%H%M%S)
+        SHORT_SHA="${COMMIT_SHA:0:7}"
+
+        for PLUGIN in $PLUGIN_NAMES; do
+          JSON="$PLUGINS_PATH/$PLUGIN/.claude-plugin/plugin.json"
+          if [ ! -f "$JSON" ]; then continue; fi
+
+          BASE=$(jq -r '.version | split("-")[0]' "$JSON")
+          PRERELEASE="$BASE-$SANITIZED.$TIMESTAMP.$SHORT_SHA"
+          node --experimental-strip-types .github/scripts/set-plugin-version.ts "$JSON" "$PRERELEASE"
+          echo "bumped $PLUGIN to $PRERELEASE"
+        done
+
+    - name: commit
+      shell: bash
+      env:
+        PLUGINS_PATH: ${{ inputs.plugins-path }}
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "github-actions[bot]@users.noreply.github.com"
+        git add "$PLUGINS_PATH/*/.claude-plugin/plugin.json"
+        git diff --cached --quiet || git commit -m "chore: bump prerelease versions [skip ci]"
+        git push

@@ -1,0 +1,27 @@
+name: detect-changed-plugins
+description: Detect which plugins changed between HEAD~1 and HEAD
+
+inputs:
+  plugins-path:
+    description: Path prefix for plugins (e.g. providers/claude/plugins)
+    required: true
+
+outputs:
+  names:
+    description: Space-separated list of changed plugin names
+    value: ${{ steps.detect.outputs.names }}
+
+runs:
+  using: composite
+  steps:
+    - name: detect
+      id: detect
+      shell: bash
+      env:
+        PLUGINS_PATH: ${{ inputs.plugins-path }}
+      run: |
+        CHANGED=$(git diff --name-only HEAD~1 HEAD \
+          | grep "^$PLUGINS_PATH/" \
+          | sed "s|$PLUGINS_PATH/\([^/]*\)/.*|\1|" \
+          | sort -u | tr '\n' ' ')
+        echo "names=$CHANGED" >> $GITHUB_OUTPUT

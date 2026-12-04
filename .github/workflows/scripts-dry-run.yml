@@ -1,0 +1,42 @@
+name: scripts-dry-run
+
+# Runs on every PR to main and on merge to main.
+# Asserts CI scripts produce correct output — blocks merge if they are broken.
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+jobs:
+  scripts-dry-run:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: config
+        id: config
+        uses: ./.github/actions/claude-config
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ steps.config.outputs.node-version }}
+
+      - name: dry-run bump-release-version
+        run: |
+          assert() { [ "$1" = "$2" ] || { echo "FAIL: expected $2, got $1"; exit 1; } }
+          assert "$(node --experimental-strip-types .github/scripts/bump-release-version.ts 0.1.0 patch)" "0.1.1"
+          assert "$(node --experimental-strip-types .github/scripts/bump-release-version.ts 0.1.0 minor)" "0.2.0"
+          assert "$(node --experimental-strip-types .github/scripts/bump-release-version.ts 0.1.0 major)" "1.0.0"
+
+      - name: dry-run set-plugin-version
+        run: |
+          # pick any plugin.json — plugin-agnostic, works as new plugins are added
+          PLUGIN_JSON=$(find providers -name "plugin.json" | head -1)
+          cp "$PLUGIN_JSON" /tmp/plugin-test.json
+          node --experimental-strip-types .github/scripts/set-plugin-version.ts /tmp/plugin-test.json 0.2.0
+          VERSION=$(jq -r '.version' /tmp/plugin-test.json)
+          [ "$VERSION" = "0.2.0" ] || { echo "FAIL: expected 0.2.0, got $VERSION"; exit 1; }

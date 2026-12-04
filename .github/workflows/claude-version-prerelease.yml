@@ -1,0 +1,71 @@
+name: version-prerelease
+
+# Runs on every branch push except main.
+# Bumps plugin.json to a prerelease version (branch + timestamp + sha) for any plugin that changed.
+on:
+  push:
+    branches:
+      - "**"
+      - "!main"
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      plugins: ${{ steps.plugins.outputs.matrix }}
+      plugins-path: ${{ steps.config.outputs.plugins-path }}
+      node-version: ${{ steps.config.outputs.node-version }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # required for tag-based diff
+
+      - name: config
+        id: config
+        uses: ./.github/actions/claude-config
+
+      - name: detect changed plugins
+        id: plugins
+        env:
+          PLUGINS_PATH: ${{ steps.config.outputs.plugins-path }}
+        run: |
+          # diff against last release tag; fall back to initial commit if no tag exists
+          LAST_TAG=$(git tag --list "**/v*" --sort=-version:refname | head -1)
+          if [ -z "$LAST_TAG" ]; then
+            DIFF_BASE="$(git rev-list --max-parents=0 HEAD)"
+          else
+            DIFF_BASE="$LAST_TAG"
+          fi
+          CHANGED=$(git diff --name-only "$DIFF_BASE"..HEAD \
+            | grep "^$PLUGINS_PATH/" \
+            | sed "s|$PLUGINS_PATH/\([^/]*\)/.*|\1|" \
+            | sort -u | jq -R -s -c 'split("\n") | map(select(length > 0))')
+          echo "matrix=$CHANGED" >> $GITHUB_OUTPUT
+
+  bump-prerelease:
+    needs: detect
+    if: needs.detect.outputs.plugins != '[]' # skip if no plugins changed
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      matrix:
+        plugin: ${{ fromJson(needs.detect.outputs.plugins) }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ needs.detect.outputs.node-version }}
+
+      - name: bump prerelease version
+        uses: ./.github/actions/shared/bump-prerelease-version
+        with:
+          plugin-names: ${{ matrix.plugin }}
+          plugins-path: ${{ needs.detect.outputs.plugins-path }}
+          branch: ${{ github.ref_name }}
+          commit-sha: ${{ github.sha }}

@@ -1,0 +1,79 @@
+name: version-release
+
+# Runs on merge to main.
+# Derives semver bump from conventional commits, writes final version to plugin.json, and creates a GitHub Release.
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      plugins: ${{ steps.plugins.outputs.matrix }}
+      plugins-path: ${{ steps.config.outputs.plugins-path }}
+      node-version: ${{ steps.config.outputs.node-version }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # required for tag-based diff and commit log
+
+      - name: config
+        id: config
+        uses: ./.github/actions/claude-config
+
+      - name: detect changed plugins
+        id: plugins
+        env:
+          PLUGINS_PATH: ${{ steps.config.outputs.plugins-path }}
+        run: |
+          # diff against last release tag; fall back to initial commit if no tag exists
+          LAST_TAG=$(git tag --list "**/v*" --sort=-version:refname | head -1)
+          if [ -z "$LAST_TAG" ]; then
+            DIFF_BASE="$(git rev-list --max-parents=0 HEAD)"
+          else
+            DIFF_BASE="$LAST_TAG"
+          fi
+          CHANGED=$(git diff --name-only "$DIFF_BASE"..HEAD \
+            | grep "^$PLUGINS_PATH/" \
+            | sed "s|$PLUGINS_PATH/\([^/]*\)/.*|\1|" \
+            | sort -u | jq -R -s -c 'split("\n") | map(select(length > 0))')
+          echo "matrix=$CHANGED" >> $GITHUB_OUTPUT
+
+  release:
+    needs: detect
+    if: needs.detect.outputs.plugins != '[]' # skip if no plugins changed
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      matrix:
+        plugin: ${{ fromJson(needs.detect.outputs.plugins) }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ needs.detect.outputs.node-version }}
+
+      - run: npm ci
+
+      - name: bump version
+        id: version
+        uses: ./.github/actions/shared/bump-release-version
+        with:
+          plugin-name: ${{ matrix.plugin }}
+          plugins-path: ${{ needs.detect.outputs.plugins-path }}
+
+      - name: create release
+        uses: ./.github/actions/shared/create-release
+        with:
+          plugin-name: ${{ matrix.plugin }}
+          plugins-path: ${{ needs.detect.outputs.plugins-path }}
+          version: ${{ steps.version.outputs.version }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
