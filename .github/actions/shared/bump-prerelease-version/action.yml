@@ -50,7 +50,7 @@ runs:
           # delete previous prerelease release + tag for this branch (keep only latest)
           PREV_TAG=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 50 \
             | awk '{print $3}' \
-            | grep "^$PLUGIN--v.*-$BRANCH\." \
+            | { grep "^$PLUGIN--v.*-$BRANCH\." || true; } \
             | head -1)
           if [ -n "$PREV_TAG" ]; then
             gh release delete "$PREV_TAG" --yes --cleanup-tag || true
