@@ -1,0 +1,148 @@
+---
+description: "Guided code review with configurable criteria, parallel workers, and confidence scoring"
+argument-hint: "review [this repo / PR #123 / local changes]"
+---
+
+## Agent Rules
+
+- Only the user triggers `/helix:review-code` — never re-invoke the plugin
+- Do not invoke any skill — follow these instructions directly
+- Agents launch only after the user answers `Y` to Proceed
+- Only review lines changed in this PR — discard everything else
+- Only read diffs and post review comments
+- Never post to PR without explicit user consent
+- Code pushes are forbidden without explicit user consent
+- Merging a PR is forbidden
+- Closing a PR is forbidden
+
+---
+
+## Code Review Criteria
+
+Use these criteria when reviewing. If `.claude/code-review.md` exists in the repo root, include its rules alongside — never instead of — these defaults.
+
+| Focus area | What agents look for |
+|---|---|
+| Correctness | null/undefined access, off-by-one, wrong conditionals, unhandled edge cases, missing try/catch, unhandled promise rejections, swallowed errors, `any` escapes, unsafe casts, missing null checks |
+| Test coverage | untested branches, missing assertions, missing coverage of changed logic, tests asserting implementation over behaviour |
+| Design & principles | SRP violations, DRY (reuse existing code), tight coupling, leaky abstractions, codebase pattern deviations, nested ternaries, OOP (broken encapsulation, mutable shared state, god classes), FP (side effects in pure functions, mutating arguments), breaking API contracts, missing deprecation paths |
+| Performance | unnecessary loops, repeated expensive calls, N+1 queries, missing memoisation, blocking operations, TOCTOU bugs, shared mutable state across async boundaries |
+| Security | injection, hardcoded secrets, exposed credentials, missing input validation, missing auth checks, unsafe deserialization, insecure dependencies |
+| a11y | missing ARIA labels, non-keyboard-navigable elements, missing alt text, insufficient color contrast |
+
+---
+
+## Execution Flow
+
+### 1. Detect git host
+Run `git remote get-url origin` and infer the host:
+- GitHub → `gh`
+- GitLab → `glab`
+- Bitbucket → REST API
+
+If no remote is configured, proceed in local-only mode — skip PR-related options and do not attempt to post findings. If a remote is detected but the user is not authenticated, stop and show: `Not authenticated with <host>. Please authenticate and try again.`
+
+Run `git config user.name` to get the reviewer name for the output file.
+
+Check for `.claude/code-review.md` in the repo root. If found, read it and:
+- Include its rules in the instructions of agents whose criteria the user selects in step 2
+- Check for a `critical-paths:` block listing high-criticality file paths or directories. If present, instruct agents to bump severity one level (up to Critical) for any finding whose file matches a listed path.
+
+### 2. Interactive walkthrough
+Use `AskUserQuestion`. Each question requires a `header` field (max 12 chars). Use two calls:
+
+**Call 1** (3 questions):
+- header: `Target` — What would you like to review? (options: An open PR / Local changes / Branch diff)
+- header: `Threshold` — Confidence threshold? (options: 50 — broad / 75 — balanced / 90 — strict)
+- header: `Output` — Review output? (options: Save & await approval / Save & post automatically) — omit if no remote, default to Save & await approval
+
+**Call 2** — only if "An open PR" was selected:
+- header: `PR Number` — Which PR number?
+
+**Call 3** (criteria, multiSelect: true):
+- header: `Criteria` — Which criteria? (options: All / Correctness + Tests / Design & Perf / Security + a11y)
+
+Do not ask for any of these again after proceeding.
+
+### 3. Run worker agents
+If the user selected `All`, treat all criteria as active. Otherwise use only the selected criteria.
+
+Launch worker agents #1–3 in parallel based on active criteria:
+
+| Agent | Focus areas |
+|-------|-------------|
+| Worker #1 | Correctness + Test coverage |
+| Worker #2 | Design & principles + Performance |
+| Worker #3 | Security + a11y |
+| Coordinator #4 | Cross-finding correlation, escalation, deduplication (runs after workers) |
+
+If one area in a pair is inactive, the paired worker reviews the remaining area only. If both areas in a pair are inactive, skip that worker entirely.
+
+Wait for all active workers to complete before proceeding.
+
+### 4. Coordinate findings
+
+Spawn coordinator #4 as a separate agent with all findings from workers #1–3 passed as input. The coordinator does not read the diff — findings only.
+
+- Merge findings referring to the same issue — take the highest severity and confidence of the group
+- Lower confidence on contradicting findings
+- For cross-worker patterns indicating a higher-severity issue: send a targeted re-verification prompt to the relevant worker(s). Workers re-examine only that concern in the diff. Each finding may be escalated once — accept the result as final.
+
+Coordinator output is the final finding list. Discard worker findings.
+
+### 5. Score results
+Score each result on two axes — **Severity** and **Confidence**.
+
+**Severity** (impact if real):
+
+| Severity | Criteria |
+|---|---|
+| Critical (4) | Data loss, security breach, crash in production path |
+| High (3) | Incorrect behaviour in common path, auth bypass, data exposure |
+| Medium (2) | Incorrect behaviour in edge case, performance degradation |
+| Low (1) | Style, maintainability, minor inefficiency |
+
+**Confidence** (certainty the issue exists) — you must cite the required evidence before assigning:
+
+| Confidence | Criteria | Required evidence |
+|---|---|---|
+| Certain (4) | Specific file + line + full evidence chain, reproducible with no assumptions | File path + line + exact trigger condition + why no existing code prevents it |
+| Probable (3) | Specific file + line identified, one assumption required | File path + line + the one assumption being made |
+| Possible (2) | Pattern matched, no full trace, could be false positive | Pattern matched + why a false positive is plausible |
+| Speculative (1) | Heuristic match only, no specific location, requires context outside the diff | Heuristic matched — no location required |
+
+Do not assign a confidence level if you cannot satisfy its required evidence.
+
+**Score:** `(severity × confidence) / 16 × 100`
+
+Results scoring below the user's threshold go into a `## Dropped Findings (score < <user's threshold> threshold)` section at the bottom of the output file. One exception:
+- Always surface **Critical** severity findings regardless of score. Flag them with `⚠ Low Confidence` in the output so the reviewer knows manual verification is required.
+
+### 6. Record results
+
+**Output file**
+- Saved to `docs/code-review/<branch-name>.md` — if no branch name, use the review target as the filename (e.g. `local-changes`, `branch-diff`)
+- Ordered by severity (Critical first)
+- Check if `docs/code-review/` exists before creating it — only run `mkdir` if it does not
+- Check if `docs/code-review/` is already in `.gitignore` before appending — only append if it is not present
+- Re-runs append to the same file; duplicates skipped by Topic
+- If no results pass the threshold, file is saved with `No results above confidence threshold (<user's threshold>).`
+
+**Result format**
+
+Each finding uses this structure — no numbered prefix on Topic:
+
+**Topic:** clear, precise, short headline
+**Severity:** Critical / High / Medium / Low
+**File:** file path and line number (e.g. `src/auth/token.ts:42`)
+**Concern:** dense and technical: file paths, line numbers, type annotations, code references. No filler.
+**Suggestion:** dense and direct: concrete next step with code references. No filler.
+
+
+### 7. Save & post results
+
+Save the output file immediately — the user already consented at `Proceed`. Then act on the output option selected in the walkthrough:
+
+- Save & await approval: print the file path and stop. Post only when the user explicitly asks.
+- Save & post automatically: post each result as an inline PR comment immediately after saving.
+- When posting: use the Topic text as the comment heading — omit the `### N.` number prefix.

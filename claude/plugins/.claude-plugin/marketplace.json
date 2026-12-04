@@ -1,0 +1,14 @@
+{
+  "name": "llm-artifacts",
+  "description": "Claude Code plugins for agentic dev workflows — authored by Samsul Arefin",
+  "owner": {
+    "name": "Samsul Arefin",
+    "email": "samsul003@users.noreply.github.com"
+  },
+  "plugins": [
+    {
+      "name": "helix",
+      "source": "./helix"
+    }
+  ]
+}
