@@ -30,7 +30,6 @@ runs:
         COMMIT_SHA: ${{ inputs.commit-sha }}
         GH_TOKEN: ${{ inputs.github-token }}
       run: |
-        set -x
         TIMESTAMP=$(date -u +%Y%m%dT%H%M%S)
         SHORT_SHA="${COMMIT_SHA:0:7}"
 

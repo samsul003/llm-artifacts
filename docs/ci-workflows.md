@@ -11,6 +11,7 @@
 - [Dry-Run: CI](#dry-run-ci)
 - [Workflows](#workflows)
 - [Branch Protection](#branch-protection)
+- [Debugging](#debugging)
 - [Open Questions](#open-questions)
 
 ---
@@ -179,5 +180,21 @@ These constraints must be configured in GitHub repo settings → Branches → `m
 | Allow deletions                 | Disable                                                                       |
 
 Without these, anyone can push directly to `main` and trigger the release workflow unintentionally.
+
+---
+
+## Debugging
+
+**Diagnosing shell step failures**
+
+When a `run` step exits with a non-zero code and the logs don't show which command failed, add `set -x` at the top of the block. This traces every command and its arguments to stdout before executing it — the last traced line before the exit is the failing command.
+
+```bash
+run: |
+  set -x
+  # ... rest of script
+```
+
+Remove `set -x` once the issue is resolved — it leaks environment variable values into logs.
 
 ---
