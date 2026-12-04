@@ -39,7 +39,7 @@ The plugin prefix is not required by the CI trigger — any branch except `main`
 
 ## Prerelease Version Format
 
-Each push to a feature branch auto-writes this version to the plugin's `plugin.json`:
+On each feature branch push, CI computes this version, patches a workspace copy of `plugin.json`, and publishes it as a GitHub prerelease asset — without modifying the branch:
 
 ```
 <base-version>-<sanitized-branch>.<timestamp>.<short-sha>

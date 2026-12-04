@@ -90,7 +90,7 @@ Workflow usage:
 | -------------------------------- | -------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------- |
 | `claude-config`                  | —                                                        | `plugins-path`, `node-version` | Claude-specific config                                                                                  |
 | `shared/detect-changed-plugins`  | `plugins-path`                                           | `names` (space-separated)      | Detect which plugins changed since the last release tag — falls back to initial commit if no tag exists |
-| `shared/bump-prerelease-version` | `plugin-names`, `plugins-path`, `branch`, `commit-sha`   | —                              | Set prerelease version in `plugin.json`                                                                 |
+| `shared/bump-prerelease-version` | `plugin-names`, `plugins-path`, `branch`, `commit-sha`, `github-token` | — | Patch a workspace copy of `plugin.json`, create annotated tag, create GitHub prerelease with patched `plugin.json` as asset — without modifying the branch |
 | `shared/bump-release-version`    | `plugin-name`, `plugins-path`                            | `version`                      | Derive semver bump, write final version                                                                 |
 | `shared/create-release`          | `plugin-name`, `plugins-path`, `version`, `github-token` | —                              | Commit, tag, create GitHub Release                                                                      |
 

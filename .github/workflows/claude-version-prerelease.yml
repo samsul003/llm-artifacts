@@ -69,3 +69,4 @@ jobs:
           plugins-path: ${{ needs.detect.outputs.plugins-path }}
           branch: ${{ github.ref_name }}
           commit-sha: ${{ github.sha }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
