@@ -76,7 +76,7 @@ Each finding is scored on two independent axes: **Severity** and **Confidence**.
 Score = (Severity × Confidence) / 16 × 100
 ```
 
-The denominator `16` is the maximum possible product (4 × 4), normalizing the result to a 0–100 percentage. Findings below the user's threshold (default: 75) are discarded.
+The denominator `16` is the maximum possible product (4 × 4), normalizing the result to a 0–100 percentage. Findings below the user's threshold (default: 50) are discarded.
 
 ### Severity (impact if real)
 
@@ -108,7 +108,7 @@ The model is a **2-axis likelihood × impact matrix**, closest in structure to I
 | Axis count | 3 | 2 | 2 |
 | Scale | 1–10 each | 1–5 each | 1–4 each |
 | Output range | 1–1,000 | 1–25 | 0–100% |
-| Threshold filter | None | Zone-based | Yes (default 75%) |
+| Threshold filter | None | Zone-based | Yes (default 50%) |
 
 ### Why Confidence instead of Occurrence or Detection?
 
