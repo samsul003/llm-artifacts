@@ -46,7 +46,7 @@ What would you like to review?
   [ ] Local changes      (staged + unstaged)
   [ ] Branch diff        (vs. main)
 
-  PR number: [123]     (shown only if An open PR is selected)
+  (if An open PR: free-text follow-up asks for the PR / MR number)
 
 Review criteria (select all that apply):
   [x] All

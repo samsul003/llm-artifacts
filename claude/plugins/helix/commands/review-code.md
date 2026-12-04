@@ -7,9 +7,9 @@ argument-hint: "review [this repo / PR #123 / local changes]"
 
 - Only the user triggers `/helix:review-code` — never re-invoke the plugin
 - Do not invoke any skill — follow these instructions directly
-- If plan mode is active, ask: `Run as manual mode (single inline pass) or press Shift+Tab to switch to auto mode?`
+- If plan mode is active, ask: `Run as manual mode (single inline pass) or switch to auto mode (press Shift+Tab)?`
   - Manual mode: single inline pass; prepend `Note: ran as single inline pass (manual mode).` to output file
-  - Auto mode: wait for user to switch, then continue from step 2
+  - Auto mode: tell the user `Press Shift+Tab to switch — I'll continue automatically once you do.` then wait; resume from step 2 without further user input
 - Follow the output format in § 6 exactly — no deviations
 - Agents launch only after the user answers `Y` to Proceed
 - Only review lines changed in this PR — discard everything else
@@ -41,7 +41,7 @@ Use these criteria when reviewing. If `.claude/code-review.md` exists in the rep
 ### 1. Detect git host
 Run `git remote get-url origin` and infer the host:
 - GitHub → `gh`
-- GitLab → `glab`
+- GitLab → check for `glab` CLI first; if not installed, check for a GitLab MCP server; use whichever is available
 - Bitbucket → REST API
 
 If no remote is configured, proceed in local-only mode — skip PR-related options and do not attempt to post findings. If a remote is detected but the user is not authenticated, stop and show: `Not authenticated with <host>. Please authenticate and try again.`
@@ -53,17 +53,16 @@ Check for `.claude/code-review.md` in the repo root. If found, read it and:
 - Check for a `critical-paths:` block listing high-criticality file paths or directories. If present, instruct agents to bump severity one level (up to Critical) for any finding whose file matches a listed path.
 
 ### 2. Interactive walkthrough
-Use `AskUserQuestion`. Each question requires a `header` field (max 12 chars). Use two calls:
+Use `AskUserQuestion`. Each question requires a `header` field (max 12 chars):
 
 **Call 1** (3 questions):
 - header: `Target` — What would you like to review? (options: An open PR / Local changes / Branch diff)
 - header: `Threshold` — Confidence threshold? (options: 50 — broad / 75 — balanced / 90 — strict)
 - header: `Output` — Review output? (options: Save & await approval / Save & post automatically) — omit if no remote, default to Save & await approval
 
-**Call 2** — only if "An open PR" was selected:
-- header: `PR Number` — Which PR number?
+If "An open PR" was selected, ask the user to type the PR / MR number directly: `Which PR number?` — do not use AskUserQuestion for this, accept free-text input.
 
-**Call 3** (criteria, multiSelect: true):
+**Call 2** (criteria, multiSelect: true):
 - header: `Criteria` — Which criteria? (options: All / Correctness + Tests / Design & Perf / Security + a11y)
 
 Do not ask for any of these again after proceeding.
