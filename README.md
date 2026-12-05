@@ -2,9 +2,21 @@
 
 A public GitHub repository serving as a distributable marketplace for LLM tooling — plugins, skills, and future tooling for other LLM providers. Provider-namespaced so each provider's tooling stays isolated.
 
+## Table of Contents
+
+- [Providers](#providers)
+- [Structure](#structure)
+- [Install](#install)
+- [Update](#update)
+- [Versioning](docs/plugin-versioning.md)
+- [Testing a prerelease build](#testing-a-prerelease-build)
+- [CI workflows](docs/ci-workflows.md)
+- [Development](#development)
+- [Contributing](#contributing)
+
 ## Providers
 
-- [Claude](claude/README.md) — Claude Code plugins and skills
+- [Claude](providers/claude/README.md) — Claude Code plugins and skills
 
 ## Structure
 
@@ -12,11 +24,12 @@ A public GitHub repository serving as a distributable marketplace for LLM toolin
 llm-artifacts/
 ├── .claude-plugin/
 │   └── marketplace.json
-├── claude/
-│   └── plugins/
-│       └── helix/
-├── openai/           ← future
-└── gemini/           ← future
+├── providers/
+│   ├── claude/
+│   │   └── plugins/
+│   │       └── helix/
+│   ├── openai/       ← future
+│   └── gemini/       ← future
 ```
 
 ## Install
@@ -35,6 +48,14 @@ claude plugin install helix@llm-artifacts
 claude plugin update helix@llm-artifacts
 ```
 
+## Versioning
+
+See [docs/plugin-versioning.md](docs/plugin-versioning.md).
+
+## Testing a prerelease build
+
+See [Plugin Versioning — Testing a Prerelease](docs/plugin-versioning.md#testing-a-prerelease).
+
 ## Development
 
 Clone the repo to contribute or develop plugins locally:
@@ -51,5 +72,5 @@ git clone https://github.com/samsul003/llm-artifacts.git
 
 1. Fork the repo
 2. Create a branch for your plugin or change
-3. Validate before opening a PR: `claude plugin validate claude/plugins`
+3. Validate before opening a PR: `claude plugin validate providers/claude/plugins`
 4. Open a PR against `main`

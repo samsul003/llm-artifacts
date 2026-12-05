@@ -11,7 +11,7 @@
 
 ## Status
 
-Accepted
+Partially superseded by [0002 — Provider Directory Structure](0002-provider-directory-structure.md) (decision #4)
 
 ## Context
 

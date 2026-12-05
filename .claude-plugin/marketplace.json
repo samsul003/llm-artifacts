@@ -8,7 +8,11 @@
   "plugins": [
     {
       "name": "helix",
-      "source": "./claude/plugins/helix"
+      "source": {
+        "source": "github",
+        "repo": "samsul003/llm-artifacts",
+        "ref": "ci-setup"
+      }
     }
   ]
 }

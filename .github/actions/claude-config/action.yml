@@ -1,0 +1,14 @@
+name: claude-config
+description: Claude provider config — outputs plugins-path and node-version for use by shared actions
+
+outputs:
+  plugins-path:
+    description: Path prefix for Claude plugins
+    value: providers/claude/plugins
+  node-version:
+    description: Node.js version required by Claude plugins
+    value: "26"
+
+runs:
+  using: composite
+  steps: []

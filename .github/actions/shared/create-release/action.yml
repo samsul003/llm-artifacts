@@ -1,0 +1,39 @@
+name: create-release
+description: Commit version bump, tag, and create a GitHub Release
+
+inputs:
+  plugin-name:
+    description: Plugin name
+    required: true
+  plugins-path:
+    description: Path prefix for plugins (e.g. providers/claude/plugins)
+    required: true
+  version:
+    description: Version to release (e.g. 0.2.0)
+    required: true
+  github-token:
+    description: GitHub token for creating releases
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: commit and tag
+      shell: bash
+      env:
+        PLUGIN: ${{ inputs.plugin-name }}
+        PLUGINS_PATH: ${{ inputs.plugins-path }}
+        VERSION: ${{ inputs.version }}
+        GH_TOKEN: ${{ inputs.github-token }}
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "github-actions[bot]@users.noreply.github.com"
+        git add "$PLUGINS_PATH/$PLUGIN/.claude-plugin/plugin.json"
+        git commit -m "chore($PLUGIN): release v$VERSION [skip ci]"
+        git push
+
+        TAG="$PLUGIN/v$VERSION"
+        git tag "$TAG"
+        git push origin "$TAG"
+        gh release create "$TAG" --title "$PLUGIN v$VERSION" --generate-notes
+        echo "released $PLUGIN v$VERSION"

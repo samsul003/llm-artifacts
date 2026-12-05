@@ -1,0 +1,73 @@
+name: bump-prerelease-version
+description: Create a prerelease tag and GitHub Release with a versioned plugin.json asset — without modifying the branch
+
+inputs:
+  plugin-names:
+    description: Space-separated list of plugin names
+    required: true
+  plugins-path:
+    description: Path prefix for plugins (e.g. providers/claude/plugins)
+    required: true
+  branch:
+    description: Current branch name
+    required: true
+  commit-sha:
+    description: Full commit SHA
+    required: true
+  github-token:
+    description: GitHub token for creating releases and tags
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: bump
+      shell: bash
+      env:
+        PLUGIN_NAMES: ${{ inputs.plugin-names }}
+        PLUGINS_PATH: ${{ inputs.plugins-path }}
+        BRANCH: ${{ inputs.branch }}
+        COMMIT_SHA: ${{ inputs.commit-sha }}
+        GH_TOKEN: ${{ inputs.github-token }}
+      run: |
+        TIMESTAMP=$(date -u +%Y%m%dT%H%M%S)
+        SHORT_SHA="${COMMIT_SHA:0:7}"
+
+        for PLUGIN in $PLUGIN_NAMES; do
+          JSON="$PLUGINS_PATH/$PLUGIN/.claude-plugin/plugin.json"
+          if [ ! -f "$JSON" ]; then continue; fi
+
+          BASE=$(jq -r '.version | split("-")[0]' "$JSON")
+          PRERELEASE="$BASE-$BRANCH.$TIMESTAMP.$SHORT_SHA"
+          TAG="$PLUGIN--v$PRERELEASE"
+
+          # patch a workspace copy — without modifying the branch
+          PATCHED="/tmp/$PLUGIN-plugin.json"
+          cp "$JSON" "$PATCHED"
+          node --experimental-strip-types .github/scripts/set-plugin-version.ts "$PATCHED" "$PRERELEASE"
+
+          # delete previous prerelease release + tag for this branch (keep only latest)
+          PREV_TAG=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 50 \
+            | awk '{print $3}' \
+            | { grep "^$PLUGIN--v.*-$BRANCH\." || true; } \
+            | head -1)
+          if [ -n "$PREV_TAG" ]; then
+            gh release delete "$PREV_TAG" --yes --cleanup-tag || true
+          fi
+
+          # create annotated tag at current commit
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git tag -a "$TAG" -m "prerelease: $PLUGIN $PRERELEASE"
+          git push origin "$TAG"
+
+          # create GitHub prerelease with patched plugin.json as asset
+          gh release create "$TAG" "$PATCHED#plugin.json" \
+            --prerelease \
+            --latest=false \
+            --title "$PLUGIN $PRERELEASE" \
+            --notes "Prerelease build from branch \`$BRANCH\` at commit \`$SHORT_SHA\`."
+
+          echo "created prerelease $TAG for $PLUGIN"
+        done

@@ -1,0 +1,48 @@
+name: bump-release-version
+description: Derive semver bump from conventional commits and write new version to plugin.json
+
+inputs:
+  plugin-name:
+    description: Plugin name
+    required: true
+  plugins-path:
+    description: Path prefix for plugins (e.g. providers/claude/plugins)
+    required: true
+
+outputs:
+  version:
+    description: The new semver version
+    value: ${{ steps.bump.outputs.version }}
+
+runs:
+  using: composite
+  steps:
+    - name: bump
+      id: bump
+      shell: bash
+      env:
+        PLUGIN: ${{ inputs.plugin-name }}
+        PLUGINS_PATH: ${{ inputs.plugins-path }}
+      run: |
+        JSON="$PLUGINS_PATH/$PLUGIN/.claude-plugin/plugin.json"
+
+        LAST_TAG=$(git tag --list "$PLUGIN/v*" --sort=-version:refname | head -1)
+        if [ -z "$LAST_TAG" ]; then
+          COMMITS=$(git log --pretty=format:"%s" HEAD)
+        else
+          COMMITS=$(git log --pretty=format:"%s" "$LAST_TAG"..HEAD -- "$PLUGINS_PATH/$PLUGIN/")
+        fi
+
+        BUMP="patch"
+        if echo "$COMMITS" | grep -qE "^feat(\(.+\))?!:|BREAKING CHANGE"; then
+          BUMP="major"
+        elif echo "$COMMITS" | grep -qE "^feat(\(.+\))?:"; then
+          BUMP="minor"
+        fi
+
+        CURRENT=$(jq -r '.version | split("-")[0]' "$JSON")
+        NEXT=$(node --experimental-strip-types .github/scripts/bump-release-version.ts "$CURRENT" "$BUMP")
+
+        node --experimental-strip-types .github/scripts/set-plugin-version.ts "$JSON" "$NEXT"
+        echo "version=$NEXT" >> $GITHUB_OUTPUT
+        echo "bumped $PLUGIN to $NEXT"
