@@ -52,18 +52,13 @@ runs:
         git config user.name "github-actions[bot]"
         git config user.email "github-actions[bot]@users.noreply.github.com"
         if [ -z "$RELEASE_PAT" ]; then echo "RELEASE_PAT IS EMPTY"; else echo "RELEASE_PAT IS SET (length=${#RELEASE_PAT})"; fi
-        git config --list | grep extraheader || echo "no extraheader found"
-        git config --unset-all http.https://github.com/.extraheader || true
-        git config --list | grep extraheader || echo "extraheader removed"
-        git remote set-url origin "https://x-access-token:${RELEASE_PAT}@github.com/${GITHUB_REPOSITORY}.git"
         git add "$PLUGINS_PATH/$PLUGIN/.claude-plugin/plugin.json"
         git add ".claude-plugin/marketplace.json"
         git commit -m "chore($PLUGIN): release v$VERSION [skip ci]"
-        git remote -v
-        git push
+        git push "https://x-access-token:${RELEASE_PAT}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
 
         TAG="$PLUGIN/v$VERSION"
         git tag "$TAG"
-        git push origin "$TAG"
+        git push "https://x-access-token:${RELEASE_PAT}@github.com/${GITHUB_REPOSITORY}.git" "$TAG"
         gh release create "$TAG" --title "$PLUGIN v$VERSION" --generate-notes
         echo "released $PLUGIN v$VERSION"
