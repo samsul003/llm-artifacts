@@ -160,19 +160,21 @@ Both versioning workflows call `./.github/actions/claude-config` first to get pr
 
 ## Branch Protection
 
-These constraints must be configured in GitHub repo settings → Branches → `main`. They cannot be enforced via workflow files alone.
+Configured as a Ruleset in GitHub repo settings → Rulesets → `llm-artifacts-protect-main`. Rulesets support a bypass list, which is required for the release workflow to push directly to `main`.
 
 | Rule                            | Setting                                                                       |
 | ------------------------------- | ----------------------------------------------------------------------------- |
 | Require PR before merge         | Enable — 0 approving reviews (solo repo; bump to 1 when adding collaborators) |
-| Require status checks to pass   | Enable, strict — branch must be up to date before merge                       |
-| Enforce admins                  | Enable — applies to maintainers too                                           |
-| Require signed commits          | Enable — all commits must be GPG/SSH signed                                   |
-| Require conversation resolution | Enable — all PR comments must be resolved before merge                        |
-| Allow force pushes              | Disable                                                                       |
-| Allow deletions                 | Disable                                                                       |
+| Restrict deletions              | Enable — prevents branch deletion                                             |
+| Block force pushes              | Enable — prevents force pushes                                                |
 
-Without these, anyone can push directly to `main` and trigger the release workflow unintentionally.
+Bypass list:
+- **Repository admin** — allows the repo owner to merge PRs
+- **Deploy keys** — allows the release workflow to push the version bump commit and tag directly to `main`
+
+> Do not enable **Restrict updates** on personal repos — GitHub does not honour role-based bypasses for that rule on personal accounts, which blocks PR merges even for the repo owner.
+
+See `docs/_github/release-automation.md` for deploy key setup.
 
 ---
 
@@ -189,5 +191,23 @@ run: |
 ```
 
 Remove `set -x` once the issue is resolved — it leaks environment variable values into logs.
+
+**Diagnosing SSH identity in release job**
+
+When `git push` is rejected despite a deploy key being configured, verify which SSH identity the runner is using:
+
+```yaml
+- name: debug ssh identity
+  run: |
+    git remote -v
+    ssh -T git@github.com || true
+```
+
+GitHub responds with `Hi <name>!` identifying the authenticated actor:
+- `Hi llm-artifacts-release-bot!` — deploy key is active (expected)
+- `Hi samsul003!` — personal SSH key is being used (wrong)
+- `Permission denied (publickey)` — no valid key; secret is empty or malformed
+
+Remove this step once the issue is resolved.
 
 ---
