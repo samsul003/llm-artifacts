@@ -86,3 +86,4 @@ jobs:
           plugins-path: ${{ needs.release-observer.outputs.plugins-path }}
           version: ${{ steps.version.outputs.version }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
+          release-pat: ${{ secrets.LLM_ARTIFACTS_RELEASE_PAT_SECRET_KEY }}
