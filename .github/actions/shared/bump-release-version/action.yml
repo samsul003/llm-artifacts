@@ -40,7 +40,15 @@ runs:
           BUMP="minor"
         fi
 
-        CURRENT=$(jq -r '.version | split("-")[0]' "$JSON")
+        # Read the base version from the latest release tag so concurrent merges
+        # each compute from the most recent published version, not the stale
+        # plugin.json that was written when the branch was cut.
+        if [ -n "$LAST_TAG" ]; then
+          CURRENT="${LAST_TAG#"$PLUGIN/v"}"
+        else
+          CURRENT=$(jq -r '.version | split("-")[0]' "$JSON")
+        fi
+
         NEXT=$(node --experimental-strip-types .github/scripts/bump-release-version.ts "$CURRENT" "$BUMP")
 
         node --experimental-strip-types .github/scripts/set-plugin-version.ts "$JSON" "$NEXT"
