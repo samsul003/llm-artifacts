@@ -56,6 +56,7 @@ runs:
         git add "$PLUGINS_PATH/$PLUGIN/.claude-plugin/plugin.json"
         git add ".claude-plugin/marketplace.json"
         git commit -m "chore($PLUGIN): release v$VERSION [skip ci]"
+        git remote -v
         git push
 
         TAG="$PLUGIN/v$VERSION"
