@@ -55,16 +55,16 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ssh-key: ${{ secrets.LLM_ARTIFACTS_RELEASE_BOT_SECRET_KEY }}
+          token: ${{ secrets.LLM_ARTIFACTS_RELEASE_PAT_SECRET_KEY }}
           fetch-depth: 0
 
       - name: debug ssh identity
         env:
-          SSH_KEY: ${{ secrets.LLM_ARTIFACTS_RELEASE_BOT_SECRET_KEY }}
+          RELEASE_PAT_TOKEN: ${{ secrets.LLM_ARTIFACTS_RELEASE_PAT_SECRET_KEY }}
         run: |
           git remote -v
-          if [ -z "$SSH_KEY" ]; then echo "SECRET IS EMPTY"; else echo "SECRET IS SET (length=${#SSH_KEY})"; fi
-          ssh -T git@github.com || true
+          if [ -z "$RELEASE_PAT_TOKEN" ]; then echo "SECRET IS EMPTY"; else echo "SECRET IS SET (length=${#RELEASE_PAT_TOKEN})"; fi
+          ssh -vT git@github.com || true
 
       - uses: actions/setup-node@v5
         with:
