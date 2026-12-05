@@ -52,6 +52,7 @@ runs:
         git config user.name "github-actions[bot]"
         git config user.email "github-actions[bot]@users.noreply.github.com"
         if [ -z "$RELEASE_PAT" ]; then echo "RELEASE_PAT IS EMPTY"; else echo "RELEASE_PAT IS SET (length=${#RELEASE_PAT})"; fi
+        git config --unset-all http.https://github.com/.extraheader || true
         git remote set-url origin "https://x-access-token:${RELEASE_PAT}@github.com/${GITHUB_REPOSITORY}.git"
         git add "$PLUGINS_PATH/$PLUGIN/.claude-plugin/plugin.json"
         git add ".claude-plugin/marketplace.json"
