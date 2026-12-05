@@ -18,6 +18,25 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: restore marketplace source
+      shell: bash
+      env:
+        PLUGIN: ${{ inputs.plugin-name }}
+        PLUGINS_PATH: ${{ inputs.plugins-path }}
+      run: |
+        MARKETPLACE=".claude-plugin/marketplace.json"
+        RELATIVE_PATH="./$PLUGINS_PATH/$PLUGIN"
+        # Rewrite any entry for this plugin that uses an explicit remote source back to a relative path
+        UPDATED=$(jq --arg name "$PLUGIN" --arg path "$RELATIVE_PATH" '
+          .plugins |= map(
+            if .name == $name and (.source | type) == "object"
+            then .source = $path
+            else .
+            end
+          )
+        ' "$MARKETPLACE")
+        echo "$UPDATED" > "$MARKETPLACE"
+
     - name: commit and tag
       shell: bash
       env:
@@ -29,6 +48,7 @@ runs:
         git config user.name "github-actions[bot]"
         git config user.email "github-actions[bot]@users.noreply.github.com"
         git add "$PLUGINS_PATH/$PLUGIN/.claude-plugin/plugin.json"
+        git add ".claude-plugin/marketplace.json"
         git commit -m "chore($PLUGIN): release v$VERSION [skip ci]"
         git push
 
