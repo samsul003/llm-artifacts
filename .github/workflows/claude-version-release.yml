@@ -59,8 +59,11 @@ jobs:
           fetch-depth: 0
 
       - name: debug ssh identity
+        env:
+          SSH_KEY: ${{ secrets.LLM_ARTIFACTS_RELEASE_BOT_SECRET_KEY }}
         run: |
           git remote -v
+          if [ -z "$SSH_KEY" ]; then echo "SECRET IS EMPTY"; else echo "SECRET IS SET (length=${#SSH_KEY})"; fi
           ssh -T git@github.com || true
 
       - uses: actions/setup-node@v5
