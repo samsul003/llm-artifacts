@@ -17,13 +17,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: config
-        id: config
+      - name: config loader
+        id: config-loader
         uses: ./.github/actions/claude-config
 
       - uses: actions/setup-node@v5
         with:
-          node-version: ${{ steps.config.outputs.node-version }}
+          node-version: ${{ steps.config-loader.outputs.node-version }}
 
       - name: dry-run bump-release-version
         run: |

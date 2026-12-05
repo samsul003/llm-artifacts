@@ -1,3 +1,5 @@
 docs/_*/
 node_modules/
 .zed/
+.claude/
+.env

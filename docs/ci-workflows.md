@@ -32,13 +32,11 @@ Provider-agnostic, reusable CI actions for plugin versioning — each provider o
     openai-config/         ← future
       action.yml
     shared/
-      detect-changed-plugins/
-        action.yml
       bump-prerelease-version/
         action.yml
       bump-release-version/
         action.yml
-      create-release/
+      release-version/
         action.yml
   scripts/
     bump-release-version.ts
@@ -70,17 +68,13 @@ Each provider has a config action that outputs provider-specific values. Generic
 Workflow usage:
 
 ```yaml
-- name: config
-  id: config
+- name: config loader
+  id: config-loader
   uses: ./.github/actions/claude-config
 
-- uses: actions/setup-node@v4
+- uses: actions/setup-node@v5
   with:
-    node-version: ${{ steps.config.outputs.node-version }}
-
-- uses: ./.github/actions/shared/detect-changed-plugins
-  with:
-    plugins-path: ${{ steps.config.outputs.plugins-path }}
+    node-version: ${{ steps.config-loader.outputs.node-version }}
 ```
 
 ---
@@ -90,10 +84,9 @@ Workflow usage:
 | Action                           | Inputs                                                   | Outputs                        | Purpose                                                                                                 |
 | -------------------------------- | -------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------- |
 | `claude-config`                  | —                                                        | `plugins-path`, `node-version` | Claude-specific config                                                                                  |
-| `shared/detect-changed-plugins`  | `plugins-path`                                           | `names` (space-separated)      | Detect which plugins changed since the last release tag — falls back to initial commit if no tag exists |
 | `shared/bump-prerelease-version` | `plugin-names`, `plugins-path`, `branch`, `commit-sha`, `github-token` | — | Patch a workspace copy of `plugin.json`, create annotated tag, create GitHub prerelease with patched `plugin.json` as asset — without modifying the branch |
 | `shared/bump-release-version`    | `plugin-name`, `plugins-path`                            | `version`                      | Derive semver bump, write final version                                                                 |
-| `shared/create-release`          | `plugin-name`, `plugins-path`, `version`, `github-token` | —                              | Commit, tag, create GitHub Release                                                                      |
+| `shared/release-version`         | `plugin-name`, `plugins-path`, `version`, `github-token` | —                              | Restore marketplace source to relative path, commit, tag, create GitHub Release                        |
 
 ---
 
@@ -159,7 +152,7 @@ echo "All assertions passed"
 | ------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------ |
 | `scripts-dry-run.yml`           | PR to `main`, push to `main`   | Dry-run scripts with assertions — blocks merge if scripts are broken                                   |
 | `claude-version-prerelease.yml` | push to `**`, excluding `main` | setup → detect changed plugins → bump prerelease version per plugin                                    |
-| `claude-version-release.yml`    | push to `main`                 | setup → detect changed plugins → bump release version → create release (one job per plugin via matrix) |
+| `claude-version-release.yml`    | push to `main`                 | setup → detect changed plugins → bump release version → restore marketplace source + commit + tag + release (one job per plugin via matrix) |
 
 Both versioning workflows call `./.github/actions/claude-config` first to get provider config, then pass those outputs to the shared actions.
 

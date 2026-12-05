@@ -8,26 +8,26 @@ on:
       - main
 
 jobs:
-  detect:
+  release-observer:
     runs-on: ubuntu-latest
     outputs:
-      plugins: ${{ steps.plugins.outputs.matrix }}
-      plugins-path: ${{ steps.config.outputs.plugins-path }}
-      node-version: ${{ steps.config.outputs.node-version }}
+      plugins: ${{ steps.plugin-observer.outputs.matrix }}
+      plugins-path: ${{ steps.config-loader.outputs.plugins-path }}
+      node-version: ${{ steps.config-loader.outputs.node-version }}
 
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0 # required for tag-based diff and commit log
 
-      - name: config
-        id: config
+      - name: config loader
+        id: config-loader
         uses: ./.github/actions/claude-config
 
       - name: detect changed plugins
-        id: plugins
+        id: plugin-observer
         env:
-          PLUGINS_PATH: ${{ steps.config.outputs.plugins-path }}
+          PLUGINS_PATH: ${{ steps.config-loader.outputs.plugins-path }}
         run: |
           # diff against last release tag; fall back to initial commit if no tag exists
           LAST_TAG=$(git tag --list "**/v*" --sort=-version:refname | head -1)
@@ -43,14 +43,14 @@ jobs:
           echo "matrix=$CHANGED" >> $GITHUB_OUTPUT
 
   release:
-    needs: detect
-    if: needs.detect.outputs.plugins != '[]' # skip if no plugins changed
+    needs: release-observer
+    if: needs.release-observer.outputs.plugins != '[]' # skip if no plugins changed
     runs-on: ubuntu-latest
     permissions:
       contents: write
     strategy:
       matrix:
-        plugin: ${{ fromJson(needs.detect.outputs.plugins) }}
+        plugin: ${{ fromJson(needs.release-observer.outputs.plugins) }}
 
     steps:
       - uses: actions/checkout@v5
@@ -59,7 +59,7 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          node-version: ${{ needs.detect.outputs.node-version }}
+          node-version: ${{ needs.release-observer.outputs.node-version }}
 
       - run: npm ci
 
@@ -68,12 +68,12 @@ jobs:
         uses: ./.github/actions/shared/bump-release-version
         with:
           plugin-name: ${{ matrix.plugin }}
-          plugins-path: ${{ needs.detect.outputs.plugins-path }}
+          plugins-path: ${{ needs.release-observer.outputs.plugins-path }}
 
       - name: create release
-        uses: ./.github/actions/shared/create-release
+        uses: ./.github/actions/shared/release-version
         with:
           plugin-name: ${{ matrix.plugin }}
-          plugins-path: ${{ needs.detect.outputs.plugins-path }}
+          plugins-path: ${{ needs.release-observer.outputs.plugins-path }}
           version: ${{ steps.version.outputs.version }}
           github-token: ${{ secrets.GITHUB_TOKEN }}

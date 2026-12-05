@@ -12,13 +12,13 @@ inputs:
 outputs:
   version:
     description: The new semver version
-    value: ${{ steps.bump.outputs.version }}
+    value: ${{ steps.version-control.outputs.version }}
 
 runs:
   using: composite
   steps:
-    - name: bump
-      id: bump
+    - name: version control
+      id: version-control
       shell: bash
       env:
         PLUGIN: ${{ inputs.plugin-name }}
