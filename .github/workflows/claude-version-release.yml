@@ -46,6 +46,7 @@ jobs:
     needs: release-observer
     if: needs.release-observer.outputs.plugins != '[]' # skip if no plugins changed
     runs-on: ubuntu-latest
+    environment: llm-artifacts-release-automation
     permissions:
       contents: write
     strategy:
@@ -55,6 +56,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          ssh-key: ${{ secrets.LLM_ARTIFACTS_RELEASE_BOT_SECRET_KEY }}
           fetch-depth: 0
 
       - uses: actions/setup-node@v5
