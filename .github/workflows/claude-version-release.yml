@@ -59,6 +59,11 @@ jobs:
           ssh-key: ${{ secrets.LLM_ARTIFACTS_RELEASE_BOT_SECRET_KEY }}
           fetch-depth: 0
 
+      - name: debug ssh identity
+        run: |
+          git remote -v
+          ssh -T git@github.com || true
+
       - uses: actions/setup-node@v5
         with:
           node-version: ${{ needs.release-observer.outputs.node-version }}
