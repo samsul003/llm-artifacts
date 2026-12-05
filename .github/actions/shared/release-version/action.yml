@@ -1,4 +1,4 @@
-name: create-release
+name: release-version
 description: Commit version bump, tag, and create a GitHub Release
 
 inputs:

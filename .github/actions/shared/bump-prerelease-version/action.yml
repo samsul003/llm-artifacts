@@ -21,7 +21,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: bump
+    - name: publish prerelease
       shell: bash
       env:
         PLUGIN_NAMES: ${{ inputs.plugin-names }}
