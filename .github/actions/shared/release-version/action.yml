@@ -14,6 +14,9 @@ inputs:
   github-token:
     description: GitHub token for creating releases
     required: true
+  release-pat:
+    description: PAT with contents write access for pushing directly to main
+    required: true
 
 runs:
   using: composite
@@ -44,9 +47,11 @@ runs:
         PLUGINS_PATH: ${{ inputs.plugins-path }}
         VERSION: ${{ inputs.version }}
         GH_TOKEN: ${{ inputs.github-token }}
+        RELEASE_PAT: ${{ inputs.release-pat }}
       run: |
         git config user.name "github-actions[bot]"
         git config user.email "github-actions[bot]@users.noreply.github.com"
+        git remote set-url origin "https://x-access-token:${RELEASE_PAT}@github.com/${GITHUB_REPOSITORY}.git"
         git add "$PLUGINS_PATH/$PLUGIN/.claude-plugin/plugin.json"
         git add ".claude-plugin/marketplace.json"
         git commit -m "chore($PLUGIN): release v$VERSION [skip ci]"
