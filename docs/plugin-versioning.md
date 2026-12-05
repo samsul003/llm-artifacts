@@ -87,11 +87,35 @@ On push to `main`, CI reads all conventional commit messages since the last rele
 
 ## Testing a Prerelease
 
-After pushing to a feature branch, register the marketplace at that branch and install the plugin:
+Claude Code tracks whichever ref the marketplace was added with. To test a feature branch, pin the marketplace to that branch. Each push to the branch produces a new commit SHA, which Claude Code uses as the installed version — no `plugin.json` version bump needed.
+
+**1. Switch to a feature branch:**
 
 ```bash
-claude plugin marketplace add samsul003/llm-artifacts#helix/fix-output-format
+claude plugin marketplace remove llm-artifacts
+claude plugin marketplace add samsul003/llm-artifacts#<branch>
 claude plugin install helix@llm-artifacts
 ```
 
-The installed version will carry the prerelease identifier — confirming exactly which commit is running.
+**2. Pick up a new push on the same branch:**
+
+```bash
+claude plugin marketplace update llm-artifacts
+claude plugin update helix@llm-artifacts
+```
+
+> If auto-update is enabled for `llm-artifacts` (off by default — toggle it under `/plugin` > Marketplaces), Claude Code refreshes the marketplace and updates installed plugins automatically at the start of each session.
+
+**3. Return to the stable release:**
+
+```bash
+claude plugin marketplace remove llm-artifacts
+claude plugin marketplace add samsul003/llm-artifacts
+claude plugin install helix@llm-artifacts
+```
+
+> **Why remove and re-add to switch branches?**
+> `marketplace update` always fetches from the ref the marketplace is currently pinned to. To point it at a different branch, remove it and re-add with the new ref. Once pinned, `marketplace update` is all you need for subsequent pushes.
+
+> **Why not install directly from the prerelease GitHub Release asset?**
+> Claude Code's marketplace installer reads `plugin.json` from the cloned repo, not from release assets. See [docs/_troubleshooting/prerelease-version-not-installing.md](_troubleshooting/prerelease-version-not-installing.md) for the full analysis.

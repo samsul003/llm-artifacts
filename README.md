@@ -2,6 +2,18 @@
 
 A public GitHub repository serving as a distributable marketplace for LLM tooling — plugins, skills, and future tooling for other LLM providers. Provider-namespaced so each provider's tooling stays isolated.
 
+## Table of Contents
+
+- [Providers](#providers)
+- [Structure](#structure)
+- [Install](#install)
+- [Update](#update)
+- [Versioning](docs/plugin-versioning.md)
+- [Testing a prerelease build](#testing-a-prerelease-build)
+- [CI workflows](docs/ci-workflows.md)
+- [Development](#development)
+- [Contributing](#contributing)
+
 ## Providers
 
 - [Claude](providers/claude/README.md) — Claude Code plugins and skills
@@ -38,11 +50,11 @@ claude plugin update helix@llm-artifacts
 
 ## Versioning
 
-Each plugin carries its own version in its `plugin.json`. Versions follow [semver](https://semver.org).
+See [docs/plugin-versioning.md](docs/plugin-versioning.md).
 
-Claude Code does not currently support per-plugin version pinning — `claude plugin install` always resolves to the latest commit on `main`. The `plugin.json` version is the source of truth for what changed and when, tracked via git tags and GitHub Releases per plugin.
+## Testing a prerelease build
 
-When Claude Code adds per-plugin pinning support, the install syntax will be documented here.
+See [Plugin Versioning — Testing a Prerelease](docs/plugin-versioning.md#testing-a-prerelease).
 
 ## Development
 
