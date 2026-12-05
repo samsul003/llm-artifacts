@@ -46,7 +46,6 @@ jobs:
     needs: release-observer
     if: needs.release-observer.outputs.plugins != '[]' # skip if no plugins changed
     runs-on: ubuntu-latest
-    environment: llm-artifacts-release-automation
     permissions:
       contents: write
     strategy:
