@@ -1,7 +1,5 @@
 name: version-release
 
-# Runs on merge to main.
-# Derives semver bump from conventional commits, writes final version to plugin.json, and creates a GitHub Release.
 on:
   push:
     branches:
@@ -18,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 0 # required for tag-based diff and commit log
+          fetch-depth: 0
 
       - name: config loader
         id: config-loader
@@ -29,42 +27,40 @@ jobs:
         env:
           PLUGINS_PATH: ${{ steps.config-loader.outputs.plugins-path }}
         run: |
-          # diff against last release tag; fall back to initial commit if no tag exists
-          LAST_TAG=$(git tag --list "**/v*" --sort=-version:refname | head -1)
-          if [ -z "$LAST_TAG" ]; then
-            DIFF_BASE="$(git rev-list --max-parents=0 HEAD)"
+          CHANGED_PLUGINS=()
+          for PLUGIN_DIR in "$PLUGINS_PATH"/*/; do
+            [ -d "$PLUGIN_DIR" ] || continue
+            PLUGIN=$(basename "$PLUGIN_DIR")
+            LAST_TAG=$(git tag --list "$PLUGIN/v*" --sort=-version:refname | head -1)
+            if [ -z "$LAST_TAG" ]; then
+              DIFF_BASE="$(git rev-list --max-parents=0 HEAD)"
+            else
+              DIFF_BASE="$LAST_TAG"
+            fi
+            if [ -n "$(git diff --name-only "$DIFF_BASE"..HEAD -- "$PLUGINS_PATH/$PLUGIN/")" ]; then
+              CHANGED_PLUGINS+=("$PLUGIN")
+            fi
+          done
+
+          if [ ${#CHANGED_PLUGINS[@]} -eq 0 ]; then
+            MATRIX="[]"
           else
-            DIFF_BASE="$LAST_TAG"
+            MATRIX=$(printf '%s\n' "${CHANGED_PLUGINS[@]}" | jq -R -s -c 'split("\n") | map(select(length > 0))')
           fi
-          CHANGED=$(git diff --name-only "$DIFF_BASE"..HEAD \
-            | grep "^$PLUGINS_PATH/" \
-            | sed "s|$PLUGINS_PATH/\([^/]*\)/.*|\1|" \
-            | sort -u | jq -R -s -c 'split("\n") | map(select(length > 0))')
-          echo "matrix=$CHANGED" >> $GITHUB_OUTPUT
+          echo "matrix=$MATRIX" >> $GITHUB_OUTPUT
 
   release:
     needs: release-observer
-    if: needs.release-observer.outputs.plugins != '[]' # skip if no plugins changed
+    if: needs.release-observer.outputs.plugins != '[]'
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    strategy:
-      matrix:
-        plugin: ${{ fromJson(needs.release-observer.outputs.plugins) }}
 
     steps:
       - uses: actions/checkout@v5
         with:
-          token: ${{ secrets.LLM_ARTIFACTS_RELEASE_PAT_SECRET_KEY }}
+          ssh-key: ${{ secrets.LLM_ARTIFACTS_RELEASE_BOT_SECRET_KEY }}
           fetch-depth: 0
-
-      - name: debug ssh identity
-        env:
-          RELEASE_PAT_TOKEN: ${{ secrets.LLM_ARTIFACTS_RELEASE_PAT_SECRET_KEY }}
-        run: |
-          git remote -v
-          if [ -z "$RELEASE_PAT_TOKEN" ]; then echo "SECRET IS EMPTY"; else echo "SECRET IS SET (length=${#RELEASE_PAT_TOKEN})"; fi
-          ssh -vT git@github.com || true
 
       - uses: actions/setup-node@v5
         with:
@@ -72,18 +68,16 @@ jobs:
 
       - run: npm ci
 
-      - name: bump version
+      - name: bump versions
         id: version
         uses: ./.github/actions/shared/bump-release-version
         with:
-          plugin-name: ${{ matrix.plugin }}
+          plugins-json: ${{ needs.release-observer.outputs.plugins }}
           plugins-path: ${{ needs.release-observer.outputs.plugins-path }}
 
-      - name: create release
+      - name: create releases
         uses: ./.github/actions/shared/release-version
         with:
-          plugin-name: ${{ matrix.plugin }}
+          releases-json: ${{ steps.version.outputs.releases }}
           plugins-path: ${{ needs.release-observer.outputs.plugins-path }}
-          version: ${{ steps.version.outputs.version }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          release-pat: ${{ secrets.LLM_ARTIFACTS_RELEASE_PAT_SECRET_KEY }}
