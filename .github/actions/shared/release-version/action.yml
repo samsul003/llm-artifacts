@@ -1,64 +1,66 @@
 name: release-version
-description: Commit version bump, tag, and create a GitHub Release
+description: Commit version bumps in one commit, tag each plugin, and create GitHub Releases
 
 inputs:
-  plugin-name:
-    description: Plugin name
+  releases-json:
+    description: JSON object mapping plugin names to their new versions
     required: true
   plugins-path:
     description: Path prefix for plugins (e.g. providers/claude/plugins)
     required: true
-  version:
-    description: Version to release (e.g. 0.2.0)
-    required: true
   github-token:
     description: GitHub token for creating releases
-    required: true
-  release-pat:
-    description: PAT with contents write access for pushing directly to main
     required: true
 
 runs:
   using: composite
   steps:
-    - name: restore marketplace source
+    - name: restore marketplace sources
       shell: bash
       env:
-        PLUGIN: ${{ inputs.plugin-name }}
+        RELEASES_JSON: ${{ inputs.releases-json }}
         PLUGINS_PATH: ${{ inputs.plugins-path }}
       run: |
         MARKETPLACE=".claude-plugin/marketplace.json"
-        RELATIVE_PATH="./$PLUGINS_PATH/$PLUGIN"
-        # Rewrite any entry for this plugin that uses an explicit remote source back to a relative path
-        UPDATED=$(jq --arg name "$PLUGIN" --arg path "$RELATIVE_PATH" '
-          .plugins |= map(
-            if .name == $name and (.source | type) == "object"
-            then .source = $path
-            else .
-            end
-          )
-        ' "$MARKETPLACE")
-        echo "$UPDATED" > "$MARKETPLACE"
+        for PLUGIN in $(echo "$RELEASES_JSON" | jq -r 'keys[]'); do
+          RELATIVE_PATH="./$PLUGINS_PATH/$PLUGIN"
+          UPDATED=$(jq --arg name "$PLUGIN" --arg path "$RELATIVE_PATH" '
+            .plugins |= map(
+              if .name == $name and (.source | type) == "object"
+              then .source = $path
+              else .
+              end
+            )
+          ' "$MARKETPLACE")
+          echo "$UPDATED" > "$MARKETPLACE"
+        done
 
-    - name: commit and tag
+    - name: commit, push, and tag releases
       shell: bash
       env:
-        PLUGIN: ${{ inputs.plugin-name }}
+        RELEASES_JSON: ${{ inputs.releases-json }}
         PLUGINS_PATH: ${{ inputs.plugins-path }}
-        VERSION: ${{ inputs.version }}
         GH_TOKEN: ${{ inputs.github-token }}
-        RELEASE_PAT: ${{ inputs.release-pat }}
       run: |
         git config user.name "github-actions[bot]"
-        git config user.email "github-actions[bot]@users.noreply.github.com"
-        if [ -z "$RELEASE_PAT" ]; then echo "RELEASE_PAT IS EMPTY"; else echo "RELEASE_PAT IS SET (length=${#RELEASE_PAT})"; fi
-        git add "$PLUGINS_PATH/$PLUGIN/.claude-plugin/plugin.json"
-        git add ".claude-plugin/marketplace.json"
-        git commit -m "chore($PLUGIN): release v$VERSION [skip ci]"
-        git push "https://x-access-token:${RELEASE_PAT}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
+        git config user.email "41898282+github-actions[bot]@https://github.com"
 
-        TAG="$PLUGIN/v$VERSION"
-        git tag "$TAG"
-        git push "https://x-access-token:${RELEASE_PAT}@github.com/${GITHUB_REPOSITORY}.git" "$TAG"
-        gh release create "$TAG" --title "$PLUGIN v$VERSION" --generate-notes
-        echo "released $PLUGIN v$VERSION"
+        SUMMARY=""
+        for PLUGIN in $(echo "$RELEASES_JSON" | jq -r 'keys[]'); do
+          VERSION=$(echo "$RELEASES_JSON" | jq -r --arg p "$PLUGIN" '.[$p]')
+          git add "$PLUGINS_PATH/$PLUGIN/.claude-plugin/plugin.json"
+          SUMMARY="${SUMMARY}- ${PLUGIN} v${VERSION}\n"
+        done
+        git add ".claude-plugin/marketplace.json"
+
+        git commit -m "chore(release): publish updated plugins [skip ci]" -m "$(printf "$SUMMARY")"
+        git push origin HEAD:main
+
+        for PLUGIN in $(echo "$RELEASES_JSON" | jq -r 'keys[]'); do
+          VERSION=$(echo "$RELEASES_JSON" | jq -r --arg p "$PLUGIN" '.[$p]')
+          TAG="$PLUGIN/v$VERSION"
+          git tag "$TAG"
+          git push origin "$TAG"
+          gh release create "$TAG" --title "$PLUGIN v$VERSION" --generate-notes
+          echo "released $PLUGIN v$VERSION"
+        done
