@@ -35,11 +35,10 @@ runs:
             COMMITS=$(git log --pretty=format:"%s" "$LAST_TAG"..HEAD -- "$PLUGINS_PATH/$PLUGIN/")
           fi
 
-          BUMP="patch"
-          if echo "$COMMITS" | grep -qE "^feat(\(.+\))?!:|BREAKING CHANGE"; then
-            BUMP="major"
-          elif echo "$COMMITS" | grep -qE "^feat(\(.+\))?:"; then
-            BUMP="minor"
+          BUMP=$(echo "$COMMITS" | node --experimental-strip-types .github/scripts/classify-commits.ts)
+          if [ "$BUMP" = "none" ]; then
+            echo "skipping $PLUGIN: no feat, fix or breaking commits since ${LAST_TAG:-the first commit}"
+            continue
           fi
 
           if [ -n "$LAST_TAG" ]; then

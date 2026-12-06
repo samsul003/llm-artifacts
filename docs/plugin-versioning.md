@@ -71,6 +71,8 @@ On push to `main`, CI reads all conventional commit messages since the last rele
 | `fix:` | patch | `0.1.0` → `0.1.1` |
 | `refactor:`, `test:`, `docs:`, `chore:` | none | no release created |
 
+A squash merge uses the PR title as the commit message on `main`, so the PR title decides the release. A title with no type, such as `Update review command`, creates no release.
+
 ---
 
 ## Semver Bump Examples
