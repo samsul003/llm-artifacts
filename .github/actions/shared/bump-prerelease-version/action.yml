@@ -44,7 +44,7 @@ runs:
           # patch a workspace copy — without modifying the branch
           PATCHED="/tmp/$PLUGIN-plugin.json"
           cp "$JSON" "$PATCHED"
-          node --experimental-strip-types .github/scripts/set-plugin-version.ts "$PATCHED" "$PRERELEASE"
+          node --experimental-strip-types lib/scripts/set-plugin-version.ts "$PATCHED" "$PRERELEASE"
 
           # delete previous prerelease release + tag for this branch (keep only latest)
           PREV_TAG=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 50 \

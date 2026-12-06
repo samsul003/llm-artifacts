@@ -35,7 +35,7 @@ runs:
             COMMITS=$(git log --pretty=format:"%s" "$LAST_TAG"..HEAD -- "$PLUGINS_PATH/$PLUGIN/")
           fi
 
-          BUMP=$(echo "$COMMITS" | node --experimental-strip-types .github/scripts/classify-commits.ts)
+          BUMP=$(echo "$COMMITS" | node --experimental-strip-types lib/scripts/classify-commits.ts)
           if [ "$BUMP" = "none" ]; then
             echo "skipping $PLUGIN: no feat, fix or breaking commits since ${LAST_TAG:-the first commit}"
             continue
@@ -47,8 +47,8 @@ runs:
             CURRENT=$(jq -r '.version | split("-")[0]' "$JSON")
           fi
 
-          NEXT=$(node --experimental-strip-types .github/scripts/bump-release-version.ts "$CURRENT" "$BUMP")
-          node --experimental-strip-types .github/scripts/set-plugin-version.ts "$JSON" "$NEXT"
+          NEXT=$(node --experimental-strip-types lib/scripts/bump-release-version.ts "$CURRENT" "$BUMP")
+          node --experimental-strip-types lib/scripts/set-plugin-version.ts "$JSON" "$NEXT"
 
           RELEASES=$(echo "$RELEASES" | jq -c --arg p "$PLUGIN" --arg v "$NEXT" '.[$p] = $v')
           echo "bumped $PLUGIN to $NEXT"

@@ -1,0 +1,35 @@
+name: test
+description: Restores node_modules from the cache, then runs Prettier, actionlint and the unit tests in that order. Run actions/checkout first.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: package.json
+
+    - name: restore node_modules
+      uses: actions/cache/restore@v6
+      with:
+        path: node_modules
+        key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+        fail-on-cache-miss: true
+
+    - name: lint files
+      shell: bash
+      run: npm run lint:files
+
+    - name: install actionlint
+      shell: bash
+      run: |
+        mkdir -p "$RUNNER_TEMP/bin"
+        bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12 "$RUNNER_TEMP/bin"
+        echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+    - name: lint workflows
+      shell: bash
+      run: npm run lint:workflows
+
+    - name: run tests
+      shell: bash
+      run: npm test

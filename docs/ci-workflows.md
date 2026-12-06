@@ -7,8 +7,8 @@
 - [Provider Config Action](#provider-config-action)
 - [Actions](#actions)
 - [Scripts](#scripts)
-- [Dry-Run: Local](#dry-run-local)
-- [Dry-Run: CI](#dry-run-ci)
+- [CI Pipeline](#ci-pipeline)
+- [Running Checks Locally](#running-checks-locally)
 - [Workflows](#workflows)
 - [Branch Protection](#branch-protection)
 - [Debugging](#debugging)
@@ -17,7 +17,7 @@
 
 ## Goal
 
-Provider-agnostic, reusable CI actions for plugin versioning — each provider owns its config, shared logic is provider-independent.
+Provider-agnostic, reusable CI actions for plugin versioning — each provider owns its config, shared logic is provider-independent. Every push first passes the checks (lint and tests), and only then do the versioning jobs run.
 
 ---
 
@@ -37,18 +37,37 @@ Provider-agnostic, reusable CI actions for plugin versioning — each provider o
         action.yml
       generate-github-app-token/
         action.yml
+      install-dependencies/
+        action.yml
       release-version/
         action.yml
+      test/
+        action.yml
+  workflows/
+    pipeline-production.yml        ← push to main
+    pipeline-stage.yml             ← push to any other branch
+    provider-claude-production.yml ← reusable, called by pipeline-production
+    provider-claude-stage.yml      ← reusable, called by pipeline-stage
+    provider-openai-production.yml ← future
+    provider-openai-stage.yml      ← future
+lib/
+  index.ts
   scripts/
     bump-release-version.ts
+    bump-release-version.test.ts
     classify-commits.ts
+    classify-commits.test.ts
     set-plugin-version.ts
-  workflows/
-    scripts-dry-run.yml
-    claude-version-prerelease.yml
-    claude-version-release.yml
-    openai-version-prerelease.yml  ← future
-    openai-version-release.yml     ← future
+    set-plugin-version.test.ts
+  constants/
+    index.ts
+    conventional-commit.ts
+    release.ts
+    semver.ts
+  types/
+    index.ts
+    release.ts
+vitest.config.ts
 ```
 
 ---
@@ -79,104 +98,95 @@ Workflow usage:
     node-version: ${{ steps.config-loader.outputs.node-version }}
 ```
 
+`shared/install-dependencies` and `shared/test` do not use a provider config. They run for every provider and take the Node version from `engines.node` in `package.json`.
+
 ---
 
 ## Actions
 
-| Action                           | Inputs                                                   | Outputs                        | Purpose                                                                                                 |
-| -------------------------------- | -------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `claude-config`                  | —                                                        | `plugins-path`, `node-version` | Claude-specific config                                                                                  |
-| `shared/bump-prerelease-version` | `plugin-names`, `plugins-path`, `branch`, `commit-sha`, `github-token` | — | Patch a workspace copy of `plugin.json`, create annotated tag, create GitHub prerelease with patched `plugin.json` as asset — without modifying the branch |
-| `shared/bump-release-version`    | `plugins-json`, `plugins-path`                           | `releases`                     | For each plugin, derive the semver bump from its commits and write the new version. A plugin with no `feat`, `fix` or breaking commit is skipped. `releases` maps plugin name to new version, `{}` if none |
-| `shared/generate-github-app-token` | `client-id`, `private-key`                             | `token`                        | Create a short-lived installation token for the release GitHub App                                      |
-| `shared/release-version`         | `releases-json`, `plugins-path`, `github-token`          | —                              | Restore marketplace sources to relative paths, make one release commit for all plugins, then tag and create a GitHub Release per plugin |
+| Action                             | Inputs                                                                 | Outputs                        | Purpose                                                                                                                                                                                                                 |
+| ---------------------------------- | ---------------------------------------------------------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `claude-config`                    | —                                                                      | `plugins-path`, `node-version` | Claude-specific config                                                                                                                                                                                                  |
+| `shared/bump-prerelease-version`   | `plugin-names`, `plugins-path`, `branch`, `commit-sha`, `github-token` | —                              | Patch a workspace copy of `plugin.json`, create annotated tag, create GitHub prerelease with patched `plugin.json` as asset — without modifying the branch                                                              |
+| `shared/bump-release-version`      | `plugins-json`, `plugins-path`                                         | `releases`                     | For each plugin, derive the semver bump from its commits and write the new version. A plugin with no `feat`, `fix` or breaking commit is skipped. `releases` maps plugin name to new version, `{}` if none              |
+| `shared/generate-github-app-token` | `client-id`, `private-key`                                             | `token`                        | Create a short-lived installation token for the release GitHub App                                                                                                                                                      |
+| `shared/install-dependencies`      | —                                                                      | —                              | Set up Node from `package.json`, install dependencies and save `node_modules` to the Actions cache (key: hash of `package-lock.json`). Run `actions/checkout` first                                                     |
+| `shared/test`                      | —                                                                      | —                              | Restore `node_modules` from the cache (fails on a miss), then run `npm run lint:files`, install `actionlint` (pinned version), run `npm run lint:workflows` and `npm test`, in that order. Run `actions/checkout` first |
+| `shared/release-version`           | `releases-json`, `plugins-path`, `github-token`                        | —                              | Restore marketplace sources to relative paths, make one release commit for all plugins, then tag and create a GitHub Release per plugin                                                                                 |
 
 ---
 
 ## Scripts
 
-| Script                    | Usage                                                                                     | Purpose                                                                                          |
-| ------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `bump-release-version.ts` | `node --experimental-strip-types bump-release-version.ts <version> <patch\|minor\|major>` | Calculate next semver from current version and bump type — used by `bump-release-version` action |
-| `classify-commits.ts`     | `printf '%s\n' "<subject>" \| node --experimental-strip-types classify-commits.ts`        | Read commit subjects from stdin, print `major`, `minor`, `patch` or `none` — used by `bump-release-version` action |
-| `set-plugin-version.ts`   | `node --experimental-strip-types set-plugin-version.ts <plugin.json> <version>`           | Write version to `plugin.json` — shared by both prerelease and release actions                   |
+Code that the workflows run lives in `lib/` at the repo root. Scripts are in `lib/scripts/`. Each exports its function and runs from the command line only when run directly, and has a `*.test.ts` file next to it. Shared constants (the commit type and version regexes, and the release types) are in `lib/constants/`, and shared types in `lib/types/`. Each folder has an `index.ts`, and scripts import from `../constants/index.ts` and `../types/index.ts`, because Node needs the full path. `lib/index.ts` is the entry point for code outside `lib/`: it exports the constants, the types and the three script functions. The unit tests import the functions from it, so a broken export fails a test. Scripts inside `lib/` do not import it, which would make an import loop.
+
+| Script                    | Usage                                                                                                 | Purpose                                                                                                                                                       |
+| ------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bump-release-version.ts` | `node --experimental-strip-types lib/scripts/bump-release-version.ts <version> <patch\|minor\|major>` | Calculate next semver from current version and bump type, exit 1 for an unknown bump or a version that is not `x.y.z` — used by `bump-release-version` action |
+| `classify-commits.ts`     | `printf '%s\n' "<subject>" \| node --experimental-strip-types lib/scripts/classify-commits.ts`        | Read commit subjects from stdin, print `major`, `minor`, `patch` or `none` — used by `bump-release-version` action                                            |
+| `set-plugin-version.ts`   | `node --experimental-strip-types lib/scripts/set-plugin-version.ts <plugin.json> <version>`           | Write version to `plugin.json` — shared by both prerelease and release actions                                                                                |
 
 ---
 
-## Dry-Run: Local
+## CI Pipeline
 
-Run these on Node 26 (`nvm use 26`) from the repo root. Each command asserts the output — exits non-zero and prints a failure message if the result is wrong.
+A push runs exactly one pipeline: `pipeline-production.yml` for `main`, `pipeline-stage.yml` for every other branch. Both run the same jobs, and a failing job skips every job after it:
 
-```bash
-assert() { [ "$1" = "$2" ] || { echo "FAIL: expected $2, got $1"; exit 1; } }
-
-assert "$(node --experimental-strip-types .github/scripts/bump-release-version.ts 0.1.0 patch)" "0.1.1"
-assert "$(node --experimental-strip-types .github/scripts/bump-release-version.ts 0.1.0 minor)" "0.2.0"
-assert "$(node --experimental-strip-types .github/scripts/bump-release-version.ts 0.1.0 major)" "1.0.0"
-
-classify() { printf '%s\n' "$@" | node --experimental-strip-types .github/scripts/classify-commits.ts; }
-assert "$(classify 'fix: a')" "patch"
-assert "$(classify 'feat: a')" "minor"
-assert "$(classify 'feat!: a')" "major"
-assert "$(classify 'docs: a' 'chore: b')" "none"
-assert "$(classify 'docs: a' 'fix: b')" "patch"
-assert "$(classify 'Debug ci version release (#21)')" "none"
-
-PLUGIN_JSON=$(find providers -name "plugin.json" | head -1)
-cp "$PLUGIN_JSON" /tmp/plugin-test.json
-node --experimental-strip-types .github/scripts/set-plugin-version.ts /tmp/plugin-test.json 0.2.0
-VERSION=$(jq -r '.version' /tmp/plugin-test.json)
-[ "$VERSION" = "0.2.0" ] || { echo "FAIL: expected 0.2.0, got $VERSION"; exit 1; }
-
-echo "All assertions passed"
 ```
+install  →  test  →  claude  (calls the provider workflow)
+                       ├─ production: release-observer → release
+                       └─ stage:      prerelease-observer → bump-prerelease
+```
+
+| Job       | What it does                                                                                                                                                      |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `install` | `shared/install-dependencies`: install once, save `node_modules` to the cache                                                                                     |
+| `test`    | `shared/test`: restore the cache, then Prettier, `actionlint` on the workflow files, then Vitest                                                                  |
+| `claude`  | Calls `provider-claude-production.yml` or `provider-claude-stage.yml`, which have no trigger of their own. Passes `secrets: inherit` and grants `contents: write` |
+
+Jobs run on separate machines, so `node_modules` passes from `install` to `test` through the Actions cache. Adding a provider adds one job that calls its own reusable workflow. It does not add another `install` or `test`.
+
+`pipeline-stage.yml` runs on every push to a branch other than `main`, whatever files changed, so every pull request has a `test` check. The `claude` job inside it still publishes a prerelease only when a plugin folder changed.
+
+Workflow files must sit directly in `.github/workflows/`, so the `provider-<name>-` prefix groups them.
 
 ---
 
-## Dry-Run: CI
+## Running Checks Locally
 
-`scripts-dry-run.yml` runs on every PR to `main` and every push to `main`. It uses `claude-config` only for `node-version` — no plugin detection or path resolution needed.
+Node 26, from the repo root.
 
-`find providers -name "plugin.json" | head -1` picks any available `plugin.json` — works regardless of which plugins exist. `jq` is pre-installed on `ubuntu-latest`.
+| Command                  | What it does                                               | Runs automatically in                     |
+| ------------------------ | ---------------------------------------------------------- | ----------------------------------------- |
+| `npm install`            | Installs the dependencies and the git hooks                | CI job `install`                          |
+| `npm run lint:files`     | Checks the formatting of every file with Prettier          | pre-commit hook, CI step `lint files`     |
+| `npm run repair:files`   | Fixes what `lint:files` reports                            | never                                     |
+| `npm run lint:workflows` | Checks the files in `.github/workflows/` with `actionlint` | pre-commit hook, CI step `lint workflows` |
+| `npm test`               | Runs the Vitest tests                                      | CI step `run tests`                       |
 
-```yaml
-- name: dry-run bump-release-version
-  run: |
-    assert() { [ "$1" = "$2" ] || { echo "FAIL: expected $2, got $1"; exit 1; } }
-    assert "$(node --experimental-strip-types .github/scripts/bump-release-version.ts 0.1.0 patch)" "0.1.1"
-    assert "$(node --experimental-strip-types .github/scripts/bump-release-version.ts 0.1.0 minor)" "0.2.0"
-    assert "$(node --experimental-strip-types .github/scripts/bump-release-version.ts 0.1.0 major)" "1.0.0"
+`actionlint` is not an npm package: install it with `brew install actionlint`. It does not check the composite actions.
 
-- name: dry-run classify-commits
-  run: |
-    assert() { [ "$1" = "$2" ] || { echo "FAIL: expected $2, got $1"; exit 1; } }
-    classify() { printf '%s\n' "$@" | node --experimental-strip-types .github/scripts/classify-commits.ts; }
-    assert "$(classify 'fix: a')" "patch"
-    assert "$(classify 'feat: a')" "minor"
-    assert "$(classify 'feat!: a')" "major"
-    assert "$(classify 'docs: a' 'chore: b')" "none"
-    assert "$(classify 'Debug ci version release (#21)')" "none"
+Git hooks (husky):
 
-- name: dry-run set-plugin-version
-  run: |
-    PLUGIN_JSON=$(find providers -name "plugin.json" | head -1)
-    cp "$PLUGIN_JSON" /tmp/plugin-test.json
-    node --experimental-strip-types .github/scripts/set-plugin-version.ts /tmp/plugin-test.json 0.2.0
-    VERSION=$(jq -r '.version' /tmp/plugin-test.json)
-    [ "$VERSION" = "0.2.0" ] || { echo "FAIL: expected 0.2.0, got $VERSION"; exit 1; }
-```
+| Hook         | Runs                           | Stops the commit when                          |
+| ------------ | ------------------------------ | ---------------------------------------------- |
+| `pre-commit` | `lint:files`, `lint:workflows` | either fails, or `actionlint` is not installed |
+| `commit-msg` | commitlint                     | the message is not a valid conventional commit |
+
+`git commit --no-verify` skips both hooks. The enforced check is the required `test` status check in CI.
 
 ---
 
 ## Workflows
 
-| Workflow                        | Trigger                        | Steps                                                                                                  |
-| ------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `scripts-dry-run.yml`           | PR to `main`, push to `main`   | Dry-run scripts with assertions — blocks merge if scripts are broken                                   |
-| `claude-version-prerelease.yml` | push to `**`, excluding `main` | setup → detect changed plugins → bump prerelease version per plugin                                    |
-| `claude-version-release.yml`    | push to `main`                 | detect changed plugins → generate app token → bump release versions → restore marketplace sources + one commit + tag and release per plugin (single job). Runs are queued one at a time |
+| Workflow                         | Trigger                         | Steps                                                                                                                                                                                   |
+| -------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pipeline-production.yml`        | push to `main`                  | `install` → `test` → `claude` (calls `provider-claude-production.yml`)                                                                                                                  |
+| `pipeline-stage.yml`             | push to `**`, excluding `main`  | `install` → `test` → `claude` (calls `provider-claude-stage.yml`)                                                                                                                       |
+| `provider-claude-production.yml` | called by `pipeline-production` | detect changed plugins → generate app token → bump release versions → restore marketplace sources + one commit + tag and release per plugin (single job). Runs are queued one at a time |
+| `provider-claude-stage.yml`      | called by `pipeline-stage`      | detect changed plugins → bump prerelease version per plugin                                                                                                                             |
 
-Both versioning workflows call `./.github/actions/claude-config` first to get provider config, then pass those outputs to the shared actions.
+Both provider workflows call `./.github/actions/claude-config` first to get provider config, then pass those outputs to the shared actions.
 
 ---
 
@@ -184,17 +194,21 @@ Both versioning workflows call `./.github/actions/claude-config` first to get pr
 
 Configured as a Ruleset in GitHub repo settings → Rulesets → `llm-artifacts-protect-main`. Rulesets support a bypass list, which is required for the release workflow to push directly to `main`.
 
-| Rule                            | Setting                                                                       |
-| ------------------------------- | ----------------------------------------------------------------------------- |
-| Require PR before merge         | Enable — 0 approving reviews (solo repo; bump to 1 when adding collaborators) |
-| Require conversation resolution | Enable — all review comments on a PR must be resolved before merge            |
-| Restrict deletions              | Enable — prevents branch deletion                                             |
-| Block force pushes              | Enable — prevents force pushes                                                |
+| Rule                            | Setting                                                                                                                   |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Require PR before merge         | Enable — 0 approving reviews (solo repo; bump to 1 when adding collaborators)                                             |
+| Require conversation resolution | Enable — all review comments on a PR must be resolved before merge                                                        |
+| Require status checks to pass   | Enable — the `test` job (from GitHub Actions) must pass before a PR can merge. "Require branches to be up to date" is off |
+| Restrict deletions              | Enable — prevents branch deletion                                                                                         |
+| Block force pushes              | Enable — prevents force pushes                                                                                            |
 
 Bypass list:
+
 - **Repository admin** — allows admins to merge PRs
 - **Repo owner** — allows the owner to push to `main`
 - **The release GitHub App** — allows the release workflow to push the release commit and tags directly to `main`
+
+The bypass list also lets the owner and admins merge a PR whose `test` check failed. The check is enforced for everyone else.
 
 Do not add a separate classic branch protection rule for `main`. It is enforced on top of the ruleset and ignores the ruleset bypass list, which blocks the release push.
 
@@ -219,9 +233,19 @@ Remove `set -x` once the issue is resolved — it leaks environment variable val
 **Diagnosing a rejected push in the release job**
 
 The error code in the push output tells which rule blocked it:
+
 - `GH013` — a ruleset blocked the push. Check that the release GitHub App is in the `llm-artifacts-protect-main` bypass list with mode "Always".
 - `GH006` — a classic branch protection rule blocked the push. See [Branch Protection](#branch-protection).
 
 If neither code appears, check that the `generate app token` step succeeded and that the App is installed on this repo.
+
+**Diagnosing a failed `test` job**
+
+The steps run in order, and the first failing step stops the job, so the provider jobs are skipped:
+
+- `restore node_modules` fails with a cache miss — the `install` job did not save the cache. Re-run the workflow from the `install` job.
+- `lint files` lists the files Prettier would change — run `npm run repair:files` and commit the result.
+- `lint workflows` prints the workflow file, line and rule — fix the workflow file, then run `npm run lint:workflows`.
+- `run tests` prints the failing test and the expected and received values — run `npm test` locally.
 
 ---

@@ -25,12 +25,12 @@ Three alternatives were evaluated:
 
 ## Decisions
 
-| # | Decision | Status | Reason |
-|---|---|---|---|
-| 1 | Patch a workspace copy of `plugin.json` and attach as GitHub Release asset | Accepted | No branch commit, no divergence — consumers install from the asset which has the correct version |
-| 2 | Commit patched `plugin.json` back to the feature branch | Rejected | Causes git divergence on every push — developer must `git pull --rebase` before every subsequent push |
-| 3 | Git tag only, no file changes | Rejected | Claude Code installer reads `version` from `plugin.json`; stale file causes version mismatches at install time |
-| 4 | Workflow artifact | Rejected | Requires authenticated API, expires after 90 days, no stable URL — not viable for external consumers |
+| #   | Decision                                                                   | Status   | Reason                                                                                                         |
+| --- | -------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------- |
+| 1   | Patch a workspace copy of `plugin.json` and attach as GitHub Release asset | Accepted | No branch commit, no divergence — consumers install from the asset which has the correct version               |
+| 2   | Commit patched `plugin.json` back to the feature branch                    | Rejected | Causes git divergence on every push — developer must `git pull --rebase` before every subsequent push          |
+| 3   | Git tag only, no file changes                                              | Rejected | Claude Code installer reads `version` from `plugin.json`; stale file causes version mismatches at install time |
+| 4   | Workflow artifact                                                          | Rejected | Requires authenticated API, expires after 90 days, no stable URL — not viable for external consumers           |
 
 ## Consequences
 

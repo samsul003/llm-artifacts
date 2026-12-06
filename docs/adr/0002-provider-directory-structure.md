@@ -19,10 +19,10 @@ The original structure placed provider directories at the repo root (`claude/`, 
 
 ## Decisions
 
-| # | Decision | Status | Reason |
-|---|---|---|---|
-| 1 | Nest provider directories under `providers/` | Accepted | Makes the boundary between repo infrastructure and provider tooling explicit; scales cleanly as providers are added |
-| 2 | Keep provider directories at root (`claude/`, `openai/`) | Rejected | Root becomes cluttered with infrastructure files (`.github/`, `docs/`, `package.json`) mixed alongside provider dirs |
+| #   | Decision                                                 | Status   | Reason                                                                                                               |
+| --- | -------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------- |
+| 1   | Nest provider directories under `providers/`             | Accepted | Makes the boundary between repo infrastructure and provider tooling explicit; scales cleanly as providers are added  |
+| 2   | Keep provider directories at root (`claude/`, `openai/`) | Rejected | Root becomes cluttered with infrastructure files (`.github/`, `docs/`, `package.json`) mixed alongside provider dirs |
 
 ## Consequences
 
