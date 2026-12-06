@@ -118,4 +118,4 @@ claude plugin install helix@llm-artifacts
 > `marketplace update` always fetches from the ref the marketplace is currently pinned to. To point it at a different branch, remove it and re-add with the new ref. Once pinned, `marketplace update` is all you need for subsequent pushes.
 
 > **Why not install directly from the prerelease GitHub Release asset?**
-> Claude Code's marketplace installer reads `plugin.json` from the cloned repo, not from release assets. See [docs/_troubleshooting/prerelease-version-not-installing.md](_troubleshooting/prerelease-version-not-installing.md) for the full analysis.
+> Claude Code's marketplace installer reads `plugin.json` from the cloned repo, not from release assets.

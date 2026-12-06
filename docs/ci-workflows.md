@@ -174,8 +174,6 @@ Bypass list:
 
 > Do not enable **Restrict updates** on personal repos — GitHub does not honour role-based bypasses for that rule on personal accounts, which blocks PR merges even for the repo owner.
 
-See `docs/_github/release-automation.md` for deploy key setup.
-
 ---
 
 ## Debugging
