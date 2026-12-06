@@ -1,6 +1,6 @@
 ---
 description: "Guided code review with configurable criteria, parallel workers, and confidence scoring"
-argument-hint: "review [this repo / PR #123 / local changes]"
+argument-hint: "review [this repo / PR or MR #123 / local changes]"
 ---
 
 ## Agent Rules
@@ -9,7 +9,8 @@ argument-hint: "review [this repo / PR #123 / local changes]"
 - Do not invoke any skill — follow these instructions directly
 - Follow the output format in § 6 exactly — no deviations
 - Agents launch only after the user answers `Y` to Proceed
-- Only review lines changed in this PR — discard everything else
+- Use the host's term for a code-review request: `MR` on GitLab, `PR` on GitHub and Bitbucket. Every rule below that says PR applies to an MR on GitLab
+- Only review lines changed in this change — discard everything else
 - Only read diffs and post review comments
 - Never post to PR without explicit user consent
 - Code pushes are forbidden without explicit user consent
@@ -53,14 +54,17 @@ Check for `.claude/code-review.md` in the repo root. If found, read it and:
 Use `AskUserQuestion`. Each question requires a `header` field (max 12 chars):
 
 **Call 1** (3 questions):
-- header: `Target` — What would you like to review? (options: An open PR / Local changes / Branch diff)
+- header: `Target` — What would you like to review? (options: An open PR or MR, using the host's term / Local changes / Branch diff)
 - header: `Threshold` — Confidence threshold? (options: 50 — balanced / 75 — strict / 90 — very strict)
 - header: `Output` — Review output? (options: Save & await approval / Save & post automatically) — omit if no remote, default to Save & await approval
 
-If "An open PR" was selected, ask the user to type the PR / MR number directly: `Which PR number?` — do not use AskUserQuestion for this, accept free-text input.
+If "An open PR" was selected, ask the user to type the number directly: `Which PR number?` (`Which MR number?` on GitLab) — do not use AskUserQuestion for this, accept free-text input.
 
 **Call 2** (criteria, multiSelect: true):
 - header: `Criteria` — Which criteria? (options: All / Correctness + Tests / Design & Perf / Security + a11y)
+
+**Call 3** (confirm):
+- header: `Proceed` — Show the choices in one line (target, threshold, output, criteria) and ask: Proceed? (options: Y / N). On `N`, stop and do not launch any agent.
 
 Do not ask for any of these again after proceeding.
 
@@ -126,7 +130,7 @@ Results scoring below the user's threshold go into a `## Dropped Findings (score
 ### 6. Record results
 
 **Output file**
-- Saved to `docs/_code-review/<branch-name>.md` — if no branch name, use the review target as the filename (e.g. `local-changes`, `branch-diff`)
+- Saved to `docs/_code-review/<branch-name>.md` — replace every `/` in the branch name with `-`; if no branch name, use the review target as the filename (e.g. `local-changes`, `branch-diff`)
 - Ordered by severity (Critical first)
 - Check if `docs/_code-review/` exists before creating it — only run `mkdir` if it does not
 - `docs/_*/` is already in `.gitignore` — do not append anything
@@ -142,8 +146,8 @@ The output file must follow this structure exactly — one field per line, no co
 
 Reviewer: <git config user.name>
 Date: <YYYY-MM-DD>
-Ticket: <ticket id or N/A>
-PR: <PR number or N/A>
+Ticket: <ticket id taken from the branch name or the PR / MR title, or N/A>
+PR: <PR number or N/A> (label this field `MR` on GitLab)
 
 ---
 
@@ -156,6 +160,10 @@ PR: <PR number or N/A>
 **Concern:** exact file paths, line numbers, type signatures, the trigger condition, and why existing code does not prevent it — no hedging, no "could potentially", no summaries
 
 **Suggestion:** one concrete action with a code reference — include a code block where it aids clarity; code blocks must show only the relevant diff lines, not entire functions or files
+
+## Dropped Findings (score < <user's threshold> threshold)
+
+<finding blocks in the same format — omit this section if nothing was dropped>
 ```
 
 Repeat the finding block (from `**Topic:**` to `**Suggestion:**`) for each finding, separated by a blank line. Do not add any other fields, paragraphs, or notes outside this structure.
@@ -166,5 +174,5 @@ Repeat the finding block (from `**Topic:**` to `**Suggestion:**`) for each findi
 Save the output file immediately — the user already consented at `Proceed`. Then act on the output option selected in the walkthrough:
 
 - Save & await approval: print the file path and stop. Post only when the user explicitly asks.
-- Save & post automatically: post each result as an inline PR comment immediately after saving.
+- Save & post automatically: post each result as an inline PR comment (MR comment on GitLab) immediately after saving.
 - When posting: use the value of the `**Topic:**` field as the comment heading (e.g. `**Topic:** Null check missing on user.id` → heading `Null check missing on user.id`). Post all remaining fields (`**Severity:**`, `**File:**`, `**Concern:**`, `**Suggestion:**`) verbatim beneath it — do not remove or rename any field label.

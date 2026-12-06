@@ -30,7 +30,13 @@ PR: N/A
 **Concern:** ...
 
 **Suggestion:** ...
+
+## Dropped Findings (score < 50 threshold)
+
+(finding blocks in the same format — omitted when nothing was dropped)
 ```
+
+The output file name is the branch name with every `/` replaced by `-`, for example `docs/_code-review/feature-my-branch.md`.
 
 ---
 
@@ -65,6 +71,8 @@ Review output:
 
 Proceed? [Y/n]
 ```
+
+The walkthrough uses the host's term: MR on GitLab, PR on GitHub and Bitbucket.
 
 ---
 
