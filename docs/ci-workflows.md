@@ -12,7 +12,6 @@
 - [Workflows](#workflows)
 - [Branch Protection](#branch-protection)
 - [Debugging](#debugging)
-- [Open Questions](#open-questions)
 
 ---
 
@@ -35,6 +34,8 @@ Provider-agnostic, reusable CI actions for plugin versioning — each provider o
       bump-prerelease-version/
         action.yml
       bump-release-version/
+        action.yml
+      generate-github-app-token/
         action.yml
       release-version/
         action.yml
@@ -85,8 +86,9 @@ Workflow usage:
 | -------------------------------- | -------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------- |
 | `claude-config`                  | —                                                        | `plugins-path`, `node-version` | Claude-specific config                                                                                  |
 | `shared/bump-prerelease-version` | `plugin-names`, `plugins-path`, `branch`, `commit-sha`, `github-token` | — | Patch a workspace copy of `plugin.json`, create annotated tag, create GitHub prerelease with patched `plugin.json` as asset — without modifying the branch |
-| `shared/bump-release-version`    | `plugin-name`, `plugins-path`                            | `version`                      | Derive semver bump, write final version                                                                 |
-| `shared/release-version`         | `plugin-name`, `plugins-path`, `version`, `github-token` | —                              | Restore marketplace source to relative path, commit, tag, create GitHub Release                        |
+| `shared/bump-release-version`    | `plugins-json`, `plugins-path`                           | `releases`                     | For each plugin, derive the semver bump and write the new version. `releases` maps plugin name to new version |
+| `shared/generate-github-app-token` | `client-id`, `private-key`                             | `token`                        | Create a short-lived installation token for the release GitHub App                                      |
+| `shared/release-version`         | `releases-json`, `plugins-path`, `github-token`          | —                              | Restore marketplace sources to relative paths, make one release commit for all plugins, then tag and create a GitHub Release per plugin |
 
 ---
 
@@ -152,7 +154,7 @@ echo "All assertions passed"
 | ------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------ |
 | `scripts-dry-run.yml`           | PR to `main`, push to `main`   | Dry-run scripts with assertions — blocks merge if scripts are broken                                   |
 | `claude-version-prerelease.yml` | push to `**`, excluding `main` | setup → detect changed plugins → bump prerelease version per plugin                                    |
-| `claude-version-release.yml`    | push to `main`                 | setup → detect changed plugins → bump release version → restore marketplace source + commit + tag + release (one job per plugin via matrix) |
+| `claude-version-release.yml`    | push to `main`                 | detect changed plugins → generate app token → bump release versions → restore marketplace sources + one commit + tag and release per plugin (single job) |
 
 Both versioning workflows call `./.github/actions/claude-config` first to get provider config, then pass those outputs to the shared actions.
 
@@ -165,12 +167,16 @@ Configured as a Ruleset in GitHub repo settings → Rulesets → `llm-artifacts-
 | Rule                            | Setting                                                                       |
 | ------------------------------- | ----------------------------------------------------------------------------- |
 | Require PR before merge         | Enable — 0 approving reviews (solo repo; bump to 1 when adding collaborators) |
+| Require conversation resolution | Enable — all review comments on a PR must be resolved before merge            |
 | Restrict deletions              | Enable — prevents branch deletion                                             |
 | Block force pushes              | Enable — prevents force pushes                                                |
 
 Bypass list:
-- **Repository admin** — allows the repo owner to merge PRs
-- **Deploy keys** — allows the release workflow to push the version bump commit and tag directly to `main`
+- **Repository admin** — allows admins to merge PRs
+- **Repo owner** — allows the owner to push to `main`
+- **The release GitHub App** — allows the release workflow to push the release commit and tags directly to `main`
+
+Do not add a separate classic branch protection rule for `main`. It is enforced on top of the ruleset and ignores the ruleset bypass list, which blocks the release push.
 
 > Do not enable **Restrict updates** on personal repos — GitHub does not honour role-based bypasses for that rule on personal accounts, which blocks PR merges even for the repo owner.
 
@@ -190,22 +196,12 @@ run: |
 
 Remove `set -x` once the issue is resolved — it leaks environment variable values into logs.
 
-**Diagnosing SSH identity in release job**
+**Diagnosing a rejected push in the release job**
 
-When `git push` is rejected despite a deploy key being configured, verify which SSH identity the runner is using:
+The error code in the push output tells which rule blocked it:
+- `GH013` — a ruleset blocked the push. Check that the release GitHub App is in the `llm-artifacts-protect-main` bypass list with mode "Always".
+- `GH006` — a classic branch protection rule blocked the push. See [Branch Protection](#branch-protection).
 
-```yaml
-- name: debug ssh identity
-  run: |
-    git remote -v
-    ssh -T git@github.com || true
-```
-
-GitHub responds with `Hi <name>!` identifying the authenticated actor:
-- `Hi llm-artifacts-release-bot!` — deploy key is active (expected)
-- `Hi samsul003!` — personal SSH key is being used (wrong)
-- `Permission denied (publickey)` — no valid key; secret is empty or malformed
-
-Remove this step once the issue is resolved.
+If neither code appears, check that the `generate app token` step succeeded and that the App is installed on this repo.
 
 ---

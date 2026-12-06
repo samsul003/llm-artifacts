@@ -65,7 +65,7 @@ jobs:
         id: app-token-generator
         uses: ./.github/actions/shared/generate-github-app-token
         with:
-          app-id: ${{ vars.LLM_ARTIFACTS_RELEASE_APP_ID }}
+          client-id: ${{ vars.LLM_ARTIFACTS_RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.LLM_ARTIFACTS_RELEASE_APP_SECRET_KEY }}
 
       - uses: actions/checkout@v7
