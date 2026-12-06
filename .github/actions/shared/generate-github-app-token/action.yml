@@ -1,0 +1,25 @@
+name: generate-github-app-token
+description: Generate a short-lived GitHub App installation token
+
+inputs:
+  app-id:
+    description: GitHub App ID
+    required: true
+  private-key:
+    description: GitHub App private key (PEM)
+    required: true
+
+outputs:
+  token:
+    description: GitHub App installation token
+    value: ${{ steps.app-token-generator.outputs.token }}
+
+runs:
+  using: composite
+  steps:
+    - name: generate app token
+      id: app-token-generator
+      uses: actions/create-github-app-token@v3
+      with:
+        app-id: ${{ inputs.app-id }}
+        private-key: ${{ inputs.private-key }}

@@ -72,7 +72,7 @@ Workflow usage:
   id: config-loader
   uses: ./.github/actions/claude-config
 
-- uses: actions/setup-node@v5
+- uses: actions/setup-node@v7
   with:
     node-version: ${{ steps.config-loader.outputs.node-version }}
 ```

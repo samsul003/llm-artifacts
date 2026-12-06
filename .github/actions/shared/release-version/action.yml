@@ -20,20 +20,17 @@ runs:
       env:
         RELEASES_JSON: ${{ inputs.releases-json }}
         PLUGINS_PATH: ${{ inputs.plugins-path }}
+        MARKETPLACE_PATH: .claude-plugin/marketplace.json
       run: |
-        MARKETPLACE=".claude-plugin/marketplace.json"
-        for PLUGIN in $(echo "$RELEASES_JSON" | jq -r 'keys[]'); do
-          RELATIVE_PATH="./$PLUGINS_PATH/$PLUGIN"
-          UPDATED=$(jq --arg name "$PLUGIN" --arg path "$RELATIVE_PATH" '
-            .plugins |= map(
-              if .name == $name and (.source | type) == "object"
-              then .source = $path
-              else .
-              end
-            )
-          ' "$MARKETPLACE")
-          echo "$UPDATED" > "$MARKETPLACE"
-        done
+        UPDATED=$(jq --argjson releases "$RELEASES_JSON" --arg prefix "./$PLUGINS_PATH" '
+          .plugins |= map(
+            if $releases[.name] != null and (.source | type) == "object"
+            then .source = "\($prefix)/\(.name)"
+            else .
+            end
+          )
+        ' "$MARKETPLACE_PATH")
+        echo "$UPDATED" > "$MARKETPLACE_PATH"
 
     - name: commit, push, and tag releases
       shell: bash
@@ -41,26 +38,29 @@ runs:
         RELEASES_JSON: ${{ inputs.releases-json }}
         PLUGINS_PATH: ${{ inputs.plugins-path }}
         GH_TOKEN: ${{ inputs.github-token }}
+        MARKETPLACE_PATH: .claude-plugin/marketplace.json
+        RELEASE_BRANCH: main
+        GIT_USER_NAME: github-actions[bot]
+        GIT_USER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
       run: |
-        git config user.name "github-actions[bot]"
-        git config user.email "41898282+github-actions[bot]@https://github.com"
+        git config user.name "$GIT_USER_NAME"
+        git config user.email "$GIT_USER_EMAIL"
 
-        SUMMARY=""
-        for PLUGIN in $(echo "$RELEASES_JSON" | jq -r 'keys[]'); do
-          VERSION=$(echo "$RELEASES_JSON" | jq -r --arg p "$PLUGIN" '.[$p]')
+        RELEASES=$(echo "$RELEASES_JSON" | jq -r 'to_entries[] | "\(.key) \(.value)"')
+        SUMMARY=$(echo "$RELEASES_JSON" | jq -r 'to_entries[] | "- \(.key) v\(.value)"')
+
+        while read -r PLUGIN _; do
           git add "$PLUGINS_PATH/$PLUGIN/.claude-plugin/plugin.json"
-          SUMMARY="${SUMMARY}- ${PLUGIN} v${VERSION}\n"
-        done
-        git add ".claude-plugin/marketplace.json"
+        done <<< "$RELEASES"
+        git add "$MARKETPLACE_PATH"
 
-        git commit -m "chore(release): publish updated plugins [skip ci]" -m "$(printf "$SUMMARY")"
-        git push origin HEAD:main
+        git commit -m "chore(release): publish updated plugins [skip ci]" -m "$SUMMARY"
+        git push origin "HEAD:$RELEASE_BRANCH"
 
-        for PLUGIN in $(echo "$RELEASES_JSON" | jq -r 'keys[]'); do
-          VERSION=$(echo "$RELEASES_JSON" | jq -r --arg p "$PLUGIN" '.[$p]')
+        while read -r PLUGIN VERSION; do
           TAG="$PLUGIN/v$VERSION"
           git tag "$TAG"
           git push origin "$TAG"
           gh release create "$TAG" --title "$PLUGIN v$VERSION" --generate-notes
           echo "released $PLUGIN v$VERSION"
-        done
+        done <<< "$RELEASES"
