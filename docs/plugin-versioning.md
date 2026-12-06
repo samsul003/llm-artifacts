@@ -27,11 +27,11 @@ See `ci-workflows.md` for the CI implementation — workflows, actions, scripts,
 
 `<type>` is a conventional commit type (`feat`, `fix`, `chore`, `refactor`, `docs`).
 
-| Example | Plugin | Type |
-|---|---|---|
-| `helix-fix-output-format` | helix | fix |
-| `helix-feat-diagram-cmd` | helix | feat |
-| `orion-feat-new-cmd` | orion | feat |
+| Example                   | Plugin | Type |
+| ------------------------- | ------ | ---- |
+| `helix-fix-output-format` | helix  | fix  |
+| `helix-feat-diagram-cmd`  | helix  | feat |
+| `orion-feat-new-cmd`      | orion  | feat |
 
 The plugin prefix is not required by the CI trigger — any branch except `main` fires `version-prerelease`. The convention exists so branches are grouped by plugin in the git log and the prerelease version string is readable.
 
@@ -51,12 +51,12 @@ Example:
 0.1.0-helix-fix-output-format.20261204T143022.a3f9b2c
 ```
 
-| Part | Source | Notes |
-|---|---|---|
-| `0.1.0` | current base version in `plugin.json` | stripped of any existing prerelease suffix |
-| `helix-fix-output-format` | `github.ref_name` | used as-is |
-| `20261204T143022` | timestamp at job run | `YYYYMMDDTHHmmss` UTC |
-| `a3f9b2c` | first 7 chars of `github.sha` | traceable back to the exact commit |
+| Part                      | Source                                | Notes                                      |
+| ------------------------- | ------------------------------------- | ------------------------------------------ |
+| `0.1.0`                   | current base version in `plugin.json` | stripped of any existing prerelease suffix |
+| `helix-fix-output-format` | `github.ref_name`                     | used as-is                                 |
+| `20261204T143022`         | timestamp at job run                  | `YYYYMMDDTHHmmss` UTC                      |
+| `a3f9b2c`                 | first 7 chars of `github.sha`         | traceable back to the exact commit         |
 
 ---
 
@@ -64,12 +64,12 @@ Example:
 
 On push to `main`, CI reads all conventional commit messages since the last release tag. The highest bump wins — commit order does not matter.
 
-| Commit prefix | Bump | Example |
-|---|---|---|
-| `feat!:` or `BREAKING CHANGE:` | major | `0.1.0` → `1.0.0` |
-| `feat:` | minor | `0.1.0` → `0.2.0` |
-| `fix:` | patch | `0.1.0` → `0.1.1` |
-| `refactor:`, `test:`, `docs:`, `chore:` | none | no release created |
+| Commit prefix                           | Bump  | Example            |
+| --------------------------------------- | ----- | ------------------ |
+| `feat!:` or `BREAKING CHANGE:`          | major | `0.1.0` → `1.0.0`  |
+| `feat:`                                 | minor | `0.1.0` → `0.2.0`  |
+| `fix:`                                  | patch | `0.1.0` → `0.1.1`  |
+| `refactor:`, `test:`, `docs:`, `chore:` | none  | no release created |
 
 A squash merge uses the PR title as the commit message on `main`, so the PR title decides the release. A title with no type, such as `Update review command`, creates no release.
 
@@ -77,13 +77,13 @@ A squash merge uses the PR title as the commit message on `main`, so the PR titl
 
 ## Semver Bump Examples
 
-| Commits since last tag | Result | Example |
-|---|---|---|
-| `fix:`, `fix:` | patch | `0.1.0` → `0.1.1` |
-| `refactor:`, `fix:` | patch | `0.1.0` → `0.1.1` |
-| `fix:`, `feat:` | minor | `0.1.0` → `0.2.0` |
-| `feat:`, `feat!:` | major | `0.1.0` → `1.0.0` |
-| `refactor:`, `chore:` | none | no release created |
+| Commits since last tag | Result | Example            |
+| ---------------------- | ------ | ------------------ |
+| `fix:`, `fix:`         | patch  | `0.1.0` → `0.1.1`  |
+| `refactor:`, `fix:`    | patch  | `0.1.0` → `0.1.1`  |
+| `fix:`, `feat:`        | minor  | `0.1.0` → `0.2.0`  |
+| `feat:`, `feat!:`      | major  | `0.1.0` → `1.0.0`  |
+| `refactor:`, `chore:`  | none   | no release created |
 
 ---
 

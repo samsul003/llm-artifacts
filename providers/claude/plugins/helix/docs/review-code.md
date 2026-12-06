@@ -88,21 +88,21 @@ The denominator `16` is the maximum possible product (4 × 4), normalizing the r
 
 ### Severity (impact if real)
 
-| Level | Value | Criteria |
-|---|---|---|
-| Critical | 4 | Data loss, security breach, crash in production path |
-| High | 3 | Incorrect behaviour in common path, auth bypass, data exposure |
-| Medium | 2 | Incorrect behaviour in edge case, performance degradation |
-| Low | 1 | Style, maintainability, minor inefficiency |
+| Level    | Value | Criteria                                                       |
+| -------- | ----- | -------------------------------------------------------------- |
+| Critical | 4     | Data loss, security breach, crash in production path           |
+| High     | 3     | Incorrect behaviour in common path, auth bypass, data exposure |
+| Medium   | 2     | Incorrect behaviour in edge case, performance degradation      |
+| Low      | 1     | Style, maintainability, minor inefficiency                     |
 
 ### Confidence (certainty the issue exists)
 
-| Level | Value | Criteria |
-|---|---|---|
-| Certain | 4 | Specific file + line + full evidence chain, reproducible with no assumptions |
-| Probable | 3 | Specific file + line identified, one assumption required |
-| Possible | 2 | Pattern matched, no full trace, could be a false positive |
-| Speculative | 1 | Heuristic match only, no specific location, requires context outside the diff |
+| Level       | Value | Criteria                                                                      |
+| ----------- | ----- | ----------------------------------------------------------------------------- |
+| Certain     | 4     | Specific file + line + full evidence chain, reproducible with no assumptions  |
+| Probable    | 3     | Specific file + line identified, one assumption required                      |
+| Possible    | 2     | Pattern matched, no full trace, could be a false positive                     |
+| Speculative | 1     | Heuristic match only, no specific location, requires context outside the diff |
 
 ---
 
@@ -110,13 +110,13 @@ The denominator `16` is the maximum possible product (4 × 4), normalizing the r
 
 The model is a **2-axis likelihood × impact matrix**, closest in structure to ISO 31000.
 
-| Property | FMEA RPN | ISO 31000 Matrix | This plugin |
-|---|---|---|---|
-| Axes | Severity, Occurrence, Detection | Likelihood, Impact | Severity, Confidence |
-| Axis count | 3 | 2 | 2 |
-| Scale | 1–10 each | 1–5 each | 1–4 each |
-| Output range | 1–1,000 | 1–25 | 0–100% |
-| Threshold filter | None | Zone-based | Yes (default 50%) |
+| Property         | FMEA RPN                        | ISO 31000 Matrix   | This plugin          |
+| ---------------- | ------------------------------- | ------------------ | -------------------- |
+| Axes             | Severity, Occurrence, Detection | Likelihood, Impact | Severity, Confidence |
+| Axis count       | 3                               | 2                  | 2                    |
+| Scale            | 1–10 each                       | 1–5 each           | 1–4 each             |
+| Output range     | 1–1,000                         | 1–25               | 0–100%               |
+| Threshold filter | None                            | Zone-based         | Yes (default 50%)    |
 
 ### Why Confidence instead of Occurrence or Detection?
 
@@ -130,16 +130,16 @@ Classic FMEA uses **Occurrence** (how often the failure happens) and **Detection
 
 The default threshold of **50** requires a minimum combination such as:
 
-| Severity | Confidence | Score |
-|---|---|---|
-| Critical (4) × Certain (4) | 16/16 | 100 — passes |
-| Critical (4) × Probable (3) | 12/16 | 75 — passes |
-| Critical (4) × Possible (2) | 8/16 | 50 — passes (at boundary) |
-| High (3) × Certain (4) | 12/16 | 75 — passes |
-| High (3) × Probable (3) | 9/16 | 56 — passes |
-| Medium (2) × Certain (4) | 8/16 | 50 — passes (at boundary) |
-| Medium (2) × Probable (3) | 6/16 | 37 — suppressed |
-| Low (1) × Certain (4) | 4/16 | 25 — suppressed |
+| Severity                    | Confidence | Score                     |
+| --------------------------- | ---------- | ------------------------- |
+| Critical (4) × Certain (4)  | 16/16      | 100 — passes              |
+| Critical (4) × Probable (3) | 12/16      | 75 — passes               |
+| Critical (4) × Possible (2) | 8/16       | 50 — passes (at boundary) |
+| High (3) × Certain (4)      | 12/16      | 75 — passes               |
+| High (3) × Probable (3)     | 9/16       | 56 — passes               |
+| Medium (2) × Certain (4)    | 8/16       | 50 — passes (at boundary) |
+| Medium (2) × Probable (3)   | 6/16       | 37 — suppressed           |
+| Low (1) × Certain (4)       | 4/16       | 25 — suppressed           |
 
 At the default threshold of 50, High and Medium findings with reasonable confidence surface. Speculative and low-confidence findings are suppressed.
 
@@ -153,11 +153,11 @@ A Critical+Speculative finding scores 25 — below the default threshold. To pre
 
 ## Agent Architecture
 
-| Agent | Role |
-|---|---|
-| Worker #1 | Correctness + Test coverage |
-| Worker #2 | Design & principles + Performance |
-| Worker #3 | Security + a11y |
+| Agent          | Role                                                                      |
+| -------------- | ------------------------------------------------------------------------- |
+| Worker #1      | Correctness + Test coverage                                               |
+| Worker #2      | Design & principles + Performance                                         |
+| Worker #3      | Security + a11y                                                           |
 | Coordinator #4 | Cross-finding correlation, escalation, deduplication (runs after workers) |
 
 Workers #1–3 run in parallel. If one criterion in a pair is deselected, the worker reviews the remaining criterion only. If both are deselected, the worker is skipped entirely.
@@ -169,8 +169,8 @@ Coordinator #4 receives all worker findings and produces the final deduplicated 
 ## Known Tradeoffs
 
 - **Confidence is subjective** — workers estimate confidence from diff evidence alone. The same issue may score differently across runs depending on how much context is in the diff.
-  - *Mitigation:* Workers must cite mandatory evidence before assigning a confidence level — see the Confidence table in the scoring model.
+  - _Mitigation:_ Workers must cite mandatory evidence before assigning a confidence level — see the Confidence table in the scoring model.
 - **Severity is static** — severity doesn't account for file context (e.g. a Medium issue in an auth path vs. a utility function).
-  - *Mitigation:* Repo owners declare high-criticality paths in `.claude/code-review.md` via a `critical-paths:` block; workers bump severity one level for matching files.
+  - _Mitigation:_ Repo owners declare high-criticality paths in `.claude/code-review.md` via a `critical-paths:` block; workers bump severity one level for matching files.
 - **Cross-finding correlation is limited to coordinator reasoning** — the coordinator reasons from summaries only; it cannot re-examine the full diff independently.
-  - *Mitigation:* Coordinator can trigger one re-verification pass per finding against the relevant worker(s).
+  - _Mitigation:_ Coordinator can trigger one re-verification pass per finding against the relevant worker(s).

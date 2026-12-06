@@ -9,11 +9,11 @@
 
 ## ADR templates
 
-| Template | Sections | Fits |
-|---|---|---|
-| Nygard (original) | Title, Status, Context, Decision, Consequences | short records with one decision |
-| MADR | Context and Problem Statement, Decision Drivers, Considered Options, Decision Outcome, Pros and Cons of the Options | decisions that compare several options in detail |
-| Y-statement | one sentence: in the context of X, facing Y, we decided Z, to achieve Q, accepting D | very small decisions |
+| Template          | Sections                                                                                                            | Fits                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Nygard (original) | Title, Status, Context, Decision, Consequences                                                                      | short records with one decision                  |
+| MADR              | Context and Problem Statement, Decision Drivers, Considered Options, Decision Outcome, Pros and Cons of the Options | decisions that compare several options in detail |
+| Y-statement       | one sentence: in the context of X, facing Y, we decided Z, to achieve Q, accepting D                                | very small decisions                             |
 
 ## Template we use
 

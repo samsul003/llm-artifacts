@@ -6,7 +6,7 @@
   "private": true,
   "scripts": {
     "prepare": "husky",
-    "format": "prettier --write .",
+    "repair:files": "prettier --write .",
     "lint:files": "prettier --check .",
     "lint:workflows": "actionlint",
     "test": "vitest run"

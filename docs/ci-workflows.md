@@ -102,15 +102,15 @@ Workflow usage:
 
 ## Actions
 
-| Action                           | Inputs                                                   | Outputs                        | Purpose                                                                                                 |
-| -------------------------------- | -------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `claude-config`                  | —                                                        | `plugins-path`, `node-version` | Claude-specific config                                                                                  |
-| `shared/bump-prerelease-version` | `plugin-names`, `plugins-path`, `branch`, `commit-sha`, `github-token` | — | Patch a workspace copy of `plugin.json`, create annotated tag, create GitHub prerelease with patched `plugin.json` as asset — without modifying the branch |
-| `shared/bump-release-version`    | `plugins-json`, `plugins-path`                           | `releases`                     | For each plugin, derive the semver bump from its commits and write the new version. A plugin with no `feat`, `fix` or breaking commit is skipped. `releases` maps plugin name to new version, `{}` if none |
-| `shared/generate-github-app-token` | `client-id`, `private-key`                             | `token`                        | Create a short-lived installation token for the release GitHub App                                      |
-| `shared/install-dependencies`    | —                                                        | —                              | Set up Node from `package.json`, install dependencies and save `node_modules` to the Actions cache (key: hash of `package-lock.json`). Run `actions/checkout` first |
-| `shared/test`              | —                                                        | —                              | Restore `node_modules` from the cache (fails on a miss), then run `npm run lint:files`, `actionlint` and `npm test`, in that order. Run `actions/checkout` first |
-| `shared/release-version`         | `releases-json`, `plugins-path`, `github-token`          | —                              | Restore marketplace sources to relative paths, make one release commit for all plugins, then tag and create a GitHub Release per plugin |
+| Action                             | Inputs                                                                 | Outputs                        | Purpose                                                                                                                                                                                                    |
+| ---------------------------------- | ---------------------------------------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `claude-config`                    | —                                                                      | `plugins-path`, `node-version` | Claude-specific config                                                                                                                                                                                     |
+| `shared/bump-prerelease-version`   | `plugin-names`, `plugins-path`, `branch`, `commit-sha`, `github-token` | —                              | Patch a workspace copy of `plugin.json`, create annotated tag, create GitHub prerelease with patched `plugin.json` as asset — without modifying the branch                                                 |
+| `shared/bump-release-version`      | `plugins-json`, `plugins-path`                                         | `releases`                     | For each plugin, derive the semver bump from its commits and write the new version. A plugin with no `feat`, `fix` or breaking commit is skipped. `releases` maps plugin name to new version, `{}` if none |
+| `shared/generate-github-app-token` | `client-id`, `private-key`                                             | `token`                        | Create a short-lived installation token for the release GitHub App                                                                                                                                         |
+| `shared/install-dependencies`      | —                                                                      | —                              | Set up Node from `package.json`, install dependencies and save `node_modules` to the Actions cache (key: hash of `package-lock.json`). Run `actions/checkout` first                                        |
+| `shared/test`                      | —                                                                      | —                              | Restore `node_modules` from the cache (fails on a miss), then run `npm run lint:files`, `actionlint` and `npm test`, in that order. Run `actions/checkout` first                                           |
+| `shared/release-version`           | `releases-json`, `plugins-path`, `github-token`                        | —                              | Restore marketplace sources to relative paths, make one release commit for all plugins, then tag and create a GitHub Release per plugin                                                                    |
 
 ---
 
@@ -118,11 +118,11 @@ Workflow usage:
 
 Code that the workflows run lives in `lib/` at the repo root. Scripts are in `lib/scripts/`. Each exports its function and runs from the command line only when run directly, and has a `*.test.ts` file next to it. Shared constants (the commit type and version regexes, and the release types) are in `lib/constants/`, and shared types in `lib/types/`. Each folder has an `index.ts`, and scripts import from `../constants/index.ts` and `../types/index.ts`, because Node needs the full path. `lib/index.ts` is the entry point for code outside `lib/`: it exports the constants, the types and the three script functions. The unit tests import the functions from it, so a broken export fails a test. Scripts inside `lib/` do not import it, which would make an import loop.
 
-| Script                    | Usage                                                                                     | Purpose                                                                                          |
-| ------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Script                    | Usage                                                                                     | Purpose                                                                                                                                                       |
+| ------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `bump-release-version.ts` | `node --experimental-strip-types bump-release-version.ts <version> <patch\|minor\|major>` | Calculate next semver from current version and bump type, exit 1 for an unknown bump or a version that is not `x.y.z` — used by `bump-release-version` action |
-| `classify-commits.ts`     | `printf '%s\n' "<subject>" \| node --experimental-strip-types classify-commits.ts`        | Read commit subjects from stdin, print `major`, `minor`, `patch` or `none` — used by `bump-release-version` action |
-| `set-plugin-version.ts`   | `node --experimental-strip-types set-plugin-version.ts <plugin.json> <version>`           | Write version to `plugin.json` — shared by both prerelease and release actions                   |
+| `classify-commits.ts`     | `printf '%s\n' "<subject>" \| node --experimental-strip-types classify-commits.ts`        | Read commit subjects from stdin, print `major`, `minor`, `patch` or `none` — used by `bump-release-version` action                                            |
+| `set-plugin-version.ts`   | `node --experimental-strip-types set-plugin-version.ts <plugin.json> <version>`           | Write version to `plugin.json` — shared by both prerelease and release actions                                                                                |
 
 ---
 
@@ -136,11 +136,11 @@ install  →  test  →  claude  (calls the provider workflow)
                        └─ stage:      prerelease-observer → bump-prerelease
 ```
 
-| Job       | What it does                                                                                                  |
-| --------- | ------------------------------------------------------------------------------------------------------------- |
-| `install` | `shared/install-dependencies`: install once, save `node_modules` to the cache                                  |
-| `test`    | `shared/test`: restore the cache, then Prettier, `actionlint` on the workflow files, then Vitest         |
-| `claude`  | Calls `provider-claude-production.yml` or `provider-claude-stage.yml`, which have no trigger of their own      |
+| Job       | What it does                                                                                              |
+| --------- | --------------------------------------------------------------------------------------------------------- |
+| `install` | `shared/install-dependencies`: install once, save `node_modules` to the cache                             |
+| `test`    | `shared/test`: restore the cache, then Prettier, `actionlint` on the workflow files, then Vitest          |
+| `claude`  | Calls `provider-claude-production.yml` or `provider-claude-stage.yml`, which have no trigger of their own |
 
 Jobs run on separate machines, so `node_modules` passes from `install` to `test` through the cache. Adding a provider adds one job that calls its own reusable workflow. It does not add another `install` or `test`.
 
@@ -165,12 +165,12 @@ npm test
 
 ## Workflows
 
-| Workflow                         | Trigger                        | Steps                                                                                                  |
-| -------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `pipeline-production.yml`        | push to `main`                 | `install` → `test` → `claude` (calls `provider-claude-production.yml`)                                 |
-| `pipeline-stage.yml`             | push to `**`, excluding `main` | `install` → `test` → `claude` (calls `provider-claude-stage.yml`)                                      |
+| Workflow                         | Trigger                         | Steps                                                                                                                                                                                   |
+| -------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pipeline-production.yml`        | push to `main`                  | `install` → `test` → `claude` (calls `provider-claude-production.yml`)                                                                                                                  |
+| `pipeline-stage.yml`             | push to `**`, excluding `main`  | `install` → `test` → `claude` (calls `provider-claude-stage.yml`)                                                                                                                       |
 | `provider-claude-production.yml` | called by `pipeline-production` | detect changed plugins → generate app token → bump release versions → restore marketplace sources + one commit + tag and release per plugin (single job). Runs are queued one at a time |
-| `provider-claude-stage.yml`      | called by `pipeline-stage`     | detect changed plugins → bump prerelease version per plugin                                            |
+| `provider-claude-stage.yml`      | called by `pipeline-stage`      | detect changed plugins → bump prerelease version per plugin                                                                                                                             |
 
 Both provider workflows call `./.github/actions/claude-config` first to get provider config, then pass those outputs to the shared actions.
 
@@ -188,6 +188,7 @@ Configured as a Ruleset in GitHub repo settings → Rulesets → `llm-artifacts-
 | Block force pushes              | Enable — prevents force pushes                                                |
 
 Bypass list:
+
 - **Repository admin** — allows admins to merge PRs
 - **Repo owner** — allows the owner to push to `main`
 - **The release GitHub App** — allows the release workflow to push the release commit and tags directly to `main`
@@ -215,6 +216,7 @@ Remove `set -x` once the issue is resolved — it leaks environment variable val
 **Diagnosing a rejected push in the release job**
 
 The error code in the push output tells which rule blocked it:
+
 - `GH013` — a ruleset blocked the push. Check that the release GitHub App is in the `llm-artifacts-protect-main` bypass list with mode "Always".
 - `GH006` — a classic branch protection rule blocked the push. See [Branch Protection](#branch-protection).
 
