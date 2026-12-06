@@ -1,9 +1,8 @@
-name: version-release
+name: provider-claude-production
 
+# Reusable. Called by pipeline-production.yml after install and test pass.
 on:
-  push:
-    branches:
-      - main
+  workflow_call:
 
 # One release at a time: a new run waits for the running one so it reads the latest tag.
 concurrency:
@@ -52,7 +51,7 @@ jobs:
           else
             MATRIX=$(printf '%s\n' "${CHANGED_PLUGINS[@]}" | jq -R -s -c 'split("\n") | map(select(length > 0))')
           fi
-          echo "matrix=$MATRIX" >> $GITHUB_OUTPUT
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
 
   release:
     needs: release-observer
@@ -81,8 +80,6 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ needs.release-observer.outputs.node-version }}
-
-      - run: npm ci
 
       - name: bump versions
         id: version

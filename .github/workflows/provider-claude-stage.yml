@@ -1,12 +1,9 @@
-name: version-prerelease
+name: provider-claude-stage
 
-# Runs on every branch push except main.
+# Reusable. Called by pipeline-stage.yml after install and test pass.
 # Bumps plugin.json to a prerelease version (branch + timestamp + sha) for any plugin that changed.
 on:
-  push:
-    branches:
-      - "**"
-      - "!main"
+  workflow_call:
 
 jobs:
   prerelease-observer:
@@ -41,7 +38,7 @@ jobs:
             | grep "^$PLUGINS_PATH/" \
             | sed "s|$PLUGINS_PATH/\([^/]*\)/.*|\1|" \
             | sort -u | jq -R -s -c 'split("\n") | map(select(length > 0))')
-          echo "matrix=$CHANGED" >> $GITHUB_OUTPUT
+          echo "matrix=$CHANGED" >> "$GITHUB_OUTPUT"
 
   bump-prerelease:
     needs: prerelease-observer

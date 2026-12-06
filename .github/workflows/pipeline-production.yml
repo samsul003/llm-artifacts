@@ -1,0 +1,33 @@
+name: pipeline-production
+
+# Push to main: install, test, then the provider release workflows.
+# A failing job skips every job after it. Each provider workflow is reusable and has no trigger of its own.
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/shared/install-dependencies
+
+  test:
+    needs: install
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/shared/test
+
+  claude:
+    needs: test
+    permissions:
+      contents: write
+    uses: ./.github/workflows/provider-claude-production.yml
+    secrets: inherit
