@@ -2,8 +2,8 @@ name: generate-github-app-token
 description: Generate a short-lived GitHub App installation token
 
 inputs:
-  app-id:
-    description: GitHub App ID
+  client-id:
+    description: GitHub App Client ID
     required: true
   private-key:
     description: GitHub App private key (PEM)
@@ -21,5 +21,5 @@ runs:
       id: app-token-generator
       uses: actions/create-github-app-token@v3
       with:
-        app-id: ${{ inputs.app-id }}
+        client-id: ${{ inputs.client-id }}
         private-key: ${{ inputs.private-key }}
