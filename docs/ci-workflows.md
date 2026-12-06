@@ -154,7 +154,7 @@ echo "All assertions passed"
 | ------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------ |
 | `scripts-dry-run.yml`           | PR to `main`, push to `main`   | Dry-run scripts with assertions — blocks merge if scripts are broken                                   |
 | `claude-version-prerelease.yml` | push to `**`, excluding `main` | setup → detect changed plugins → bump prerelease version per plugin                                    |
-| `claude-version-release.yml`    | push to `main`                 | detect changed plugins → generate app token → bump release versions → restore marketplace sources + one commit + tag and release per plugin (single job) |
+| `claude-version-release.yml`    | push to `main`                 | detect changed plugins → generate app token → bump release versions → restore marketplace sources + one commit + tag and release per plugin (single job). Runs are queued one at a time |
 
 Both versioning workflows call `./.github/actions/claude-config` first to get provider config, then pass those outputs to the shared actions.
 
