@@ -5,6 +5,11 @@ on:
     branches:
       - main
 
+# One release at a time: a new run waits for the running one so it reads the latest tag.
+concurrency:
+  group: production-release
+  cancel-in-progress: false
+
 jobs:
   release-observer:
     runs-on: ubuntu-latest
