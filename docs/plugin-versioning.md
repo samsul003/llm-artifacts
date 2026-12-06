@@ -33,7 +33,7 @@ See `ci-workflows.md` for the CI implementation — workflows, actions, scripts,
 | `helix-feat-diagram-cmd`  | helix  | feat |
 | `orion-feat-new-cmd`      | orion  | feat |
 
-The plugin prefix is not required by the CI trigger — any branch except `main` fires `version-prerelease`. The convention exists so branches are grouped by plugin in the git log and the prerelease version string is readable.
+The plugin prefix is not required by the CI trigger — any branch except `main` fires `pipeline-stage`. The convention exists so branches are grouped by plugin in the git log and the prerelease version string is readable.
 
 ---
 
