@@ -41,6 +41,7 @@ Provider-agnostic, reusable CI actions for plugin versioning — each provider o
         action.yml
   scripts/
     bump-release-version.ts
+    classify-commits.ts
     set-plugin-version.ts
   workflows/
     scripts-dry-run.yml
@@ -86,7 +87,7 @@ Workflow usage:
 | -------------------------------- | -------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------- |
 | `claude-config`                  | —                                                        | `plugins-path`, `node-version` | Claude-specific config                                                                                  |
 | `shared/bump-prerelease-version` | `plugin-names`, `plugins-path`, `branch`, `commit-sha`, `github-token` | — | Patch a workspace copy of `plugin.json`, create annotated tag, create GitHub prerelease with patched `plugin.json` as asset — without modifying the branch |
-| `shared/bump-release-version`    | `plugins-json`, `plugins-path`                           | `releases`                     | For each plugin, derive the semver bump and write the new version. `releases` maps plugin name to new version |
+| `shared/bump-release-version`    | `plugins-json`, `plugins-path`                           | `releases`                     | For each plugin, derive the semver bump from its commits and write the new version. A plugin with no `feat`, `fix` or breaking commit is skipped. `releases` maps plugin name to new version, `{}` if none |
 | `shared/generate-github-app-token` | `client-id`, `private-key`                             | `token`                        | Create a short-lived installation token for the release GitHub App                                      |
 | `shared/release-version`         | `releases-json`, `plugins-path`, `github-token`          | —                              | Restore marketplace sources to relative paths, make one release commit for all plugins, then tag and create a GitHub Release per plugin |
 
@@ -97,6 +98,7 @@ Workflow usage:
 | Script                    | Usage                                                                                     | Purpose                                                                                          |
 | ------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | `bump-release-version.ts` | `node --experimental-strip-types bump-release-version.ts <version> <patch\|minor\|major>` | Calculate next semver from current version and bump type — used by `bump-release-version` action |
+| `classify-commits.ts`     | `printf '%s\n' "<subject>" \| node --experimental-strip-types classify-commits.ts`        | Read commit subjects from stdin, print `major`, `minor`, `patch` or `none` — used by `bump-release-version` action |
 | `set-plugin-version.ts`   | `node --experimental-strip-types set-plugin-version.ts <plugin.json> <version>`           | Write version to `plugin.json` — shared by both prerelease and release actions                   |
 
 ---
@@ -111,6 +113,14 @@ assert() { [ "$1" = "$2" ] || { echo "FAIL: expected $2, got $1"; exit 1; } }
 assert "$(node --experimental-strip-types .github/scripts/bump-release-version.ts 0.1.0 patch)" "0.1.1"
 assert "$(node --experimental-strip-types .github/scripts/bump-release-version.ts 0.1.0 minor)" "0.2.0"
 assert "$(node --experimental-strip-types .github/scripts/bump-release-version.ts 0.1.0 major)" "1.0.0"
+
+classify() { printf '%s\n' "$@" | node --experimental-strip-types .github/scripts/classify-commits.ts; }
+assert "$(classify 'fix: a')" "patch"
+assert "$(classify 'feat: a')" "minor"
+assert "$(classify 'feat!: a')" "major"
+assert "$(classify 'docs: a' 'chore: b')" "none"
+assert "$(classify 'docs: a' 'fix: b')" "patch"
+assert "$(classify 'Debug ci version release (#21)')" "none"
 
 PLUGIN_JSON=$(find providers -name "plugin.json" | head -1)
 cp "$PLUGIN_JSON" /tmp/plugin-test.json
@@ -136,6 +146,16 @@ echo "All assertions passed"
     assert "$(node --experimental-strip-types .github/scripts/bump-release-version.ts 0.1.0 patch)" "0.1.1"
     assert "$(node --experimental-strip-types .github/scripts/bump-release-version.ts 0.1.0 minor)" "0.2.0"
     assert "$(node --experimental-strip-types .github/scripts/bump-release-version.ts 0.1.0 major)" "1.0.0"
+
+- name: dry-run classify-commits
+  run: |
+    assert() { [ "$1" = "$2" ] || { echo "FAIL: expected $2, got $1"; exit 1; } }
+    classify() { printf '%s\n' "$@" | node --experimental-strip-types .github/scripts/classify-commits.ts; }
+    assert "$(classify 'fix: a')" "patch"
+    assert "$(classify 'feat: a')" "minor"
+    assert "$(classify 'feat!: a')" "major"
+    assert "$(classify 'docs: a' 'chore: b')" "none"
+    assert "$(classify 'Debug ci version release (#21)')" "none"
 
 - name: dry-run set-plugin-version
   run: |

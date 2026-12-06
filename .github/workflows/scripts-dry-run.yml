@@ -32,6 +32,20 @@ jobs:
           assert "$(node --experimental-strip-types .github/scripts/bump-release-version.ts 0.1.0 minor)" "0.2.0"
           assert "$(node --experimental-strip-types .github/scripts/bump-release-version.ts 0.1.0 major)" "1.0.0"
 
+      - name: dry-run classify-commits
+        run: |
+          assert() { [ "$1" = "$2" ] || { echo "FAIL: expected $2, got $1"; exit 1; } }
+          classify() { printf '%s\n' "$@" | node --experimental-strip-types .github/scripts/classify-commits.ts; }
+          assert "$(classify 'fix: a')" "patch"
+          assert "$(classify 'feat: a')" "minor"
+          assert "$(classify 'feat!: a')" "major"
+          assert "$(classify 'fix(helix:review-code): a')" "patch"
+          assert "$(classify 'docs: a' 'chore: b' 'refactor: c' 'test: d')" "none"
+          assert "$(classify 'docs: a' 'fix: b')" "patch"
+          assert "$(classify 'fix: a' 'feat: b')" "minor"
+          assert "$(classify 'feat: a' 'feat!: b')" "major"
+          assert "$(classify 'Debug ci version release (#21)')" "none"
+
       - name: dry-run set-plugin-version
         run: |
           # pick any plugin.json — plugin-agnostic, works as new plugins are added

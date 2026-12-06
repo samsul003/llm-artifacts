@@ -92,6 +92,7 @@ jobs:
           plugins-path: ${{ needs.release-observer.outputs.plugins-path }}
 
       - name: create releases
+        if: steps.version.outputs.releases != '{}'
         uses: ./.github/actions/shared/release-version
         with:
           releases-json: ${{ steps.version.outputs.releases }}
