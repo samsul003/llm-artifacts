@@ -154,18 +154,26 @@ Workflow files must sit directly in `.github/workflows/`, so the `provider-<name
 
 ## Running Checks Locally
 
-Run these on Node 26 from the repo root:
+Node 26, from the repo root.
 
-```bash
-npm install
-npm run lint:files
-npm run lint:workflows
-npm test
-```
+| Command                  | What it does                                               | Runs automatically in                     |
+| ------------------------ | ---------------------------------------------------------- | ----------------------------------------- |
+| `npm install`            | Installs the dependencies and the git hooks                | CI job `install`                          |
+| `npm run lint:files`     | Checks the formatting of every file with Prettier          | pre-commit hook, CI step `lint files`     |
+| `npm run repair:files`   | Fixes what `lint:files` reports                            | never                                     |
+| `npm run lint:workflows` | Checks the files in `.github/workflows/` with `actionlint` | pre-commit hook, CI step `lint workflows` |
+| `npm test`               | Runs the Vitest tests                                      | CI step `run tests`                       |
 
-`lint:workflows` runs `actionlint`, which is installed separately (for example `brew install actionlint`). It checks the workflow files only, not the composite actions.
+`actionlint` is not an npm package: install it with `brew install actionlint`. It does not check the composite actions.
 
-`npm run repair:files` runs Prettier with `--write` and fixes whatever `lint:files` reports.
+Git hooks (husky):
+
+| Hook         | Runs                           | Stops the commit when                          |
+| ------------ | ------------------------------ | ---------------------------------------------- |
+| `pre-commit` | `lint:files`, `lint:workflows` | either fails, or `actionlint` is not installed |
+| `commit-msg` | commitlint                     | the message is not a valid conventional commit |
+
+`git commit --no-verify` skips both hooks. The enforced check is the required `test` status check in CI.
 
 ---
 
@@ -186,18 +194,21 @@ Both provider workflows call `./.github/actions/claude-config` first to get prov
 
 Configured as a Ruleset in GitHub repo settings → Rulesets → `llm-artifacts-protect-main`. Rulesets support a bypass list, which is required for the release workflow to push directly to `main`.
 
-| Rule                            | Setting                                                                       |
-| ------------------------------- | ----------------------------------------------------------------------------- |
-| Require PR before merge         | Enable — 0 approving reviews (solo repo; bump to 1 when adding collaborators) |
-| Require conversation resolution | Enable — all review comments on a PR must be resolved before merge            |
-| Restrict deletions              | Enable — prevents branch deletion                                             |
-| Block force pushes              | Enable — prevents force pushes                                                |
+| Rule                            | Setting                                                                                                                   |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Require PR before merge         | Enable — 0 approving reviews (solo repo; bump to 1 when adding collaborators)                                             |
+| Require conversation resolution | Enable — all review comments on a PR must be resolved before merge                                                        |
+| Require status checks to pass   | Enable — the `test` job (from GitHub Actions) must pass before a PR can merge. "Require branches to be up to date" is off |
+| Restrict deletions              | Enable — prevents branch deletion                                                                                         |
+| Block force pushes              | Enable — prevents force pushes                                                                                            |
 
 Bypass list:
 
 - **Repository admin** — allows admins to merge PRs
 - **Repo owner** — allows the owner to push to `main`
 - **The release GitHub App** — allows the release workflow to push the release commit and tags directly to `main`
+
+The bypass list also lets the owner and admins merge a PR whose `test` check failed. The check is enforced for everyone else.
 
 Do not add a separate classic branch protection rule for `main`. It is enforced on top of the ruleset and ignores the ruleset bypass list, which blocks the release push.
 

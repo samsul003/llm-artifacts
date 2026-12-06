@@ -1,0 +1,15 @@
+# Runs before every commit. A non-zero exit stops the commit.
+# The same checks run in CI (job `test`), where they cannot be skipped.
+
+# Prettier: every file in the repo must be formatted. Fix with `npm run repair:files`.
+npm run lint:files
+
+# actionlint is not an npm package, so check it is installed before using it.
+# Without this check a missing binary would only show up as a confusing npm error.
+command -v actionlint >/dev/null || {
+  echo "actionlint is not installed. Install it with: brew install actionlint"
+  exit 1
+}
+
+# actionlint: checks the workflow files in .github/workflows/.
+npm run lint:workflows
