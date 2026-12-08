@@ -6,7 +6,9 @@
 
 A Claude Code plugin for agentic dev workflows — code review, brainstorming, planning, specs, ADRs, and tickets.
 
-Named after the Helix Nebula — raw material enters, structured artifacts emerge.
+**Statement:** Named after the Helix Nebula — raw material enters, structured artifacts emerge.
+
+> The Helix Nebula (NGC 7293) is a planetary nebula, the gas shell a dying Sun-like star shed, so the name is a loose metaphor, not a literal one. Nebulae in general are often called stellar nurseries, where gas collapses into stars, and that does fit "raw material in, structure out".
 
 ## Command Naming Convention
 
