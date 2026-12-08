@@ -36,11 +36,15 @@ llm-artifacts/
 
 ## Install
 
-```bash
-# 1. Register as a Claude Code marketplace (once)
-claude plugin marketplace add samsul003/llm-artifacts
+1. Register as a Third-party Marketplace:
 
-# 2. Install plugins
+```bash
+claude plugin marketplace add samsul003/llm-artifacts
+```
+
+2. Install plugins:
+
+```bash
 claude plugin install helix@llm-artifacts
 ```
 
