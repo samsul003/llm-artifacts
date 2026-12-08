@@ -21,7 +21,7 @@ See `ci-workflows.md` for the CI implementation — workflows, actions, scripts,
 
 ## Branch Naming Convention
 
-```
+```bash
 <plugin>-<type>-<description>
 ```
 
@@ -41,13 +41,13 @@ The plugin prefix is not required by the CI trigger — any branch except `main`
 
 On each feature branch push, CI computes this version, patches a workspace copy of `plugin.json`, and publishes it as a GitHub prerelease asset — without modifying the branch:
 
-```
+```bash
 <base-version>-<sanitized-branch>.<timestamp>.<short-sha>
 ```
 
 Example:
 
-```
+```bash
 0.1.0-helix-fix-output-format.20261204T143022.a3f9b2c
 ```
 
@@ -121,3 +121,5 @@ claude plugin install helix@llm-artifacts
 
 > **Why not install directly from the prerelease GitHub Release asset?**
 > Claude Code's marketplace installer reads `plugin.json` from the cloned repo, not from release assets.
+
+> Update or install fails after switching branches? See [Tips and Gotchas](tips-and-gotchas.md).

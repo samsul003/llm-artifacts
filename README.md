@@ -11,8 +11,10 @@ A public GitHub repository serving as a distributable marketplace for LLM toolin
 - [Versioning](docs/plugin-versioning.md)
 - [Testing a prerelease build](#testing-a-prerelease-build)
 - [CI workflows](docs/ci-workflows.md)
+- [Tips and Gotchas](docs/tips-and-gotchas.md)
 - [Development](#development)
 - [Contributing](#contributing)
+- [Disclosure](#disclosure)
 
 ## Providers
 
@@ -20,7 +22,7 @@ A public GitHub repository serving as a distributable marketplace for LLM toolin
 
 ## Structure
 
-```
+```bash
 llm-artifacts/
 ├── .claude-plugin/
 │   └── marketplace.json
@@ -74,3 +76,9 @@ git clone https://github.com/samsul003/llm-artifacts.git
 2. Create a branch for your plugin or change
 3. Validate before opening a PR: `claude plugin validate providers/claude/plugins`
 4. Open a PR against `main`
+
+## Disclosure
+
+- **Data:** the plugins in this repository collect no data. They have no analytics or telemetry and send nothing to the author.
+- **Where they run:** inside Claude Code, on your machine. What Claude Code itself sends is covered by Anthropic's terms, not by this repository.
+- **License:** MIT. See [LICENSE](LICENSE).
