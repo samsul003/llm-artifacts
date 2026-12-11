@@ -157,8 +157,11 @@ The output file must follow this structure exactly — one field per line, no co
 # Code Review — <branch-name>
 
 Reviewer: <git config user.name>
+
 Date: <YYYY-MM-DD>
+
 Ticket: <ticket id taken from the branch name or the PR / MR title, or N/A>
+
 PR: <PR number or N/A> (label this field `MR` on GitLab)
 
 ---
