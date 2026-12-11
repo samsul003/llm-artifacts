@@ -16,6 +16,6 @@ All commands follow a `<verb>-<noun>` pattern. The verb signals intent, the noun
 
 ## Commands
 
-| Command                                    | Description                                                  |
-| ------------------------------------------ | ------------------------------------------------------------ |
-| [`helix:review-code`](docs/review-code.md) | Run code review with parallel workers and confidence scoring |
+| Command                                                      | Description                                                  |
+| ------------------------------------------------------------ | ------------------------------------------------------------ |
+| [`helix:review-code`](../../../../docs/helix/review-code.md) | Run code review with parallel workers and confidence scoring |
