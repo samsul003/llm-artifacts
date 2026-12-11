@@ -64,12 +64,15 @@ Example:
 
 On push to `main`, CI reads all conventional commit messages since the last release tag. The highest bump wins — commit order does not matter.
 
-| Commit prefix                           | Bump  | Example            |
-| --------------------------------------- | ----- | ------------------ |
-| `feat!:` or `BREAKING CHANGE:`          | major | `0.1.0` → `1.0.0`  |
-| `feat:`                                 | minor | `0.1.0` → `0.2.0`  |
-| `fix:`                                  | patch | `0.1.0` → `0.1.1`  |
-| `refactor:`, `test:`, `docs:`, `chore:` | none  | no release created |
+| Commit                                                         | Bump  | Example            |
+| -------------------------------------------------------------- | ----- | ------------------ |
+| `feat!:`, `fix!:`, `feat(scope)!:`, `fix(scope)!:`             | major | `0.1.0` → `1.0.0`  |
+| `BREAKING CHANGE` anywhere in the message, on any type         | major | `0.1.0` → `1.0.0`  |
+| `feat:`, `feat(scope):`                                        | minor | `0.1.0` → `0.2.0`  |
+| `fix:`, `fix(scope):`                                          | patch | `0.1.0` → `0.1.1`  |
+| `refactor:`, `test:`, `docs:`, `chore:`, and any of them + `!` | none  | no release created |
+
+A plain `feat:` is always minor, never major. Only a breaking change bumps major: `!` on `feat` or `fix`, or `BREAKING CHANGE` in the message. `!` on any other type, such as `refactor!:`, does not release. The script applies no special rule for versions below `1.0.0`.
 
 A squash merge uses the PR title as the commit message on `main`, so the PR title decides the release. A title with no type, such as `Update review command`, creates no release.
 
@@ -83,6 +86,8 @@ A squash merge uses the PR title as the commit message on `main`, so the PR titl
 | `refactor:`, `fix:`    | patch  | `0.1.0` → `0.1.1`  |
 | `fix:`, `feat:`        | minor  | `0.1.0` → `0.2.0`  |
 | `feat:`, `feat!:`      | major  | `0.1.0` → `1.0.0`  |
+| `fix:`, `fix!:`        | major  | `0.1.0` → `1.0.0`  |
+| `refactor!:`           | none   | no release created |
 | `refactor:`, `chore:`  | none   | no release created |
 
 ---
