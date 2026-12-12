@@ -1,6 +1,7 @@
 ---
 description: "Guided code review with configurable criteria, parallel workers, and confidence scoring"
 argument-hint: "review [this repo / PR or MR #123 / local changes]"
+disable-model-invocation: true
 ---
 
 ## Agent Rules
@@ -142,9 +143,9 @@ Results scoring below the user's threshold go into a `## Dropped Findings (score
 
 **Output file**
 
-- Saved to `docs/_code-review/<branch-name>.md` — replace every `/` in the branch name with `-`; if no branch name, use the review target as the filename (e.g. `local-changes`, `branch-diff`)
+- Saved to `docs/_review-code/<branch-name>.md` — replace every `/` in the branch name with `-`; if no branch name, use the review target as the filename (e.g. `local-changes`, `branch-diff`)
 - Ordered by severity (Critical first)
-- Check if `docs/_code-review/` exists before creating it — only run `mkdir` if it does not
+- Check if `docs/_review-code/` exists before creating it — only run `mkdir` if it does not
 - `docs/_*/` is already in `.gitignore` — do not append anything
 - Re-runs append to the same file; duplicates skipped by Topic
 - If no results pass the threshold, file is saved with `No results above confidence threshold (<user's threshold>).`
