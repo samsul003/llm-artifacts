@@ -49,11 +49,11 @@ You pushed a plugin change to a feature branch, but the installed plugin behaves
 
 The run succeeds, but nothing appears under Releases.
 
-| Part       | Detail                                                                                                                                   |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Rule       | The prerelease version contains the branch name: `<plugin.json version>-<branch>.<timestamp>.<short-sha>`                                |
-| Convention | Name branches `<plugin>-<type>-<description>`, as described in [Branch Naming Convention](plugin-versioning.md#branch-naming-convention) |
-| New plugin | The plugin needs `.claude-plugin/plugin.json`. Without it the plugin is skipped and the run still succeeds                               |
+| Part       | Detail                                                                                                                                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Rule       | The prerelease version contains the branch name: `<plugin.json version>-<branch>.<timestamp>.<short-sha>`                                                                                              |
+| Convention | Name branches `<issue-number>-<short-description>`, or `<topic>-<short-description>` when there is no issue, as described in [Branch Naming Convention](plugin-versioning.md#branch-naming-convention) |
+| New plugin | The plugin needs `.claude-plugin/plugin.json`. Without it the plugin is skipped and the run still succeeds                                                                                             |
 
 ## No release is published on main
 

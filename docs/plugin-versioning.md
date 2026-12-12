@@ -22,18 +22,22 @@ See `ci-workflows.md` for the CI implementation — workflows, actions, scripts,
 ## Branch Naming Convention
 
 ```bash
-<plugin>-<type>-<description>
+<issue-number>-<short-description>
+<topic>-<short-description>
 ```
 
-`<type>` is a conventional commit type (`feat`, `fix`, `chore`, `refactor`, `docs`).
+Use the first form when the change has an issue, and the second when it has none. `<topic>` is the area that changes, such as a command or a doc.
 
-| Example                   | Plugin | Type |
-| ------------------------- | ------ | ---- |
-| `helix-fix-output-format` | helix  | fix  |
-| `helix-feat-diagram-cmd`  | helix  | feat |
-| `orion-feat-new-cmd`      | orion  | feat |
+- Use only lowercase letters, digits and `-`.
+- Do not add a plugin or commit type prefix.
+- Do not use `/`. The name goes into the prerelease version and tag as it is.
 
-The plugin prefix is not required by the CI trigger — any branch except `main` fires `pipeline-stage`. The convention exists so branches are grouped by plugin in the git log and the prerelease version string is readable.
+Examples:
+
+- `47-issue-templates` (issue #47)
+- `plugin-versioning-branch-naming` (no issue)
+
+CI does not read the name, except to put it in the prerelease version. Any branch except `main` fires `pipeline-stage`. The commit type, not the branch name, decides the release. See [Semver Bump Rules](#semver-bump-rules).
 
 ---
 
@@ -48,15 +52,15 @@ On each feature branch push, CI computes this version, patches a workspace copy 
 Example:
 
 ```bash
-0.1.0-helix-fix-output-format.20261204T143022.a3f9b2c
+0.1.0-review-code-output-folder.20261204T143022.a3f9b2c
 ```
 
-| Part                      | Source                                | Notes                                      |
-| ------------------------- | ------------------------------------- | ------------------------------------------ |
-| `0.1.0`                   | current base version in `plugin.json` | stripped of any existing prerelease suffix |
-| `helix-fix-output-format` | `github.ref_name`                     | used as-is                                 |
-| `20261204T143022`         | timestamp at job run                  | `YYYYMMDDTHHmmss` UTC                      |
-| `a3f9b2c`                 | first 7 chars of `github.sha`         | traceable back to the exact commit         |
+| Part                        | Source                                | Notes                                      |
+| --------------------------- | ------------------------------------- | ------------------------------------------ |
+| `0.1.0`                     | current base version in `plugin.json` | stripped of any existing prerelease suffix |
+| `review-code-output-folder` | `github.ref_name`                     | used as-is                                 |
+| `20261204T143022`           | timestamp at job run                  | `YYYYMMDDTHHmmss` UTC                      |
+| `a3f9b2c`                   | first 7 chars of `github.sha`         | traceable back to the exact commit         |
 
 ---
 
