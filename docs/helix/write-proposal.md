@@ -4,7 +4,7 @@
 
 Creates one proposal document in `docs/_proposals/` from a format you pick. You answer a few questions, confirm, and the file is written. For a Helix proposal, you then go through your concepts one at a time and the command updates the file as you decide.
 
-The command writes only the proposal file. It does not write code and does not commit.
+The command writes only the proposal file. It does not write code and does not commit. To check that a claim is accurate or that a planned tool works as intended, it may run small checks on a copy outside the repo, remove the copy afterwards, and record in the proposal what it ran and what it showed.
 
 ---
 
@@ -26,7 +26,7 @@ Each format has a fixed template in `providers/claude/plugins/helix/templates/pr
 ```
 Proposal
 ───────────────────────────────
-What would you like to think through?
+Hey {git config user.name}, what would you like to think through?
   > helix:write-proposal command
 
 Which proposal format?
@@ -93,14 +93,20 @@ The file name is the date and the topic in lowercase with `-` between words, for
 
 You name your concepts when the file is created. They get the IDs `C1`, `C2` and so on, in the order you list them. An ID never changes, and a concept added later gets the next free number.
 
-Then, one concept at a time, the command shows only that concept and asks about how its parts connect, what it gives up and what can fail. It writes the answers into the file. Each concept ends up like this:
+Then, one concept at a time, the command shows only that concept and walks a scenario through it: what goes in, what comes out, how the parts interact and what can fail. It writes the answers and the diagram into the file, then writes the trade-offs itself and gives you the file path, so you can check the concept in the file and report anything it got wrong. Each concept ends up like this:
 
 ````markdown
-### Concept - C1: One command with a format picker
+**Concept - C1: One command with a format picker**
 
 One command asks which format to use and creates the proposal file from it.
 
-Status: Accepted
+**Status:** Accepted
+
+**Effort:** M
+
+**Checked:** Concept
+
+**Checked by:** Samsul Arefin and Claude
 
 **Diagram:**
 
@@ -118,12 +124,16 @@ flowchart LR
 
 **Status** is `Proposed`, `Accepted` or `Rejected`. If you drop a concept, it becomes `Rejected`.
 
+**Effort** is a T-shirt size for how much work the concept takes to implement, relative to the other concepts: `XS`, `S`, `M`, `L` or `XL`. It is `Unknown` until you and the command agree on a size.
+
+**Checked** says what has been checked, `Concept` or `None`, and **Checked by** says who. The command sets both only when you and it agree the concept is correct.
+
 **Diagram** is chosen for each concept, and you confirm it:
 
 | Type              | Shows                                        |
 | ----------------- | -------------------------------------------- |
-| `flowchart`       | How the parts connect (default)              |
-| `sequenceDiagram` | Who calls whom, in what order                |
+| `sequenceDiagram` | Who calls whom, in what order (default)      |
+| `flowchart`       | How the parts connect                        |
 | `erDiagram`       | What is stored and how it relates            |
 | `classDiagram`    | Code types and how they depend on each other |
 
@@ -136,4 +146,4 @@ When you are done, you pick the concept to choose. The Comparison table gets one
 - Topic, context and answers exist only in the conversation until you confirm. Nothing is saved before that.
 - Each concept takes several rounds of questions, so a proposal with many concepts takes longer and uses more tokens. There is no limit on concepts.
 - Only the structure is the same on every run. The wording inside the placeholders depends on your answers.
-- The command has not been run in a real session yet.
+- Only the Helix proposal format has been run in a real session. The other three formats have not.

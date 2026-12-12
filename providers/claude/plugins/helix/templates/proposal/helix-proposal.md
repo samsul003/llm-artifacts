@@ -14,7 +14,7 @@ Format: Helix proposal
 
 **How it works today:**
 
-{Mermaid diagram when an existing flow changes, otherwise `None.`}
+{Mermaid sequenceDiagram when an existing flow changes, otherwise `None.`}
 
 ## Goals and non-goals
 
@@ -28,16 +28,22 @@ Non-goals:
 
 ## Concepts
 
-### Concept - C1: {name}
+**Concept - C1: {name}**
 
 {One paragraph of two or three sentences on the idea, on a single line.}
 
-Status: {Proposed | Accepted | Rejected}
+**Status:** {Proposed | Accepted | Rejected}
+
+**Effort:** {XS | S | M | L | XL | Unknown}
+
+**Checked:** {Concept | None}
+
+**Checked by:** {name | None}
 
 **Diagram:**
 
 ```mermaid
-{flowchart | sequenceDiagram | erDiagram | classDiagram}
+{sequenceDiagram | flowchart | erDiagram | classDiagram}
 ```
 
 **Trade-offs:**
