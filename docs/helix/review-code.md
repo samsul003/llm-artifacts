@@ -36,7 +36,7 @@ PR: N/A
 (finding blocks in the same format — omitted when nothing was dropped)
 ```
 
-The output file name is the branch name with every `/` replaced by `-`, for example `docs/_code-review/feature-my-branch.md`.
+The output file name is the branch name with every `/` replaced by `-`, for example `docs/_review-code/feature-my-branch.md`.
 
 ---
 
