@@ -4,7 +4,7 @@
 /plugin install helix@llm-artifacts
 ```
 
-A Claude Code plugin for agentic dev workflows — code review, brainstorming, planning, specs, ADRs, and tickets.
+A Claude Code plugin for agentic dev workflows — code review, proposals, and specifications.
 
 **Statement:** Named after the Helix Nebula — raw material enters, structured artifacts emerge.
 

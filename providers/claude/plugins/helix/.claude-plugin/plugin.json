@@ -1,7 +1,7 @@
 {
   "name": "helix",
   "version": "0.1.4",
-  "description": "Agentic dev workflows — code review, brainstorming, planning, specs, ADRs, and tickets",
+  "description": "Agentic dev workflows — code review, proposals, and specifications",
   "author": {
     "name": "Samsul Arefin",
     "email": "samsul003@users.noreply.github.com"
