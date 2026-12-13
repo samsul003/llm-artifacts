@@ -1,5 +1,5 @@
 name: test
-description: Restores node_modules from the cache, then runs Prettier, actionlint and the unit tests in that order. Run actions/checkout first.
+description: Restores node_modules from the cache, then runs Prettier, actionlint, the type check and the unit tests in that order. Run actions/checkout first.
 
 runs:
   using: composite
@@ -29,6 +29,10 @@ runs:
     - name: lint workflows
       shell: bash
       run: npm run lint:workflows
+
+    - name: lint types
+      shell: bash
+      run: npm run lint:types
 
     - name: run tests
       shell: bash

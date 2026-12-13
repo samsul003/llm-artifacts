@@ -104,15 +104,15 @@ Workflow usage:
 
 ## Actions
 
-| Action                             | Inputs                                                                 | Outputs                        | Purpose                                                                                                                                                                                                                 |
-| ---------------------------------- | ---------------------------------------------------------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `claude-config`                    | —                                                                      | `plugins-path`, `node-version` | Claude-specific config                                                                                                                                                                                                  |
-| `shared/bump-prerelease-version`   | `plugin-names`, `plugins-path`, `branch`, `commit-sha`, `github-token` | —                              | Patch a workspace copy of `plugin.json`, create annotated tag, create GitHub prerelease with patched `plugin.json` as asset — without modifying the branch                                                              |
-| `shared/bump-release-version`      | `plugins-json`, `plugins-path`                                         | `releases`                     | For each plugin, derive the semver bump from its commits and write the new version. A plugin with no `feat`, `fix` or breaking commit is skipped. `releases` maps plugin name to new version, `{}` if none              |
-| `shared/generate-github-app-token` | `client-id`, `private-key`                                             | `token`                        | Create a short-lived installation token for the release GitHub App                                                                                                                                                      |
-| `shared/install-dependencies`      | —                                                                      | —                              | Set up Node from `package.json`, install dependencies and save `node_modules` to the Actions cache (key: hash of `package-lock.json`). Run `actions/checkout` first                                                     |
-| `shared/test`                      | —                                                                      | —                              | Restore `node_modules` from the cache (fails on a miss), then run `npm run lint:files`, install `actionlint` (pinned version), run `npm run lint:workflows` and `npm test`, in that order. Run `actions/checkout` first |
-| `shared/release-version`           | `releases-json`, `plugins-path`, `github-token`                        | —                              | Restore marketplace sources to relative paths, make one release commit for all plugins, then tag and create a GitHub Release per plugin                                                                                 |
+| Action                             | Inputs                                                                 | Outputs                        | Purpose                                                                                                                                                                                                                                       |
+| ---------------------------------- | ---------------------------------------------------------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `claude-config`                    | —                                                                      | `plugins-path`, `node-version` | Claude-specific config                                                                                                                                                                                                                        |
+| `shared/bump-prerelease-version`   | `plugin-names`, `plugins-path`, `branch`, `commit-sha`, `github-token` | —                              | Patch a workspace copy of `plugin.json`, create annotated tag, create GitHub prerelease with patched `plugin.json` as asset — without modifying the branch                                                                                    |
+| `shared/bump-release-version`      | `plugins-json`, `plugins-path`                                         | `releases`                     | For each plugin, derive the semver bump from its commits and write the new version. A plugin with no `feat`, `fix` or breaking commit is skipped. `releases` maps plugin name to new version, `{}` if none                                    |
+| `shared/generate-github-app-token` | `client-id`, `private-key`                                             | `token`                        | Create a short-lived installation token for the release GitHub App                                                                                                                                                                            |
+| `shared/install-dependencies`      | —                                                                      | —                              | Set up Node from `package.json`, install dependencies and save `node_modules` to the Actions cache (key: hash of `package-lock.json`). Run `actions/checkout` first                                                                           |
+| `shared/test`                      | —                                                                      | —                              | Restore `node_modules` from the cache (fails on a miss), then run `npm run lint:files`, install `actionlint` (pinned version), run `npm run lint:workflows`, `npm run lint:types` and `npm test`, in that order. Run `actions/checkout` first |
+| `shared/release-version`           | `releases-json`, `plugins-path`, `github-token`                        | —                              | Restore marketplace sources to relative paths, make one release commit for all plugins, then tag and create a GitHub Release per plugin                                                                                                       |
 
 ---
 
@@ -120,11 +120,13 @@ Workflow usage:
 
 Code that the workflows run lives in `lib/` at the repo root. Scripts are in `lib/scripts/`. Each exports its function and runs from the command line only when run directly, and has a `*.test.ts` file next to it. Shared constants (the commit type and version regexes, and the release types) are in `lib/constants/`, and shared types in `lib/types/`. Each folder has an `index.ts`, and scripts import from `../constants/index.ts` and `../types/index.ts`, because Node needs the full path. `lib/index.ts` is the entry point for code outside `lib/`: it exports the constants, the types and the three script functions. The unit tests import the functions from it, so a broken export fails a test. Scripts inside `lib/` do not import it, which would make an import loop.
 
-| Script                    | Usage                                                                                                 | Purpose                                                                                                                                                       |
-| ------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bump-release-version.ts` | `node --experimental-strip-types lib/scripts/bump-release-version.ts <version> <patch\|minor\|major>` | Calculate next semver from current version and bump type, exit 1 for an unknown bump or a version that is not `x.y.z` — used by `bump-release-version` action |
-| `classify-commits.ts`     | `printf '%s\n' "<subject>" \| node --experimental-strip-types lib/scripts/classify-commits.ts`        | Read commit subjects from stdin, print `major`, `minor`, `patch` or `none` — used by `bump-release-version` action                                            |
-| `set-plugin-version.ts`   | `node --experimental-strip-types lib/scripts/set-plugin-version.ts <plugin.json> <version>`           | Write version to `plugin.json` — shared by both prerelease and release actions                                                                                |
+Node runs the `.ts` files directly and removes the types, so it never reports a type error. `npm run lint:types` runs `tsc --noEmit` over `lib/**/*.ts` (tests included) and `vitest.config.ts`, and the `test` job runs it before Vitest. The check also fails on code that Node cannot run: an `enum`, a `namespace` with runtime code, a parameter property, a type import without `import type`, or an import without the `.ts` ending. The options are in `tsconfig.json`.
+
+| Script                    | Usage                                                                      | Purpose                                                                                                                                                       |
+| ------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bump-release-version.ts` | `node lib/scripts/bump-release-version.ts <version> <patch\|minor\|major>` | Calculate next semver from current version and bump type, exit 1 for an unknown bump or a version that is not `x.y.z` — used by `bump-release-version` action |
+| `classify-commits.ts`     | `printf '%s\n' "<subject>" \| node lib/scripts/classify-commits.ts`        | Read commit subjects from stdin, print `major`, `minor`, `patch` or `none` — used by `bump-release-version` action                                            |
+| `set-plugin-version.ts`   | `node lib/scripts/set-plugin-version.ts <plugin.json> <version>`           | Write version to `plugin.json` — shared by both prerelease and release actions                                                                                |
 
 ---
 
@@ -141,7 +143,7 @@ install  →  test  →  claude  (calls the provider workflow)
 | Job       | What it does                                                                                                                                                      |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `install` | `shared/install-dependencies`: install once, save `node_modules` to the cache                                                                                     |
-| `test`    | `shared/test`: restore the cache, then Prettier, `actionlint` on the workflow files, then Vitest                                                                  |
+| `test`    | `shared/test`: restore the cache, then Prettier, `actionlint` on the workflow files, the type check, then Vitest                                                  |
 | `claude`  | Calls `provider-claude-production.yml` or `provider-claude-stage.yml`, which have no trigger of their own. Passes `secrets: inherit` and grants `contents: write` |
 
 Jobs run on separate machines, so `node_modules` passes from `install` to `test` through the Actions cache. Adding a provider adds one job that calls its own reusable workflow. It does not add another `install` or `test`.
@@ -156,24 +158,24 @@ Workflow files must sit directly in `.github/workflows/`, so the `provider-<name
 
 Node 26, from the repo root.
 
-| Command                  | What it does                                               | Runs automatically in                     |
-| ------------------------ | ---------------------------------------------------------- | ----------------------------------------- |
-| `npm install`            | Installs the dependencies and the git hooks                | CI job `install`                          |
-| `npm run lint:files`     | Checks the formatting of every file with Prettier          | pre-commit hook, CI step `lint files`     |
-| `npm run repair:files`   | Fixes what `lint:files` reports                            | never                                     |
-| `npm run lint:workflows` | Checks the files in `.github/workflows/` with `actionlint` | pre-commit hook, CI step `lint workflows` |
-| `npm test`               | Runs the Vitest tests                                      | CI step `run tests`                       |
+| Command                  | What it does                                                  | Runs automatically in    |
+| ------------------------ | ------------------------------------------------------------- | ------------------------ |
+| `npm install`            | Installs the dependencies and the git hooks                   | CI job `install`         |
+| `npm run lint:files`     | Checks the formatting of every file with Prettier             | CI step `lint files`     |
+| `npm run repair:files`   | Fixes what `lint:files` reports                               | never                    |
+| `npm run lint:workflows` | Checks the files in `.github/workflows/` with `actionlint`    | CI step `lint workflows` |
+| `npm run lint:types`     | Type-checks `lib/` and `vitest.config.ts` with `tsc --noEmit` | CI step `lint types`     |
+| `npm test`               | Runs the Vitest tests                                         | CI step `run tests`      |
 
 `actionlint` is not an npm package: install it with `brew install actionlint`. It does not check the composite actions.
 
 Git hooks (husky):
 
-| Hook         | Runs                           | Stops the commit when                          |
-| ------------ | ------------------------------ | ---------------------------------------------- |
-| `pre-commit` | `lint:files`, `lint:workflows` | either fails, or `actionlint` is not installed |
-| `commit-msg` | commitlint                     | the message is not a valid conventional commit |
+| Hook         | Runs       | Stops the commit when                          |
+| ------------ | ---------- | ---------------------------------------------- |
+| `commit-msg` | commitlint | the message is not a valid conventional commit |
 
-`git commit --no-verify` skips both hooks. The enforced check is the required `test` status check in CI.
+The `pre-commit` hook runs nothing, so no lint runs at commit time. Run the lint commands above before you push. The enforced check is the required `test` status check in CI. `git commit --no-verify` skips the `commit-msg` hook.
 
 ---
 

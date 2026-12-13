@@ -1,5 +1,5 @@
-#!/usr/bin/env node --experimental-strip-types
-// Usage: node --experimental-strip-types set-plugin-version.ts <path-to-plugin.json> <version>
+#!/usr/bin/env node
+// Usage: node set-plugin-version.ts <path-to-plugin.json> <version>
 import fs from "node:fs";
 
 export function setPluginVersion(jsonPath: string, version: string): void {

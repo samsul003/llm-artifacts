@@ -1,4 +1,4 @@
-#!/usr/bin/env node --experimental-strip-types
+#!/usr/bin/env node
 import { readFileSync } from "node:fs";
 import { CONVENTIONAL_COMMIT_TYPES_REGEX, RELEASE_TYPE } from "../constants/index.ts";
 import type { ReleaseType } from "../types/index.ts";
@@ -8,7 +8,7 @@ import type { ReleaseType } from "../types/index.ts";
  * Reads one subject per line from stdin and prints major, minor, patch or none.
  * Only feat and fix release; refactor, test, docs, chore and untyped subjects print none.
  *
- * Usage: printf '%s\n' "<subject>" | node --experimental-strip-types classify-commits.ts
+ * Usage: printf '%s\n' "<subject>" | node classify-commits.ts
  */
 
 export function classifyCommits(subjects: string[]): ReleaseType {

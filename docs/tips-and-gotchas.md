@@ -10,7 +10,7 @@
 - [Update fails because the remote branch is not found](#update-fails-because-the-remote-branch-is-not-found)
 - [`npm lint:files` reports an unknown command](#npm-lintfiles-reports-an-unknown-command)
 - [Files fail the format check](#files-fail-the-format-check)
-- [Pre-commit hook fails because actionlint is missing](#pre-commit-hook-fails-because-actionlint-is-missing)
+- [`npm run lint:workflows` fails because actionlint is missing](#npm-run-lintworkflows-fails-because-actionlint-is-missing)
 - [Scripts fail on an older Node version](#scripts-fail-on-an-older-node-version)
 
 ---
@@ -99,19 +99,19 @@ fatal: Remote branch <branch> not found in upstream origin
 
 ## Files fail the format check
 
-`npm run lint:files` or the pre-commit hook reports unformatted files.
+`npm run lint:files` reports unformatted files, or the CI step `lint files` fails.
 
 | Part  | Detail                                                       |
 | ----- | ------------------------------------------------------------ |
 | Cause | A file does not match the Prettier format                    |
 | Fix   | Run `npm run repair:files`, then stage and commit the result |
 
-## Pre-commit hook fails because actionlint is missing
+## `npm run lint:workflows` fails because actionlint is missing
 
 | Part  | Detail                                                                |
 | ----- | --------------------------------------------------------------------- |
 | Cause | `actionlint` is a separate tool and is not installed by `npm install` |
-| Fix   | `brew install actionlint`, then commit again                          |
+| Fix   | `brew install actionlint`, then run `npm run lint:workflows` again    |
 
 ## Scripts fail on an older Node version
 

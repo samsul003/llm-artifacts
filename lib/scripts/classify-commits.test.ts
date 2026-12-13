@@ -41,7 +41,7 @@ describe("classifyCommits", () => {
 // workflow shell reads, so a changed constant value would fail them.
 describe("classify-commits command line", () => {
   const run = (input: string) =>
-    spawnSync("node", ["--experimental-strip-types", "lib/scripts/classify-commits.ts"], {
+    spawnSync("node", ["lib/scripts/classify-commits.ts"], {
       input,
       encoding: "utf8",
     });
