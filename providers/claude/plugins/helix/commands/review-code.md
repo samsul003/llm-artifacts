@@ -2,6 +2,7 @@
 description: "Guided code review with configurable criteria, parallel workers, and confidence scoring"
 argument-hint: "review [this repo / PR or MR #123 / local changes]"
 disable-model-invocation: true
+allowed-tools: Read Write Agent AskUserQuestion Bash(git remote get-url origin) Bash(git config user.name) Bash(git branch --show-current) Bash(git status --short) Bash(git diff *) Bash(git log *) Bash(git merge-base *) Bash(mkdir docs/_review-code) Bash(gh pr view *) Bash(gh pr diff *) Bash(glab mr view *) Bash(glab mr diff *)
 ---
 
 ## Agent Rules
