@@ -9,7 +9,12 @@ allowed-tools: Read Write AskUserQuestion Bash(git config user.name)
 
 - Write only the proposal file. Do not write code, do not edit other files, do not commit
 - Run a small check only to verify a claim or confirm that a planned tool works. Run it on a copy outside the repo or with read-only commands, and remove the copy afterwards. Never change or install anything in the repo. Record in the proposal what you ran, what it showed and what you did not run
-- Use plain words and exact code names (functions, files, tags, log messages). No filler
+- Every sentence comes from the user's answers or a file you read. If there is no source, write `Open`
+- Name the file, command, function or number, not a description of it
+- Say each fact once. Do not repeat the heading or an earlier sentence
+- Do not use "ensure", "robust", "seamless", "leverage", "various", "significantly", "may" or "might"
+- Use active voice with a real subject: "`tsc` reports the error", not "the error is reported"
+- After writing a section, check that each sentence has a source and that no banned word is used. Do not cut a fact the user gave
 
 ---
 
@@ -18,7 +23,7 @@ allowed-tools: Read Write AskUserQuestion Bash(git config user.name)
 Apply these to every file you write:
 
 - Keep every blank line of the template.
-- Write each text placeholder as one paragraph on a single line.
+- Write each paragraph on a single line, with a blank line between paragraphs.
 - Write each list item and table row on its own line. Put table rows on consecutive lines, with no blank line between them.
 - Write one Concept block per concept. A concept's ID is `C` and a number. Assign the numbers in step 5, in the order the user listed the concepts. A concept added later gets the next unused number. Never reuse or change an ID.
 - In tables, write a concept's ID as it is in its title. The Open questions table also accepts `All`.
@@ -82,7 +87,7 @@ Apply these to every file you write:
 1. For the Helix proposal, ask the user in plain text which concepts to start with. Ask for a name and one line each, and suggest some if the user asks.
 2. Write the file to `docs/_proposals/YYYY-MM-DD-<topic>.md`, where `<topic>` is the topic in lowercase with spaces replaced by `-`.
 3. Copy the template you read in step 2 into the file exactly. Do not rename, reorder, add or remove a heading, label or table column.
-4. Replace only the `{placeholders}`. Fill them from the user's answers. Use the author name from step 1 and today's date where the template has them. Draw the "How it works today" diagram as a `sequenceDiagram`. Use another type from step 6, instruction 5 only when the flow needs it.
+4. Replace only the `{placeholders}`. Fill them from the user's answers. Use the author name from step 1 and today's date where the template has them. Draw the "Status quo" diagram as a `sequenceDiagram`. Use another type from step 6, instruction 5 only when the flow needs it.
 5. Never drop a section. If a section has nothing to say, write `None.` under it.
 6. For the Helix proposal, repeat the Concept block once for each concept from instruction 1, with `**Status:** Proposed ● **Effort:** Unknown ● **Approved by:** None` on one line. Under Comparison, write only the table's header and separator rows. If there is only one concept, write `Not applicable: one concept.` in place of the table.
 7. For every other format, fill every section now and go to step 8.

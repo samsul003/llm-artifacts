@@ -46,7 +46,7 @@ Open questions (one per question, recommended option first)
 
 Topic:    helix:write-proposal command
 Format:   Helix proposal
-Sections: Context, Goals and non-goals, Concepts, Comparison, Open questions
+Sections: Context, Status quo, Goals and non-goals, Concepts, Comparison, Open questions
 Output:   docs/_proposals/2026-12-11-write-proposal-command.md
 
 Proceed? [Y/n]
@@ -67,20 +67,14 @@ A Helix proposal starts with this header:
 ```markdown
 # {Title}
 
-Author: {git config user.name}
-
-Date: {YYYY-MM-DD}
-
-Ticket: {ticket or N/A}
-
-Format: {chosen format}
+**Author:** {git config user.name} ● **Date:** {YYYY-MM-DD} ● **Source:** {link, path or text}
 ```
 
 Then come the sections of the chosen format, in this order:
 
 | Format         | Sections                                                                                                                                                                |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Helix proposal | Context, Goals and non-goals, Concepts, Comparison, Open questions                                                                                                      |
+| Helix proposal | Context, Status quo, Goals and non-goals, Concepts, Comparison, Open questions                                                                                          |
 | Design doc     | Context and scope, Goals and non-goals, Design, Alternatives considered, Cross-cutting concerns                                                                         |
 | RFC            | Summary, Motivation, Guide-level explanation, Reference-level explanation, Drawbacks, Rationale and alternatives, Prior art, Unresolved questions, Future possibilities |
 | Shape Up pitch | Problem, Appetite, Solution, Rabbit holes, No-gos                                                                                                                       |

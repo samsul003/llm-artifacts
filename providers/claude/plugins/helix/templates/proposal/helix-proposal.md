@@ -1,18 +1,12 @@
 # {Title}
 
-Author: {name}
-
-Date: {YYYY-MM-DD}
-
-Ticket: {ticket or N/A}
-
-Format: Helix proposal
+**Author:** {name} ● **Date:** {YYYY-MM-DD} ● **Source:** {link, path or text}
 
 ## Context
 
-{The situation today and what the data shows. No solution here.}
+{The situation today. Each sentence gives a new fact: a file, a number or a log message. Keep sentences that belong together in one paragraph, with a blank line between paragraphs. No solution here.}
 
-**How it works today:**
+## Status quo
 
 {Mermaid sequenceDiagram when an existing flow changes, otherwise `None.`}
 
@@ -20,17 +14,17 @@ Format: Helix proposal
 
 Goals:
 
-1. {A checkable goal.}
+1. {One goal per item: what must be true when the work is done.}
 
 Non-goals:
 
-- {What the ticket excludes, or what we decided to leave out.}
+- {One non-goal per item: what is left out, and why in a few words.}
 
 ## Concepts
 
 **Concept - C1: {name}**
 
-{One paragraph of two or three sentences on the idea, on a single line.}
+{What the concept does. Each sentence gives a new fact. Keep sentences that belong together in one paragraph, with a blank line between paragraphs. Name the files, commands or tools involved.}
 
 **Status:** {Proposed | Accepted | Rejected} ● **Effort:** {XS | S | M | L | XL | Unknown} ● **Approved by:** {name | None}
 
@@ -40,7 +34,7 @@ Non-goals:
 
 **Trade-offs:**
 
-- {What the concept gives up, a case likely to break, or a failure with its exact log message.}
+- {One trade-off per item: what the concept gives up, a case likely to break, a failure, or a security, privacy or observability impact. Include a log message or a metric only if the user chose to investigate it.}
 
 <!-- Repeat the Concept block for Concept C2, C3 and so on when the user has more concepts. Do not copy this comment. -->
 
@@ -52,6 +46,6 @@ Non-goals:
 
 ## Open questions
 
-| #   | Concept     | Question   | Answer           | Decided by, date   |
-| --- | ----------- | ---------- | ---------------- | ------------------ |
-| 1   | {id or All} | {question} | {answer or Open} | {name, YYYY-MM-DD} |
+| #   | Concept     | Question                    | Answer               | Decided by, date   |
+| --- | ----------- | --------------------------- | -------------------- | ------------------ |
+| 1   | {id or All} | {One question on one line.} | {One line, or Open.} | {name, YYYY-MM-DD} |
