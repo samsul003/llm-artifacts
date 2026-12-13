@@ -28,20 +28,14 @@ describe("bumpVersion", () => {
 // output the workflow shell uses, so a changed constant value would fail them.
 describe("bump-release-version command line", () => {
   const run = (...args: string[]) =>
-    spawnSync(
-      "node",
-      ["--experimental-strip-types", "lib/scripts/bump-release-version.ts", ...args],
-      {
-        encoding: "utf8",
-      },
-    );
+    spawnSync("node", ["lib/scripts/bump-release-version.ts", ...args], {
+      encoding: "utf8",
+    });
 
   it("prints the next version", () => {
-    const out = execFileSync(
-      "node",
-      ["--experimental-strip-types", "lib/scripts/bump-release-version.ts", "0.1.2", "minor"],
-      { encoding: "utf8" },
-    );
+    const out = execFileSync("node", ["lib/scripts/bump-release-version.ts", "0.1.2", "minor"], {
+      encoding: "utf8",
+    });
 
     expect(out).toBe("0.2.0\n");
   });

@@ -45,11 +45,9 @@ describe("setPluginVersion", () => {
 
 describe("set-plugin-version command line", () => {
   it("updates the file", () => {
-    const result = spawnSync(
-      "node",
-      ["--experimental-strip-types", "lib/scripts/set-plugin-version.ts", file, "3.0.0"],
-      { encoding: "utf8" },
-    );
+    const result = spawnSync("node", ["lib/scripts/set-plugin-version.ts", file, "3.0.0"], {
+      encoding: "utf8",
+    });
 
     expect(result.status).toBe(0);
     expect(JSON.parse(fs.readFileSync(file, "utf8")).version).toBe("3.0.0");

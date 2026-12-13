@@ -1,6 +1,6 @@
 # llm-artifacts
 
-A public GitHub repository serving as a distributable marketplace for LLM tooling — plugins, skills, and future tooling for other LLM providers. Provider-namespaced so each provider's tooling stays isolated.
+A public GitHub repository serving as a distributable marketplace for LLM tooling, organised by provider so each provider's tooling stays isolated.
 
 ## Table of Contents
 

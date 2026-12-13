@@ -1,26 +1,29 @@
 {
   "name": "llm-artifacts",
   "version": "1.0.0",
-  "description": "Distributable marketplace for LLM tooling — plugins, skills, and future tooling for other LLM providers.",
-  "type": "module",
+  "description": "Distributable marketplace for LLM tooling, organised by provider.",
+  "author": "Samsul Arefin",
+  "license": "MIT",
   "private": true,
-  "scripts": {
-    "prepare": "husky",
-    "repair:files": "prettier --write .",
-    "lint:files": "prettier --check .",
-    "lint:workflows": "actionlint",
-    "test": "vitest run"
-  },
+  "type": "module",
   "engines": {
     "node": ">=26"
   },
-  "author": "Samsul Arefin",
-  "license": "MIT",
+  "scripts": {
+    "prepare": "husky",
+    "test": "vitest run",
+    "repair:files": "prettier --write .",
+    "lint:files": "prettier --check .",
+    "lint:workflows": "actionlint",
+    "lint:types": "tsc --noEmit"
+  },
   "devDependencies": {
     "@commitlint/cli": "^20.5.3",
     "@commitlint/config-conventional": "^20.5.3",
+    "@types/node": "^26.6.12",
     "husky": "^9.1.7",
     "prettier": "^3.10.2",
+    "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }
 }
