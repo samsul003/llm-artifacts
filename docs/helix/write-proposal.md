@@ -100,13 +100,7 @@ Then, one concept at a time, the command shows only that concept and walks a sce
 
 One command asks which format to use and creates the proposal file from it.
 
-**Status:** Accepted
-
-**Effort:** M
-
-**Checked:** Concept
-
-**Checked by:** Samsul Arefin and Claude
+**Status:** Accepted ● **Effort:** M ● **Approved by:** Samsul Arefin and Claude
 
 **Diagram:**
 
@@ -126,7 +120,7 @@ flowchart LR
 
 **Effort** is a T-shirt size for how much work the concept takes to implement, relative to the other concepts: `XS`, `S`, `M`, `L` or `XL`. It is `Unknown` until you and the command agree on a size.
 
-**Checked** says what has been checked, `Concept` or `None`, and **Checked by** says who. The command sets both only when you and it agree the concept is correct.
+**Approved by** says who approved the concept, or `None`. The command sets it only when you and it agree the concept is correct. A concept with `None` is not offered when you choose one.
 
 **Diagram** is chosen for each concept, and you confirm it:
 

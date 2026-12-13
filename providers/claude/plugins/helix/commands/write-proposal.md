@@ -84,7 +84,7 @@ Apply these to every file you write:
 3. Copy the template you read in step 2 into the file exactly. Do not rename, reorder, add or remove a heading, label or table column.
 4. Replace only the `{placeholders}`. Fill them from the user's answers. Use the author name from step 1 and today's date. Draw the "How it works today" diagram as a `sequenceDiagram`. Use another type from step 6, instruction 5 only when the flow needs it.
 5. Never drop a section. If a section has nothing to say, write `None.` under it.
-6. For the Helix proposal, repeat the Concept block once for each concept from instruction 1, with `**Status:** Proposed`, `**Effort:** Unknown`, `**Checked:** None` and `**Checked by:** None`. Under Comparison, write only the table's header and separator rows. If there is only one concept, write `Not applicable: one concept.` in place of the table.
+6. For the Helix proposal, repeat the Concept block once for each concept from instruction 1, with `**Status:** Proposed ● **Effort:** Unknown ● **Approved by:** None` on one line. Under Comparison, write only the table's header and separator rows. If there is only one concept, write `Not applicable: one concept.` in place of the table.
 7. For every other format, fill every section now and go to step 8.
 
 ### 6. Concepts (Helix proposal only)
@@ -105,14 +105,14 @@ Repeat for each concept, one at a time:
 7. Check each claim in the concept against the files you read, or with a small check under the Agent Rules. Fix what is wrong.
 8. Give the user the file path and the concept's title, for example `Concept - C1`. Do not print the concept in the chat. Say in one line each what you verified, what you could not verify and what you fixed. Ask in plain text, not with `AskUserQuestion`, that they check the concept in the file and report anything incorrect. Fix what they report, give the path again and ask again.
 9. Suggest an `Effort` size with a one-line reason: `XS`, `S`, `M`, `L` or `XL`, for the implementation work relative to the other concepts. Set it when the user agrees.
-10. Set `**Checked:** Concept` and `**Checked by:** {author name} and Claude` only when you and the user both agree the concept is correct.
+10. Set `**Approved by:** {author name} and Claude` only when you and the user both agree the concept is correct.
 11. If the user drops the concept, set its status to `Rejected`. Otherwise leave the status `Proposed`.
 12. Write every decision and open point in the Open questions table, with the concept ID in the concept column. Keep the rows grouped by concept: the `All` rows first, then C1, C2 and so on, each group in the order the rows were added. Put a new row at the end of its group, renumber the `#` column, and update any row number that an answer mentions.
 13. Ask whether to work on another concept. Repeat until the user says they are done.
 
 ### 7. Finish
 
-1. A concept must be conceptually checked before it is chosen or accepted. If a concept that is not rejected has `**Checked:** None`, go back to step 6 for it first. If there is more than one concept, ask with `AskUserQuestion` which concept to choose. Use the concepts that have `**Checked:** Concept` and are not rejected as the options.
+1. A concept must be approved before it is chosen or accepted. If a concept that is not rejected has `**Approved by:** None`, go back to step 6 for it first. If there is more than one concept, ask with `AskUserQuestion` which concept to choose. Use the concepts that have an `**Approved by:**` name and are not rejected as the options.
 2. Add one row to the Comparison table for every concept, including rejected ones. Write Yes in the Chosen column for the chosen concept and No for the others, and one short reason in the Why column. With one concept, skip this instruction.
 3. Set the status of the chosen concept, or of the only concept, to `Accepted`.
 4. Check that every row in the Open questions table has an answer or says "Open".

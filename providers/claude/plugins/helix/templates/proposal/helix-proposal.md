@@ -32,13 +32,7 @@ Non-goals:
 
 {One paragraph of two or three sentences on the idea, on a single line.}
 
-**Status:** {Proposed | Accepted | Rejected}
-
-**Effort:** {XS | S | M | L | XL | Unknown}
-
-**Checked:** {Concept | None}
-
-**Checked by:** {name | None}
+**Status:** {Proposed | Accepted | Rejected} ● **Effort:** {XS | S | M | L | XL | Unknown} ● **Approved by:** {name | None}
 
 **Diagram:**
 
