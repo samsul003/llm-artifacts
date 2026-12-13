@@ -1,5 +1,5 @@
 ---
-description: "Write a proposal document in a chosen format: Helix proposal, design doc, RFC, or Shape Up pitch"
+description: "Write a proposal document in a chosen format: Helix proposal, Google design doc, Rust RFC, or Basecamp Shape Up pitch"
 argument-hint: "proposal [topic / ticket / path to notes]"
 disable-model-invocation: true
 allowed-tools: Read Write AskUserQuestion Bash(git config user.name)
@@ -33,12 +33,12 @@ Apply these to every file you write:
 
 ## Formats
 
-| Format         | Use when                                                                      | Template                                                              |
-| -------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Helix proposal | You want to think a design through and record the decisions                   | `${CLAUDE_PLUGIN_ROOT}/templates/proposal/helix-proposal.md`          |
-| Design doc     | You need to explain a design, its alternatives and its cross-cutting concerns | `${CLAUDE_PLUGIN_ROOT}/templates/proposal/google-design-doc.md`       |
-| RFC            | You want comments on a proposal before building it                            | `${CLAUDE_PLUGIN_ROOT}/templates/proposal/rust-rfc.md`                |
-| Shape Up pitch | The work has a fixed time budget and a scope that must be bounded             | `${CLAUDE_PLUGIN_ROOT}/templates/proposal/basecamp-shape-up-pitch.md` |
+| Format                  | Use when                                                                      | Template                                                              |
+| ----------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Helix proposal          | You want to think a design through and record the decisions                   | `${CLAUDE_PLUGIN_ROOT}/templates/proposal/helix-proposal.md`          |
+| Google design doc       | You need to explain a design, its alternatives and its cross-cutting concerns | `${CLAUDE_PLUGIN_ROOT}/templates/proposal/google-design-doc.md`       |
+| Rust RFC                | You want comments on a proposal before building it                            | `${CLAUDE_PLUGIN_ROOT}/templates/proposal/rust-rfc.md`                |
+| Basecamp Shape Up pitch | The work has a fixed time budget and a scope that must be bounded             | `${CLAUDE_PLUGIN_ROOT}/templates/proposal/basecamp-shape-up-pitch.md` |
 
 ---
 
@@ -55,21 +55,21 @@ Apply these to every file you write:
 
 ### 2. Format
 
-1. Ask with `AskUserQuestion`: "Which proposal format?" Use the header `Format` and the options Helix proposal / Design doc / RFC / Shape Up pitch.
+1. Ask with `AskUserQuestion`: "Which proposal format?" Use the header `Format` and the options Helix proposal / Google design doc / Rust RFC / Basecamp Shape Up pitch.
 2. Read the template of the chosen format. Do not read the others.
 
 ### 3. Context
 
 ### 3.1. Plan the questions
 
-1. Before you ask anything, list every question you need answered before you write the file, in this order: the goal, the ticket link or text if there is one, the files involved if the work changes existing code, then what the template's sections need that the user has not said. Build the list from the topic source and the template. Skip a question the user's earlier answers already cover. Always include the goal question, and when the topic source states a goal, offer it as the first option.
+1. Before you ask anything, list every question you need answered before you write the file, in this order: the goal, the source (link, path or text) if there is one, the files involved if the work changes existing code, then what the template's sections need that the user has not said. Build the list from the topic source and the template. Skip a question the user's earlier answers already cover. Always include the goal question, and when the topic source states a goal, offer it as the first option.
 2. Count the questions.
 3. Tell the user in one plain message, not with `AskUserQuestion`: thank them for the topic and the format, and say you would like to ask up to {number} questions to clarify a few things for the proposal. If the number is more than 4, say you will ask them in rounds of up to 4.
 
 ### 3.2. Ask the questions
 
 1. Ask with `AskUserQuestion`, in the order of your list, up to 4 questions per call. If there are more than 4, ask the first 4, call the tool again for the next ones, and repeat until every question is asked. Never drop a question.
-2. For each question give 2 to 4 options, your recommendation first. Build the options from the topic source when there is one. Offer "None" for the ticket and the files. The user can type their own answer.
+2. For each question give 2 to 4 options, your recommendation first. Build the options from the topic source when there is one. Offer "None" for the source and the files. The user can type their own answer.
 3. Read only the files the user named. Do not search the repo. Before each later question, state what those files show and your proposal.
 4. If an answer or a file raises more questions, tell the user how many in one plain message, then ask them the same way.
 5. Keep each answer with its question, for the questions section of the file. For the Helix proposal, mark these questions `All` in the concept column.
