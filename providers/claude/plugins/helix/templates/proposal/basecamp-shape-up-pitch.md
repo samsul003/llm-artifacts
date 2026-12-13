@@ -1,13 +1,5 @@
 # {Title}
 
-Author: {name}
-
-Date: {YYYY-MM-DD}
-
-Ticket: {ticket or N/A}
-
-Format: Shape Up pitch
-
 ## Problem
 
 {What is wrong today, and for whom.}

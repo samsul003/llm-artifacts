@@ -28,12 +28,12 @@ Apply these to every file you write:
 
 ## Formats
 
-| Format         | Use when                                                          | Template                                                     |
-| -------------- | ----------------------------------------------------------------- | ------------------------------------------------------------ |
-| Helix proposal | You want to think a design through and record the decisions       | `${CLAUDE_PLUGIN_ROOT}/templates/proposal/helix-proposal.md` |
-| Design doc     | You need to explain a design, its alternatives and its risks      | `${CLAUDE_PLUGIN_ROOT}/templates/proposal/design-doc.md`     |
-| RFC            | You want comments on a proposal before building it                | `${CLAUDE_PLUGIN_ROOT}/templates/proposal/rfc.md`            |
-| Shape Up pitch | The work has a fixed time budget and a scope that must be bounded | `${CLAUDE_PLUGIN_ROOT}/templates/proposal/shape-up-pitch.md` |
+| Format         | Use when                                                                      | Template                                                              |
+| -------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Helix proposal | You want to think a design through and record the decisions                   | `${CLAUDE_PLUGIN_ROOT}/templates/proposal/helix-proposal.md`          |
+| Design doc     | You need to explain a design, its alternatives and its cross-cutting concerns | `${CLAUDE_PLUGIN_ROOT}/templates/proposal/google-design-doc.md`       |
+| RFC            | You want comments on a proposal before building it                            | `${CLAUDE_PLUGIN_ROOT}/templates/proposal/rust-rfc.md`                |
+| Shape Up pitch | The work has a fixed time budget and a scope that must be bounded             | `${CLAUDE_PLUGIN_ROOT}/templates/proposal/basecamp-shape-up-pitch.md` |
 
 ---
 
@@ -82,7 +82,7 @@ Apply these to every file you write:
 1. For the Helix proposal, ask the user in plain text which concepts to start with. Ask for a name and one line each, and suggest some if the user asks.
 2. Write the file to `docs/_proposals/YYYY-MM-DD-<topic>.md`, where `<topic>` is the topic in lowercase with spaces replaced by `-`.
 3. Copy the template you read in step 2 into the file exactly. Do not rename, reorder, add or remove a heading, label or table column.
-4. Replace only the `{placeholders}`. Fill them from the user's answers. Use the author name from step 1 and today's date. Draw the "How it works today" diagram as a `sequenceDiagram`. Use another type from step 6, instruction 5 only when the flow needs it.
+4. Replace only the `{placeholders}`. Fill them from the user's answers. Use the author name from step 1 and today's date where the template has them. Draw the "How it works today" diagram as a `sequenceDiagram`. Use another type from step 6, instruction 5 only when the flow needs it.
 5. Never drop a section. If a section has nothing to say, write `None.` under it.
 6. For the Helix proposal, repeat the Concept block once for each concept from instruction 1, with `**Status:** Proposed ● **Effort:** Unknown ● **Approved by:** None` on one line. Under Comparison, write only the table's header and separator rows. If there is only one concept, write `Not applicable: one concept.` in place of the table.
 7. For every other format, fill every section now and go to step 8.
@@ -101,7 +101,7 @@ Repeat for each concept, one at a time:
    - What is stored and how it relates: `erDiagram`.
    - Code types and how they depend on each other: `classDiagram`.
    - If more than one fits, pick `sequenceDiagram`.
-6. Update that concept in the file: the revised lines and `**Diagram:**`. Then write `**Trade-offs:**` yourself: what the concept gives up, a case likely to break, or a failure. Write only what the user's answers and the files you read support. Do not ask the user to pick the trade-offs.
+6. Update that concept in the file: the revised lines and `**Diagram:**`. Replace the diagram placeholder under `**Diagram:**` with the diagram in a `mermaid` code fence. Then write `**Trade-offs:**` yourself: what the concept gives up, a case likely to break, or a failure. Write only what the user's answers and the files you read support. Do not ask the user to pick the trade-offs.
 7. Check each claim in the concept against the files you read, or with a small check under the Agent Rules. Fix what is wrong.
 8. Give the user the file path and the concept's title, for example `Concept - C1`. Do not print the concept in the chat. Say in one line each what you verified, what you could not verify and what you fixed. Ask in plain text, not with `AskUserQuestion`, that they check the concept in the file and report anything incorrect. Fix what they report, give the path again and ask again.
 9. Suggest an `Effort` size with a one-line reason: `XS`, `S`, `M`, `L` or `XL`, for the implementation work relative to the other concepts. Set it when the user agrees.

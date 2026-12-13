@@ -10,12 +10,12 @@ The command writes only the proposal file. It does not write code and does not c
 
 ## Formats
 
-| Format         | Use when                                                          |
-| -------------- | ----------------------------------------------------------------- |
-| Helix proposal | You want to think a design through and record the decisions       |
-| Design doc     | You need to explain a design, its alternatives and its risks      |
-| RFC            | You want comments on a proposal before building it                |
-| Shape Up pitch | The work has a fixed time budget and a scope that must be bounded |
+| Format         | Use when                                                                      |
+| -------------- | ----------------------------------------------------------------------------- |
+| Helix proposal | You want to think a design through and record the decisions                   |
+| Design doc     | You need to explain a design, its alternatives and its cross-cutting concerns |
+| RFC            | You want comments on a proposal before building it                            |
+| Shape Up pitch | The work has a fixed time budget and a scope that must be bounded             |
 
 Each format has a fixed template in `providers/claude/plugins/helix/templates/proposal/`. The command copies it and fills in the placeholders, so the structure is the same on every run.
 
@@ -60,7 +60,9 @@ The other three formats are filled in completely at that point. A Helix proposal
 
 ## Output Format
 
-Every proposal starts with this header:
+The RFC, Design doc and Shape Up pitch keep their community format and have no extra header. The RFC starts with the Rust RFC front matter (`Feature Name`, `Start Date`, `RFC PR`, `Rust Issue`). The command sets `Feature Name` from the topic and `Start Date` to today's date.
+
+A Helix proposal starts with this header:
 
 ```markdown
 # {Title}
@@ -76,12 +78,12 @@ Format: {chosen format}
 
 Then come the sections of the chosen format, in this order:
 
-| Format         | Sections                                                                             |
-| -------------- | ------------------------------------------------------------------------------------ |
-| Helix proposal | Context, Goals and non-goals, Concepts, Comparison, Open questions                   |
-| Design doc     | Context, Goals and non-goals, Design, Alternatives considered, Risks, Open questions |
-| RFC            | Summary, Motivation, Detailed design, Drawbacks, Alternatives, Unresolved questions  |
-| Shape Up pitch | Problem, Appetite, Solution, Rabbit holes, No-gos                                    |
+| Format         | Sections                                                                                                                                                                |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Helix proposal | Context, Goals and non-goals, Concepts, Comparison, Open questions                                                                                                      |
+| Design doc     | Context and scope, Goals and non-goals, Design, Alternatives considered, Cross-cutting concerns                                                                         |
+| RFC            | Summary, Motivation, Guide-level explanation, Reference-level explanation, Drawbacks, Rationale and alternatives, Prior art, Unresolved questions, Future possibilities |
+| Shape Up pitch | Problem, Appetite, Solution, Rabbit holes, No-gos                                                                                                                       |
 
 A section with nothing to say contains `None.`. No section is dropped.
 

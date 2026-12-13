@@ -36,9 +36,7 @@ Non-goals:
 
 **Diagram:**
 
-```mermaid
-{sequenceDiagram | flowchart | erDiagram | classDiagram}
-```
+{Mermaid diagram of this concept: sequenceDiagram | flowchart | erDiagram | classDiagram}
 
 **Trade-offs:**
 
