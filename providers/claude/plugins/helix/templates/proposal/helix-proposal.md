@@ -18,7 +18,7 @@ Goals:
 
 Non-goals:
 
-- {One non-goal per item: what is left out, and why in a few words.}
+1. {One non-goal per item: what is left out, and why in a few words.}
 
 ## Concepts
 
