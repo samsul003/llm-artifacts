@@ -1,1 +1,8 @@
-# Intentionally runs nothing. Lint runs in CI (job `test`), and each lint can be run locally (see docs/ci-workflows.md).
+# Stops the commit when the staged changes contain a secret. Lint runs in CI (job `test`), and each lint can be run locally (see docs/ci-workflows.md).
+# Husky runs this file with sh, which may lack pipefail, so the scan runs in bash. Without pipefail a failed git command looks like a clean scan.
+if ! command -v betterleaks >/dev/null 2>&1; then
+  echo "betterleaks is not installed, so the staged changes were not scanned for secrets. Install it with: brew install betterleaks" >&2
+  exit 1
+fi
+
+bash -o pipefail -c 'git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ | betterleaks stdin --git-diff --redact'
