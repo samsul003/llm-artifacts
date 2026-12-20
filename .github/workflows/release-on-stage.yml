@@ -1,0 +1,59 @@
+name: release-on-stage
+
+# Reusable. Called by pipeline-on-stage.yml after install and test pass.
+# Bumps plugin.json to a prerelease version (branch + timestamp + sha) for any artifact that changed.
+on:
+  workflow_call:
+
+jobs:
+  prerelease-observer:
+    runs-on: ubuntu-latest
+    outputs:
+      artifacts: ${{ steps.artifact-observer.outputs.artifacts }}
+      node-version: ${{ steps.config-loader.outputs.node-version }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # required for tag-based diff
+
+      - name: config loader
+        id: config-loader
+        uses: ./.github/actions/repo-config
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ steps.config-loader.outputs.node-version }}
+
+      - name: detect changed artifacts
+        id: artifact-observer
+        uses: ./.github/actions/shared/detect-changed-artifacts
+
+  bump-prerelease:
+    needs: prerelease-observer
+    if: needs.prerelease-observer.outputs.artifacts != '[]' # skip if no artifacts changed
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      matrix:
+        artifact: ${{ fromJson(needs.prerelease-observer.outputs.artifacts) }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ needs.prerelease-observer.outputs.node-version }}
+          registry-url: https://registry.npmjs.org
+
+      - name: bump prerelease version
+        uses: ./.github/actions/shared/bump-prerelease-version
+        with:
+          artifacts-json: ${{ format('[{0}]', toJson(matrix.artifact)) }}
+          branch: ${{ github.ref_name }}
+          commit-sha: ${{ github.sha }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          npm-token: ${{ secrets.LLM_ARTIFACTS_NPM_TOKEN }}

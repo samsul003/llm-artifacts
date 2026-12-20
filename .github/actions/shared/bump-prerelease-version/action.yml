@@ -1,12 +1,9 @@
 name: bump-prerelease-version
-description: Create a prerelease tag and GitHub Release with a versioned plugin.json asset — without modifying the branch
+description: Publish a prerelease to npm under the canary tag, then create a prerelease tag and GitHub Release with a versioned manifest asset — without modifying the branch
 
 inputs:
-  plugin-names:
-    description: Space-separated list of plugin names
-    required: true
-  plugins-path:
-    description: Path prefix for plugins (e.g. providers/claude/plugins)
+  artifacts-json:
+    description: JSON array of artifacts as { name, dir } objects (e.g. [{"name":"helix","dir":"artifacts/helix"}])
     required: true
   branch:
     description: Current branch name
@@ -17,6 +14,9 @@ inputs:
   github-token:
     description: GitHub token for creating releases and tags
     required: true
+  npm-token:
+    description: npm token that can publish the packages. The caller needs actions/setup-node with registry-url set.
+    required: true
 
 runs:
   using: composite
@@ -24,32 +24,51 @@ runs:
     - name: publish prerelease
       shell: bash
       env:
-        PLUGIN_NAMES: ${{ inputs.plugin-names }}
-        PLUGINS_PATH: ${{ inputs.plugins-path }}
+        ARTIFACTS_JSON: ${{ inputs.artifacts-json }}
         BRANCH: ${{ inputs.branch }}
         COMMIT_SHA: ${{ inputs.commit-sha }}
         GH_TOKEN: ${{ inputs.github-token }}
+        NODE_AUTH_TOKEN: ${{ inputs.npm-token }}
+        NPM_DIST_TAG: canary
       run: |
         TIMESTAMP=$(date -u +%Y%m%dT%H%M%S)
         SHORT_SHA="${COMMIT_SHA:0:7}"
 
-        for PLUGIN in $PLUGIN_NAMES; do
-          JSON="$PLUGINS_PATH/$PLUGIN/.claude-plugin/plugin.json"
-          if [ ! -f "$JSON" ]; then continue; fi
+        while read -r ITEM; do
+          ARTIFACT=$(echo "$ITEM" | jq -r '.name')
+          DIR=$(echo "$ITEM" | jq -r '.dir')
+          MANIFESTS=$(node lib/scripts/list-artifact-manifests.ts "$DIR")
+          JSON=$(echo "$MANIFESTS" | head -1)
+          if [ -z "$JSON" ]; then continue; fi
 
           BASE=$(jq -r '.version | split("-")[0]' "$JSON")
-          PRERELEASE="$BASE-$BRANCH.$TIMESTAMP.$SHORT_SHA"
-          TAG="$PLUGIN--v$PRERELEASE"
+          PRERELEASE=$(node lib/scripts/create-prerelease-version.ts "$BASE" "$BRANCH" "$TIMESTAMP" "$SHORT_SHA")
+          TAG="$ARTIFACT--v$PRERELEASE"
 
           # patch a workspace copy — without modifying the branch
-          PATCHED="/tmp/$PLUGIN-plugin.json"
+          ASSET=$(basename "$JSON")
+          PATCHED="/tmp/$ARTIFACT-$ASSET"
           cp "$JSON" "$PATCHED"
-          node lib/scripts/set-plugin-version.ts "$PATCHED" "$PRERELEASE"
+          node lib/scripts/set-artifact-version.ts "$PATCHED" "$PRERELEASE"
+
+          # publish a patched copy of the folder to npm under the canary tag, never latest
+          PUBLISH_DIR="/tmp/$ARTIFACT-publish"
+          rm -rf "$PUBLISH_DIR"
+          cp -r "$DIR" "$PUBLISH_DIR"
+          for MANIFEST in $MANIFESTS; do
+            node lib/scripts/set-artifact-version.ts "$PUBLISH_DIR/${MANIFEST#"$DIR/"}" "$PRERELEASE"
+          done
+          PKG=$(jq -r .name "$PUBLISH_DIR/package.json")
+          if npm view "$PKG@$PRERELEASE" version >/dev/null 2>&1; then
+            echo "$PKG@$PRERELEASE is already on npm, skipping publish"
+          else
+            (cd "$PUBLISH_DIR" && npm publish --tag "$NPM_DIST_TAG")
+          fi
 
           # delete previous prerelease release + tag for this branch (keep only latest)
           PREV_TAG=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 50 \
             | awk '{print $3}' \
-            | { grep "^$PLUGIN--v.*-$BRANCH\." || true; } \
+            | { grep "^$ARTIFACT--v.*-b\?$BRANCH\." || true; } \
             | head -1)
           if [ -n "$PREV_TAG" ]; then
             gh release delete "$PREV_TAG" --yes --cleanup-tag || true
@@ -59,15 +78,15 @@ runs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git tag -a "$TAG" -m "prerelease: $PLUGIN $PRERELEASE"
+          git tag -a "$TAG" -m "prerelease: $ARTIFACT $PRERELEASE"
           git push origin "$TAG"
 
-          # create GitHub prerelease with patched plugin.json as asset
-          gh release create "$TAG" "$PATCHED#plugin.json" \
+          # create GitHub prerelease with the patched manifest as asset
+          gh release create "$TAG" "$PATCHED#$ASSET" \
             --prerelease \
             --latest=false \
-            --title "$PLUGIN $PRERELEASE" \
+            --title "$ARTIFACT $PRERELEASE" \
             --notes "Prerelease build from branch \`$BRANCH\` at commit \`$SHORT_SHA\`."
 
-          echo "created prerelease $TAG for $PLUGIN"
-        done
+          echo "created prerelease $TAG for $ARTIFACT"
+        done < <(echo "$ARTIFACTS_JSON" | jq -c '.[]')

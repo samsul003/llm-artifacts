@@ -1,0 +1,42 @@
+name: manual-npm-publish-on-failure
+
+# Run by hand after the automatic npm publish failed. The release commit carries [skip ci], so a failed publish never reruns on its own.
+# Publishes every artifact whose current version is not on npm yet, and skips the ones that are.
+on:
+  workflow_dispatch:
+
+jobs:
+  manual-npm-publish-on-failure:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: config loader
+        id: config-loader
+        uses: ./.github/actions/repo-config
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ steps.config-loader.outputs.node-version }}
+          registry-url: https://registry.npmjs.org
+
+      - name: publish missing versions
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.LLM_ARTIFACTS_NPM_TOKEN }}
+        run: |
+          while read -r ITEM; do
+            DIR=$(echo "$ITEM" | jq -r '.dir')
+            PKG=$(jq -r .name "$DIR/package.json")
+            VERSION=$(jq -r .version "$DIR/package.json")
+
+            if npm view "$PKG@$VERSION" version >/dev/null 2>&1; then
+              echo "$PKG@$VERSION is already on npm, skipping publish"
+            else
+              (cd "$DIR" && npm publish)
+            fi
+          done < <(node lib/scripts/list-artifacts.ts . | jq -c '.[]')

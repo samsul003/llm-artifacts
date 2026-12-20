@@ -1,0 +1,36 @@
+name: detect-changed-artifacts
+description: List the artifacts whose folder changed since their own last release tag, as a JSON array of { name, dir } objects
+
+# Needs a checkout with fetch-depth 0 and Node 24.2 or later (lib/scripts/list-artifacts.ts).
+
+outputs:
+  artifacts:
+    description: JSON array of changed artifacts as { name, dir } objects. "[]" when nothing changed.
+    value: ${{ steps.detect.outputs.artifacts }}
+
+runs:
+  using: composite
+  steps:
+    - name: detect changed artifacts
+      id: detect
+      shell: bash
+      run: |
+        CHANGED="[]"
+        while read -r ITEM; do
+          NAME=$(echo "$ITEM" | jq -r '.name')
+          DIR=$(echo "$ITEM" | jq -r '.dir')
+
+          # diff against the artifact's own last release tag; fall back to the initial commit if none exists
+          LAST_TAG=$(git tag --list "$NAME/v*" --sort=-version:refname | head -1)
+          if [ -z "$LAST_TAG" ]; then
+            DIFF_BASE="$(git rev-list --max-parents=0 HEAD)"
+          else
+            DIFF_BASE="$LAST_TAG"
+          fi
+
+          if [ -n "$(git diff --name-only "$DIFF_BASE"..HEAD -- "$DIR/")" ]; then
+            CHANGED=$(echo "$CHANGED" | jq -c --argjson item "$ITEM" '. + [$item]')
+          fi
+        done < <(node lib/scripts/list-artifacts.ts . | jq -c '.[]')
+
+        echo "artifacts=$CHANGED" >> "$GITHUB_OUTPUT"

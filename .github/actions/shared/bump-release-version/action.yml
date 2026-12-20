@@ -1,17 +1,14 @@
 name: bump-release-version
-description: Derive semver bump from conventional commits and write new versions to plugin.json
+description: Derive semver bump from conventional commits and write new versions to every manifest of an artifact
 
 inputs:
-  plugins-json:
-    description: JSON array of plugin names (e.g. ["plugin-a", "plugin-b"])
-    required: true
-  plugins-path:
-    description: Path prefix for plugins (e.g. providers/claude/plugins)
+  artifacts-json:
+    description: JSON array of artifacts as { name, dir } objects (e.g. [{"name":"helix","dir":"artifacts/helix"}])
     required: true
 
 outputs:
   releases:
-    description: JSON object mapping plugin names to new semver versions
+    description: JSON object mapping artifact names to new semver versions
     value: ${{ steps.version-control.outputs.releases }}
 
 runs:
@@ -21,37 +18,41 @@ runs:
       id: version-control
       shell: bash
       env:
-        PLUGINS_JSON: ${{ inputs.plugins-json }}
-        PLUGINS_PATH: ${{ inputs.plugins-path }}
+        ARTIFACTS_JSON: ${{ inputs.artifacts-json }}
       run: |
         RELEASES="{}"
-        for PLUGIN in $(echo "$PLUGINS_JSON" | jq -r '.[]'); do
-          JSON="$PLUGINS_PATH/$PLUGIN/.claude-plugin/plugin.json"
+        while read -r ITEM; do
+          ARTIFACT=$(echo "$ITEM" | jq -r '.name')
+          DIR=$(echo "$ITEM" | jq -r '.dir')
+          MANIFESTS=$(node lib/scripts/list-artifact-manifests.ts "$DIR")
+          JSON=$(echo "$MANIFESTS" | head -1)
 
-          LAST_TAG=$(git tag --list "$PLUGIN/v*" --sort=-version:refname | head -1)
+          LAST_TAG=$(git tag --list "$ARTIFACT/v*" --sort=-version:refname | head -1)
           if [ -z "$LAST_TAG" ]; then
             COMMITS=$(git log --pretty=format:"%s" HEAD)
           else
-            COMMITS=$(git log --pretty=format:"%s" "$LAST_TAG"..HEAD -- "$PLUGINS_PATH/$PLUGIN/")
+            COMMITS=$(git log --pretty=format:"%s" "$LAST_TAG"..HEAD -- "$DIR/")
           fi
 
           BUMP=$(echo "$COMMITS" | node lib/scripts/classify-commits.ts)
           if [ "$BUMP" = "none" ]; then
-            echo "skipping $PLUGIN: no feat, fix or breaking commits since ${LAST_TAG:-the first commit}"
+            echo "skipping $ARTIFACT: no feat, fix or breaking commits since ${LAST_TAG:-the first commit}"
             continue
           fi
 
           if [ -n "$LAST_TAG" ]; then
-            CURRENT="${LAST_TAG#"$PLUGIN/v"}"
+            CURRENT="${LAST_TAG#"$ARTIFACT/v"}"
           else
             CURRENT=$(jq -r '.version | split("-")[0]' "$JSON")
           fi
 
           NEXT=$(node lib/scripts/bump-release-version.ts "$CURRENT" "$BUMP")
-          node lib/scripts/set-plugin-version.ts "$JSON" "$NEXT"
+          for MANIFEST in $MANIFESTS; do
+            node lib/scripts/set-artifact-version.ts "$MANIFEST" "$NEXT"
+          done
 
-          RELEASES=$(echo "$RELEASES" | jq -c --arg p "$PLUGIN" --arg v "$NEXT" '.[$p] = $v')
-          echo "bumped $PLUGIN to $NEXT"
-        done
+          RELEASES=$(echo "$RELEASES" | jq -c --arg p "$ARTIFACT" --arg v "$NEXT" '.[$p] = $v')
+          echo "bumped $ARTIFACT to $NEXT"
+        done < <(echo "$ARTIFACTS_JSON" | jq -c '.[]')
 
         echo "releases=$RELEASES" >> $GITHUB_OUTPUT
