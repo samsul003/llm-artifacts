@@ -1,4 +1,4 @@
-# Plugin Versioning
+# Artifact Versioning
 
 ## Table of Contents
 
@@ -13,7 +13,7 @@
 
 ## Goal
 
-Independent semver per plugin, automated on commit and merge — no manual version management.
+Independent semver per artifact, automated on commit and merge — no manual version management.
 
 See `ci-workflows.md` for the CI implementation — workflows, actions, scripts, and branch protection.
 
@@ -29,38 +29,42 @@ See `ci-workflows.md` for the CI implementation — workflows, actions, scripts,
 Use the first form when the change has an issue, and the second when it has none. `<topic>` is the area that changes, such as a command or a doc.
 
 - Use only lowercase letters, digits and `-`.
-- Do not add a plugin or commit type prefix.
+- Do not add an artifact or commit type prefix.
 - Do not use `/`. The name goes into the prerelease version and tag as it is.
 
 Examples:
 
 - `47-issue-templates` (issue #47)
-- `plugin-versioning-branch-naming` (no issue)
+- `artifact-versioning-branch-naming` (no issue)
 
-CI does not read the name, except to put it in the prerelease version. Any branch except `main` fires `pipeline-stage`. The commit type, not the branch name, decides the release. See [Semver Bump Rules](#semver-bump-rules).
+CI does not read the name, except to put it in the prerelease version. Any branch except `main` fires `pipeline-on-stage`. The commit type, not the branch name, decides the release. See [Semver Bump Rules](#semver-bump-rules).
 
 ---
 
 ## Prerelease Version Format
 
-On each feature branch push, CI computes this version, patches a workspace copy of `plugin.json`, and publishes it as a GitHub prerelease asset — without modifying the branch:
+On each feature branch push, CI computes this version for each changed artifact. It patches a copy of the artifact's manifests, publishes the copy to npm under the `canary` dist-tag, and publishes the first manifest as a GitHub prerelease asset — without modifying the branch:
 
 ```bash
-<base-version>-<sanitized-branch>.<timestamp>.<short-sha>
+<base-version>-<branch>.<timestamp>.g<short-sha>
 ```
 
 Example:
 
 ```bash
-0.1.0-review-code-output-folder.20261204T143022.a3f9b2c
+0.1.0-review-code-output-folder.20261204T143022.ga3f9b2c
 ```
 
-| Part                        | Source                                | Notes                                      |
-| --------------------------- | ------------------------------------- | ------------------------------------------ |
-| `0.1.0`                     | current base version in `plugin.json` | stripped of any existing prerelease suffix |
-| `review-code-output-folder` | `github.ref_name`                     | used as-is                                 |
-| `20261204T143022`           | timestamp at job run                  | `YYYYMMDDTHHmmss` UTC                      |
-| `a3f9b2c`                   | first 7 chars of `github.sha`         | traceable back to the exact commit         |
+| Part                        | Source                               | Notes                                                                    |
+| --------------------------- | ------------------------------------ | ------------------------------------------------------------------------ |
+| `0.1.0`                     | current base version in the manifest | stripped of any existing prerelease suffix                               |
+| `review-code-output-folder` | `github.ref_name`                    | used as-is. A branch of only digits gets a `b` prefix, such as `b007`    |
+| `20261204T143022`           | timestamp at job run                 | `YYYYMMDDTHHmmss` UTC                                                    |
+| `ga3f9b2c`                  | `g` + first 7 chars of `github.sha`  | traceable back to the exact commit. The `g` keeps a digit-only sha valid |
+
+The `b` and `g` prefixes exist because semver rejects a numeric identifier with a leading zero, such as `007`.
+
+The `canary` dist-tag moves to the newest prerelease of any branch. `npm install @llm-artifacts/helix` still installs the stable version. To test a branch with an npm install, use its exact version.
 
 ---
 
