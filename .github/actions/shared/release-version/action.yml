@@ -63,7 +63,7 @@ runs:
         done <<< "$RELEASES"
         git add "$MARKETPLACE_PATH"
 
-        git commit -m "chore(release): publish updated artifacts [skip ci]" -m "$SUMMARY"
+        git commit -m "chore(release): publish updated artifacts" -m "$SUMMARY"
         git push origin "HEAD:$RELEASE_BRANCH"
 
         while read -r ARTIFACT VERSION; do

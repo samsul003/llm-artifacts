@@ -1,6 +1,6 @@
 name: manual-npm-publish-on-failure
 
-# Run by hand after the automatic npm publish failed. The release commit carries [skip ci], so a failed publish never reruns on its own.
+# Run manually after a failed npm publish. Nothing retries a failed publish, because the release commit does not start a new pipeline run.
 # Publishes every artifact whose current version is not on npm yet, and skips the ones that are.
 on:
   workflow_dispatch:
