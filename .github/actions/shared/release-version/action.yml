@@ -1,15 +1,18 @@
 name: release-version
-description: Commit version bumps in one commit, tag each plugin, and create GitHub Releases
+description: Commit version bumps in one commit, tag each artifact, and create GitHub Releases
 
 inputs:
   releases-json:
-    description: JSON object mapping plugin names to their new versions
+    description: JSON object mapping artifact names to their new versions
     required: true
-  plugins-path:
-    description: Path prefix for plugins (e.g. providers/claude/plugins)
+  artifacts-json:
+    description: JSON array of artifacts as { name, dir } objects. Gives the folder of each released artifact.
     required: true
   github-token:
     description: GitHub token for creating releases
+    required: true
+  npm-token:
+    description: npm token that can publish the packages. The caller needs actions/setup-node with registry-url set.
     required: true
 
 runs:
@@ -19,15 +22,17 @@ runs:
       shell: bash
       env:
         RELEASES_JSON: ${{ inputs.releases-json }}
-        PLUGINS_PATH: ${{ inputs.plugins-path }}
+        ARTIFACTS_JSON: ${{ inputs.artifacts-json }}
         MARKETPLACE_PATH: .claude-plugin/marketplace.json
       run: |
-        UPDATED=$(jq --argjson releases "$RELEASES_JSON" --arg prefix "./$PLUGINS_PATH" '
+        UPDATED=$(jq --argjson releases "$RELEASES_JSON" --argjson artifacts "$ARTIFACTS_JSON" '
           .plugins |= map(
-            if $releases[.name] != null and (.source | type) == "object"
-            then .source = "\($prefix)/\(.name)"
-            else .
-            end
+            . as $entry
+            | ([$artifacts[] | select(.name == $entry.name) | .dir] | first) as $dir
+            | if $releases[.name] != null and (.source | type) == "object" and $dir != null
+              then .source = "./\($dir)"
+              else .
+              end
           )
         ' "$MARKETPLACE_PATH")
         echo "$UPDATED" > "$MARKETPLACE_PATH"
@@ -36,8 +41,9 @@ runs:
       shell: bash
       env:
         RELEASES_JSON: ${{ inputs.releases-json }}
-        PLUGINS_PATH: ${{ inputs.plugins-path }}
+        ARTIFACTS_JSON: ${{ inputs.artifacts-json }}
         GH_TOKEN: ${{ inputs.github-token }}
+        NODE_AUTH_TOKEN: ${{ inputs.npm-token }}
         MARKETPLACE_PATH: .claude-plugin/marketplace.json
         RELEASE_BRANCH: main
         GIT_USER_NAME: github-actions[bot]
@@ -49,18 +55,31 @@ runs:
         RELEASES=$(echo "$RELEASES_JSON" | jq -r 'to_entries[] | "\(.key) \(.value)"')
         SUMMARY=$(echo "$RELEASES_JSON" | jq -r 'to_entries[] | "- \(.key) v\(.value)"')
 
-        while read -r PLUGIN _; do
-          git add "$PLUGINS_PATH/$PLUGIN/.claude-plugin/plugin.json"
+        while read -r ARTIFACT _; do
+          DIR=$(echo "$ARTIFACTS_JSON" | jq -r --arg n "$ARTIFACT" '.[] | select(.name == $n) | .dir')
+          for MANIFEST in $(node lib/scripts/list-artifact-manifests.ts "$DIR"); do
+            git add "$MANIFEST"
+          done
         done <<< "$RELEASES"
         git add "$MARKETPLACE_PATH"
 
-        git commit -m "chore(release): publish updated plugins [skip ci]" -m "$SUMMARY"
+        git commit -m "chore(release): publish updated artifacts [skip ci]" -m "$SUMMARY"
         git push origin "HEAD:$RELEASE_BRANCH"
 
-        while read -r PLUGIN VERSION; do
-          TAG="$PLUGIN/v$VERSION"
-          git tag "$TAG"
+        while read -r ARTIFACT VERSION; do
+          TAG="$ARTIFACT/v$VERSION"
+          DIR=$(echo "$ARTIFACTS_JSON" | jq -r --arg n "$ARTIFACT" '.[] | select(.name == $n) | .dir')
+
+          # publish before the tag, so a tag means "published"; skip a version that is already on npm
+          PKG=$(jq -r .name "$DIR/package.json")
+          if npm view "$PKG@$VERSION" version >/dev/null 2>&1; then
+            echo "$PKG@$VERSION is already on npm, skipping publish"
+          else
+            (cd "$DIR" && npm publish)
+          fi
+
+          git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || git tag "$TAG"
           git push origin "$TAG"
-          gh release create "$TAG" --title "$PLUGIN v$VERSION" --generate-notes
-          echo "released $PLUGIN v$VERSION"
+          gh release create "$TAG" --title "$ARTIFACT v$VERSION" --generate-notes
+          echo "released $ARTIFACT v$VERSION"
         done <<< "$RELEASES"

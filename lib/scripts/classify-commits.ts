@@ -1,16 +1,11 @@
-#!/usr/bin/env node
 import { readFileSync } from "node:fs";
 import { CONVENTIONAL_COMMIT_TYPES_REGEX, RELEASE_TYPE } from "../constants/index.ts";
 import type { ReleaseType } from "../types/index.ts";
 
 /**
- * Turns commit subjects into a release bump.
- * Reads one subject per line from stdin and prints major, minor, patch or none.
- * Only feat and fix release; refactor, test, docs, chore and untyped subjects print none.
- *
- * Usage: printf '%s\n' "<subject>" | node classify-commits.ts
+ * Classifies commit subjects by their conventional commit type.
+ * @returns The highest bump found: `major` for a breaking change, `minor` for a `feat`, `patch` for a `fix`, otherwise `none`.
  */
-
 export function classifyCommits(subjects: string[]): ReleaseType {
   let releaseType: ReleaseType = RELEASE_TYPE.none;
 

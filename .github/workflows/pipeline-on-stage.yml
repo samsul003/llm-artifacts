@@ -1,0 +1,36 @@
+name: pipeline-on-stage
+
+# Push to any branch except main: install, test, then the prerelease workflow.
+# A failing job skips every job after it. The prerelease workflow is reusable and has no trigger of its own.
+on:
+  push:
+    branches:
+      - "**"
+      - "!main"
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/shared/install-dependencies
+
+  test:
+    needs: install
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the secret scan reads the full history
+
+      - uses: ./.github/actions/shared/test
+
+  release:
+    needs: test
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release-on-stage.yml
+    secrets: inherit

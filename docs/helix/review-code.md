@@ -110,7 +110,7 @@ The denominator `16` is the maximum possible product (4 × 4), normalizing the r
 
 The model is a **2-axis likelihood × impact matrix**, closest in structure to ISO 31000.
 
-| Property         | FMEA RPN                        | ISO 31000 Matrix   | This plugin          |
+| Property         | FMEA RPN                        | ISO 31000 Matrix   | This artifact        |
 | ---------------- | ------------------------------- | ------------------ | -------------------- |
 | Axes             | Severity, Occurrence, Detection | Likelihood, Impact | Severity, Confidence |
 | Axis count       | 3                               | 2                  | 2                    |

@@ -1,0 +1,11 @@
+name: repo-config
+description: Repo config — outputs node-version for use by the workflows
+
+outputs:
+  node-version:
+    description: Node.js version required by artifacts
+    value: "26"
+
+runs:
+  using: composite
+  steps: []

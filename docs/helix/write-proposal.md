@@ -17,7 +17,7 @@ The command writes only the proposal file. It does not write code and does not c
 | Rust RFC                | You want comments on a proposal before building it                            |
 | Basecamp Shape Up pitch | The work has a fixed time budget and a scope that must be bounded             |
 
-Each format has a fixed template in `providers/claude/plugins/helix/templates/proposal/`. The command copies it and fills in the placeholders, so the structure is the same on every run.
+Each format has a fixed template in `artifacts/helix/templates/proposal/`. The command copies it and fills in the placeholders, so the structure is the same on every run.
 
 ---
 

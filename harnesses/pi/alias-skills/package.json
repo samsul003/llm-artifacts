@@ -1,0 +1,34 @@
+{
+  "name": "@llm-artifacts/pi-alias-skills",
+  "version": "0.1.0",
+  "description": "Registers /<package>:<skill> commands for the skills of installed Pi packages",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/samsul003/llm-artifacts.git",
+    "directory": "harnesses/pi/alias-skills"
+  },
+  "keywords": [
+    "pi-package"
+  ],
+  "files": [
+    "index.ts",
+    "constants",
+    "types",
+    "utils",
+    "!**/*.test.ts",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

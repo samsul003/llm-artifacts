@@ -1,7 +1,7 @@
 {
   "name": "llm-artifacts",
   "version": "1.0.0",
-  "description": "Distributable marketplace for LLM tooling, organised by provider.",
+  "description": "Distributable marketplace for LLM tooling, organised by artifact.",
   "author": "Samsul Arefin",
   "license": "MIT",
   "private": true,
@@ -15,12 +15,13 @@
     "repair:files": "prettier --write .",
     "lint:files": "prettier --check .",
     "lint:workflows": "actionlint",
-    "lint:types": "tsc --noEmit"
+    "lint:types": "tsc --noEmit && tsc --noEmit -p harnesses"
   },
   "devDependencies": {
     "@commitlint/cli": "^20.5.3",
     "@commitlint/config-conventional": "^20.5.3",
-    "@types/node": "^26.6.12",
+    "@earendil-works/pi-coding-agent": "^1.10.0",
+    "@types/node": "^22.20.8",
     "husky": "^9.1.7",
     "prettier": "^3.10.2",
     "typescript": "^7.0.2",
