@@ -3,13 +3,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { setPluginVersion } from "../index.ts";
+import { setArtifactVersion } from "../index.ts";
 
 let dir: string;
 let file: string;
 
 beforeEach(() => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), "plugin-version-"));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "artifact-version-"));
   file = path.join(dir, "plugin.json");
   fs.writeFileSync(file, JSON.stringify({ name: "helix", version: "0.1.0", strict: true }));
 });
@@ -18,9 +18,9 @@ afterEach(() => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-describe("setPluginVersion", () => {
+describe("setArtifactVersion", () => {
   it("sets the version and keeps the other fields", () => {
-    setPluginVersion(file, "0.2.0");
+    setArtifactVersion(file, "0.2.0");
 
     expect(JSON.parse(fs.readFileSync(file, "utf8"))).toEqual({
       name: "helix",
@@ -30,7 +30,7 @@ describe("setPluginVersion", () => {
   });
 
   it("writes two-space JSON that ends with a newline", () => {
-    setPluginVersion(file, "0.2.0");
+    setArtifactVersion(file, "0.2.0");
 
     const text = fs.readFileSync(file, "utf8");
 
@@ -39,13 +39,13 @@ describe("setPluginVersion", () => {
   });
 
   it("throws when the file does not exist", () => {
-    expect(() => setPluginVersion(path.join(dir, "missing.json"), "1.0.0")).toThrow();
+    expect(() => setArtifactVersion(path.join(dir, "missing.json"), "1.0.0")).toThrow();
   });
 });
 
-describe("set-plugin-version command line", () => {
+describe("set-artifact-version command line", () => {
   it("updates the file", () => {
-    const result = spawnSync("node", ["lib/scripts/set-plugin-version.ts", file, "3.0.0"], {
+    const result = spawnSync("node", ["lib/scripts/set-artifact-version.ts", file, "3.0.0"], {
       encoding: "utf8",
     });
 

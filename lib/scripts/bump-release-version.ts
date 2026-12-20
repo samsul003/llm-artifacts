@@ -1,7 +1,10 @@
-#!/usr/bin/env node
-// Usage: node bump-release-version.ts <current-version> <patch|minor|major>
 import { RELEASE_TYPE, SEMVER_REGEX } from "../constants/index.ts";
 
+/**
+ * Raises an x.y.z version by one `major`, `minor` or `patch` step, with the lower parts reset to 0.
+ * @returns The new version.
+ * @throws If `currentVersion` is not x.y.z or the bump is unknown.
+ */
 export function bumpVersion(currentVersion: string, bumpVersionTo: string): string {
   if (!SEMVER_REGEX.test(currentVersion)) {
     throw new Error(`Invalid version "${currentVersion}", expected x.y.z`);
