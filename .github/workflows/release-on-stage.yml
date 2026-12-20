@@ -1,7 +1,7 @@
 name: release-on-stage
 
 # Reusable. Called by pipeline-on-stage.yml after install and test pass.
-# Bumps plugin.json to a prerelease version (branch + timestamp + sha) for any artifact that changed.
+# For each artifact that changed, publishes a prerelease (branch + timestamp + sha) to npm under canary and as a GitHub prerelease. It does not change the branch.
 on:
   workflow_call:
 

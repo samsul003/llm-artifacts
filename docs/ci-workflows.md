@@ -18,7 +18,7 @@
 
 ## Goal
 
-Reusable CI actions for artifact versioning and npm publishing — one Node config per tool, and shared logic that does not depend on the tool. Every push first passes the checks (lint and tests), and only then do the versioning jobs run.
+Reusable CI actions for artifact versioning and npm publishing: one Node config (`repo-config`) and shared actions that work for every artifact and harness package. Every push first passes the checks (lint and tests), and only then do the versioning jobs run.
 
 ---
 
@@ -125,7 +125,7 @@ Node runs the `.ts` files directly and removes the types, so it never reports a 
 | `set-artifact-version.ts`      | `node lib/scripts/set-artifact-version.ts <manifest> <version>`                   | Write version to a manifest — shared by both prerelease and release actions                                                                                   |
 | `list-artifact-manifests.ts`   | `node lib/scripts/list-artifact-manifests.ts <artifact-dir>`                      | Print the manifests that exist in an artifact folder (`.claude-plugin/plugin.json`, `plugin.json`, `package.json`), one per line                              |
 | `create-prerelease-version.ts` | `node lib/scripts/create-prerelease-version.ts <base> <branch> <timestamp> <sha>` | Print `<base>-<branch>.<timestamp>.g<sha>`, with a `b` prefix on a branch of only digits                                                                      |
-| `list-artifacts.ts`            | `node lib/scripts/list-artifacts.ts [root]`                                       | Print the artifacts as one line of JSON `[{"name","dir"}]`: folders in `artifacts/` and packages in `harnesses/<tool>/<package>/`                             |
+| `list-artifacts.ts`            | `node lib/scripts/list-artifacts.ts [root]`                                       | Print the artifacts as one line of JSON `[{"name","dir"}]`: folders in `artifacts/` and packages in `harnesses/<harness>/<package>/`                          |
 
 ---
 
@@ -139,13 +139,15 @@ install  →  test  →  release  (calls the release workflow)
                        └─ stage:      prerelease-observer → bump-prerelease
 ```
 
+What each job does:
+
 | Job       | What it does                                                                                                                                            |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `install` | `shared/install-dependencies`: install once, save `node_modules` to the cache                                                                           |
 | `test`    | `shared/test`: restore the cache, then the secret scan, Prettier, `actionlint` on the workflow files, the type check, then Vitest                       |
 | `release` | Calls `release-on-production.yml` or `release-on-stage.yml`, which have no trigger of their own. Passes `secrets: inherit` and grants `contents: write` |
 
-Jobs run on separate machines, so `node_modules` passes from `install` to `test` through the Actions cache. Adding a tool adds one job that calls its own reusable workflow. It does not add another `install` or `test`.
+Jobs run on separate machines, so `node_modules` passes from `install` to `test` through the Actions cache. The release workflow runs only after `test` passes.
 
 `pipeline-on-stage.yml` runs on every push to a branch other than `main`, whatever files changed, so every pull request has a `test` check. The `release` job inside it still publishes a prerelease only when an artifact folder changed.
 
@@ -225,7 +227,7 @@ The bypass list also lets the owner and admins merge a PR whose `test` check fai
 
 Do not add a separate classic branch protection rule for `main`. It is enforced on top of the ruleset and ignores the ruleset bypass list, which blocks the release push.
 
-> Do not enable **Restrict updates** on personal repos — GitHub does not honour role-based bypasses for that rule on personal accounts, which blocks PR merges even for the repo owner.
+Do not enable **Restrict updates** on personal repos — GitHub does not honour role-based bypasses for that rule on personal accounts, which blocks PR merges even for the repo owner.
 
 ---
 

@@ -1,7 +1,13 @@
 # harnesses/pi
 
-Pi packages. Each folder is one package with its own `package.json`, and a user installs only the ones they want: `pi install npm:@llm-artifacts/<package>`.
+Each subfolder is one Pi package with its own `package.json`.
 
-| Package                                | What it does                                                           |
-| -------------------------------------- | ---------------------------------------------------------------------- |
-| [alias-skills](alias-skills/README.md) | Registers `/<package>:<skill>` for the skills of installed Pi packages |
+| Package                                | What it does                                                        |
+| -------------------------------------- | ------------------------------------------------------------------- |
+| [alias-skills](alias-skills/README.md) | Aliases the skills of installed Pi packages as `/<package>:<skill>` |
+
+Install `alias-skills`:
+
+```bash
+pi install npm:@llm-artifacts/pi-alias-skills
+```

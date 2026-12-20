@@ -6,12 +6,12 @@ A public GitHub repository serving as a distributable marketplace for LLM toolin
 
 - [Layout](#layout)
 - [Structure](#structure)
-- [Install](#install)
-- [Update](#update)
+- [Claude Code](#claude-code)
+- [Pi](#pi)
 - [Versioning](docs/artifact-versioning.md)
 - [Testing a prerelease build](#testing-a-prerelease-build)
 - [CI workflows](docs/ci-workflows.md)
-- [Tips and Gotchas](docs/tips-and-gotchas.md)
+- [Good to Know](docs/good-to-know.md)
 - [Development](#development)
 - [Contributing](#contributing)
 - [Disclosure](#disclosure)
@@ -19,9 +19,9 @@ A public GitHub repository serving as a distributable marketplace for LLM toolin
 ## Layout
 
 - [`artifacts/<name>/`](artifacts) — a tooling package shared by all tools, such as [helix](artifacts/helix/README.md). It holds the skills and templates once, plus one manifest per tool.
-- [`harnesses/<tool>/<package>/`](harnesses/README.md) — code that only one tool uses, such as the Pi package `@llm-artifacts/pi-alias-skills`.
+- [`harnesses/<harness>/<package>/`](harnesses/README.md) — code that only one harness uses, such as the Pi package `@llm-artifacts/pi-alias-skills`.
 
-Each folder is published to npm as `@llm-artifacts/<name>`.
+Each artifact is published to npm as `@llm-artifacts/<name>`, and each harness package as `@llm-artifacts/<harness>-<package>`.
 
 ## Structure
 
@@ -40,28 +40,62 @@ llm-artifacts/
         └── alias-skills/                ← @llm-artifacts/pi-alias-skills
 ```
 
-## Install
+## Claude Code
 
-Claude Code:
+Add the marketplace:
 
 ```bash
 claude plugin marketplace add samsul003/llm-artifacts
+```
+
+Install the plugin:
+
+```bash
 claude plugin install helix@llm-artifacts
 ```
 
-Pi:
-
-```bash
-pi install npm:@llm-artifacts/helix
-pi install npm:@llm-artifacts/pi-alias-skills
-```
-
-`pi-alias-skills` adds `/helix:review-code` and `/helix:write-proposal` to Pi. Without it, Pi runs the same skills as `/skill:review-code` and `/skill:write-proposal`.
-
-## Update
+Update the plugin:
 
 ```bash
 claude plugin update helix@llm-artifacts
+```
+
+## Pi
+
+Install the skills:
+
+```bash
+pi install npm:@llm-artifacts/helix
+```
+
+Install the extension that adds `/helix:review-code` and `/helix:write-proposal`. Without it, Pi runs the same skills as `/skill:review-code` and `/skill:write-proposal`:
+
+```bash
+pi install npm:@llm-artifacts/pi-alias-skills
+```
+
+By default, Pi installs for your user, in every project. To install for the current project only, add `-l`. Pi records it in `.pi/settings.json`:
+
+```bash
+pi install -l npm:@llm-artifacts/helix
+```
+
+Reload a running Pi session to load a new install:
+
+```
+/reload
+```
+
+Update all installed packages:
+
+```bash
+pi update --extensions
+```
+
+Update one package:
+
+```bash
+pi update --extension npm:@llm-artifacts/helix
 ```
 
 ## Versioning
@@ -74,22 +108,21 @@ See [Artifact Versioning — Testing a Prerelease](docs/artifact-versioning.md#t
 
 ## Development
 
-Clone the repo to contribute or develop artifacts locally:
+Clone the repo with SSH to contribute or develop artifacts locally:
 
 ```bash
-# SSH (recommended)
 git clone git@github.com:samsul003/llm-artifacts.git
+```
 
-# HTTPS
+Clone with HTTPS if you have no SSH key:
+
+```bash
 git clone https://github.com/samsul003/llm-artifacts.git
 ```
 
 ## Contributing
 
-1. Fork the repo
-2. Create a branch for your artifact or change
-3. Validate before opening a PR: `claude plugin validate artifacts/helix`
-4. Open a PR against `main`
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Disclosure
 

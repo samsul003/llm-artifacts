@@ -1,8 +1,9 @@
-# Tips and Gotchas
+# Good to Know
 
 ## Table of Contents
 
 - [Inspecting an Artifact](#inspecting-an-artifact)
+- [Inspecting a Package in Pi](#inspecting-a-package-in-pi)
 - [Artifact changes on a feature branch do not show up](#artifact-changes-on-a-feature-branch-do-not-show-up)
 - [No prerelease is published for a feature branch](#no-prerelease-is-published-for-a-feature-branch)
 - [No release is published on main](#no-release-is-published-on-main)
@@ -12,17 +13,25 @@
 - [Files fail the format check](#files-fail-the-format-check)
 - [`npm run lint:workflows` fails because actionlint is missing](#npm-run-lintworkflows-fails-because-actionlint-is-missing)
 - [Scripts fail on an older Node version](#scripts-fail-on-an-older-node-version)
+- [A Pi project package is missing or cannot be removed](#a-pi-project-package-is-missing-or-cannot-be-removed)
 
 ---
 
 ## Inspecting an Artifact
 
-Run in your shell, not inside a Claude Code session:
+Run these in your shell, not inside a Claude Code session. List the installed plugins:
 
 ```bash
 claude plugin list
+```
+
+Show the details of one plugin:
+
+```bash
 claude plugin details helix
 ```
+
+What each command shows:
 
 | Command                               | Shows                                                           |
 | ------------------------------------- | --------------------------------------------------------------- |
@@ -33,17 +42,32 @@ claude plugin details helix
 - **Components:** commands are counted as skills. `review-code` appears under `Skills`.
 - **Token cost:** `Always-on` is added to every session. `on-invoke` is paid each time the component runs.
 
+## Inspecting a Package in Pi
+
+List the installed packages and the folder of each:
+
+```bash
+pi list
+```
+
+`pi list` does not show versions. Read the version from the `package.json` in the folder it prints:
+
+```bash
+jq -r .version ~/.pi/agent/npm/node_modules/@llm-artifacts/helix/package.json
+```
+
 ## Artifact changes on a feature branch do not show up
 
 You pushed an artifact change to a feature branch, but the installed artifact behaves as before.
 
-| Part       | Detail                                                                                                                               |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Cause      | The marketplace is not pinned to the branch, so it still tracks the default branch. A push to another branch never reaches it        |
-| Check      | `claude plugin list` shows a release version such as `0.1.2` instead of a commit hash                                                |
-| Fix        | Pin the marketplace to the branch with step 1 of [Testing a Prerelease](artifact-versioning.md#testing-a-prerelease)                 |
-| After that | Run step 2 of [Testing a Prerelease](artifact-versioning.md#testing-a-prerelease) after each new push to pick it up                  |
-| Note       | The prerelease build that CI publishes as a GitHub release is not installable. Claude Code reads the cloned repo, not release assets |
+| Part       | Detail                                                                                                                        |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Cause      | The marketplace is not pinned to the branch, so it still tracks the default branch. A push to another branch never reaches it |
+| Check      | `claude plugin list` shows a release version such as `0.1.2` instead of a commit hash                                         |
+| Fix        | Pin the marketplace to the branch with step 1 of [Testing a Prerelease](artifact-versioning.md#testing-a-prerelease)          |
+| After that | Run step 2 of [Testing a Prerelease](artifact-versioning.md#testing-a-prerelease) after each new push to pick it up           |
+| Note       | Claude Code reads the cloned repo, not GitHub release assets, so it cannot install the prerelease build                       |
+| npm        | The npm `canary` build installs by its exact version                                                                          |
 
 ## No prerelease is published for a feature branch
 
@@ -83,6 +107,8 @@ The run succeeds, but no new version or tag exists.
 fatal: Remote branch <branch> not found in upstream origin
 ```
 
+Cause, check, fix and prevention:
+
 | Part       | Detail                                                                                                          |
 | ---------- | --------------------------------------------------------------------------------------------------------------- |
 | Cause      | The marketplace is still pinned to a feature branch that was deleted, usually after its PR was merged           |
@@ -120,3 +146,12 @@ fatal: Remote branch <branch> not found in upstream origin
 | Cause | The scripts run TypeScript directly, which needs Node 26 or newer  |
 | Check | `node --version`                                                   |
 | Fix   | Upgrade to Node 26 or newer, as set in `engines` in `package.json` |
+
+## A Pi project package is missing or cannot be removed
+
+`pi list` does not show a package that you installed with `-l`, or `pi remove -l` prints "Project is not trusted":
+
+| Part  | Detail                                                                          |
+| ----- | ------------------------------------------------------------------------------- |
+| Cause | Pi ignores the local files of a project until you trust them                    |
+| Fix   | Add `--approve`, as in `pi list --approve` or `pi remove -l --approve <source>` |

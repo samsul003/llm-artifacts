@@ -1,9 +1,27 @@
 # harnesses
 
-Code that only one tool uses. Each folder is a tool, and each folder inside it is one npm package, published as `@llm-artifacts/<package>`. Shared skills and templates are not here: they live in [`artifacts/`](../artifacts).
+Each folder is a harness, and each folder inside it is one npm package.
 
-| Tool               | Packages                         |
+**Add a package**
+
+Create `harnesses/<harness>/<package>/package.json` with these fields:
+
+`name` ● `version` ● `repository`
+
+CI finds the package by that file. The release name is the `name` without the scope.
+
+**Naming Convention**
+
+`<harness>` is the harness folder and `<package>` is the package folder.
+
+| What     | Pattern                              | Example                          |
+| -------- | ------------------------------------ | -------------------------------- |
+| Package  | `<verb>-<noun>`                      | `alias-skills`                   |
+| Folder   | `harnesses/<harness>/<package>/`     | `harnesses/pi/alias-skills/`     |
+| npm name | `@llm-artifacts/<harness>-<package>` | `@llm-artifacts/pi-alias-skills` |
+
+**Harnesses**
+
+| Harness            | Package                          |
 | ------------------ | -------------------------------- |
 | [Pi](pi/README.md) | `@llm-artifacts/pi-alias-skills` |
-
-A new package needs a `package.json` with `name`, `version` and `repository`. CI finds it by that file (`harnesses/<tool>/<package>/package.json`) and releases it under its package name without the scope.

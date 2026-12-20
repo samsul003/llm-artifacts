@@ -21,3 +21,4 @@ Before reporting done, run and report the output of `npm test`, `npm run lint:fi
 - A public file never names a private doc: an entry in `docs/` that starts with an underscore.
 - Never edit an accepted ADR. A new ADR supersedes it.
 - No secrets, keys or tokens in any file.
+- Follow [docs/writing-style.md](docs/writing-style.md) for every doc, issue, comment and PR.

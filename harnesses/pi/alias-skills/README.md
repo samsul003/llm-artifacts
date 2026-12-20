@@ -1,11 +1,21 @@
 # @llm-artifacts/pi-alias-skills
 
-A Pi extension that registers `/<package>:<skill>` for the skills of installed Pi packages, so `/helix:review-code` runs the same skill as `/skill:review-code`.
+A Pi extension that aliases the skills of installed packages as `/<package>:<skill>`.
+
+Pi starts a package skill with:
 
 ```
+/skill:review-code
+```
+
+With `@llm-artifacts/helix` installed, the extension aliases that skill as:
+
+```
+/helix:review-code
+```
+
+Install the extension:
+
+```bash
 pi install npm:@llm-artifacts/pi-alias-skills
 ```
-
-Example: with `@llm-artifacts/helix` installed, `/helix:review-code` starts the `review-code` skill.
-
-It registers nothing when no package with skills is installed.
