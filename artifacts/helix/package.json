@@ -9,11 +9,16 @@
     "directory": "artifacts/helix"
   },
   "keywords": [
-    "pi-package"
+    "pi-package",
+    "claude-code",
+    "pi",
+    "skills",
+    "code-review",
+    "proposal",
+    "llm"
   ],
   "files": [
     ".claude-plugin",
-    "commands",
     "skills",
     "templates",
     "README.md"

@@ -10,7 +10,12 @@
     "directory": "harnesses/pi/alias-skills"
   },
   "keywords": [
-    "pi-package"
+    "pi-package",
+    "pi",
+    "extension",
+    "skills",
+    "alias",
+    "slash-command"
   ],
   "files": [
     "index.ts",
