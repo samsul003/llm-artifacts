@@ -1,6 +1,6 @@
 {
   "name": "@llm-artifacts/pi-alias-skills",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Registers /<package>:<skill> commands for the skills of installed Pi packages",
   "license": "MIT",
   "type": "module",
