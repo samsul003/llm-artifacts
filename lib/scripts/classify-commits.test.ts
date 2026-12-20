@@ -15,7 +15,7 @@ describe("classifyCommits", () => {
     [["test: x"], RELEASE_TYPE.none],
     [["docs: x"], RELEASE_TYPE.none],
     [["chore: x"], RELEASE_TYPE.none],
-    [["chore(release): publish updated artifacts [skip ci]"], RELEASE_TYPE.none],
+    [["chore(release): publish updated artifacts"], RELEASE_TYPE.none],
     [["no type at all"], RELEASE_TYPE.none],
     [["fixup something"], RELEASE_TYPE.none],
     [[], RELEASE_TYPE.none],

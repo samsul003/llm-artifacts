@@ -157,7 +157,7 @@ Workflow files must sit directly in `.github/workflows/`, so the `release-` pref
 
 Release and prerelease jobs publish with `npm publish` and the repository secret `LLM_ARTIFACTS_NPM_TOKEN`, a granular npm token with Bypass 2FA and the `@llm-artifacts` scope. The actions skip a version that is already on npm, so a rerun does not fail. A prerelease is published under the `canary` dist-tag, never `latest`.
 
-A failed publish does not rerun on its own, because the release commit carries `[skip ci]`. Run `manual-npm-publish-on-failure.yml` by hand: it publishes every artifact whose current version is not on npm.
+A failed publish does not rerun on its own, because `pipeline-on-production.yml` skips a push whose commit message starts with `chore(release):`. Run `manual-npm-publish-on-failure.yml` by hand: it publishes every artifact whose current version is not on npm.
 
 npm is restricting tokens that bypass 2FA, with direct publishing targeted for January 2027, so publishing moves to npm trusted publishing before then.
 

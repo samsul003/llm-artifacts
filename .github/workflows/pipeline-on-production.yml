@@ -2,6 +2,7 @@ name: pipeline-on-production
 
 # Push to main: install, test, then the release workflow.
 # A failing job skips every job after it. The release workflow is reusable and has no trigger of its own.
+# A push whose commit message starts with chore(release): skips every job. That is the bot's release commit.
 on:
   push:
     branches:
@@ -9,6 +10,7 @@ on:
 
 jobs:
   install:
+    if: ${{ !startsWith(github.event.head_commit.message, 'chore(release):') }}
     runs-on: ubuntu-latest
 
     steps:
