@@ -2,7 +2,7 @@
 description: "Guided code review with configurable criteria, parallel workers, and confidence scoring"
 argument-hint: "review [this repo / PR or MR #123 / local changes]"
 disable-model-invocation: true
-allowed-tools: Read Write Agent AskUserQuestion Bash(git remote get-url origin) Bash(git config user.name) Bash(git branch --show-current) Bash(git status --short) Bash(git diff *) Bash(git log *) Bash(git merge-base *) Bash(mkdir docs/_review-code) Bash(gh pr view *) Bash(gh pr diff *) Bash(glab mr view *) Bash(glab mr diff *)
+allowed-tools: Read Write Agent Bash(git remote get-url origin) Bash(git config user.name) Bash(git branch --show-current) Bash(git status --short) Bash(git diff *) Bash(git log *) Bash(git merge-base *) Bash(mkdir docs/_review-code) Bash(gh pr view *) Bash(gh pr diff *) Bash(glab mr view *) Bash(glab mr diff *)
 ---
 
 ## Agent Rules
@@ -57,23 +57,14 @@ Check for `.claude/code-review.md` in the repo root. If found, read it and:
 
 ### 2. Interactive walkthrough
 
-Use `AskUserQuestion`. Each question requires a `header` field (max 12 chars):
+Ask the user in the reply, one question at a time, and wait for the answer before the next one.
 
-**Call 1** (3 questions):
-
-- header: `Target` — What would you like to review? (options: An open PR or MR, using the host's term / Local changes / Branch diff)
-- header: `Threshold` — Confidence threshold? (options: 50 — balanced / 75 — strict / 90 — very strict)
-- header: `Output` — Review output? (options: Save & await approval / Save & post automatically) — omit if no remote, default to Save & await approval
-
-If "An open PR" was selected, ask the user to type the number directly: `Which PR number?` (`Which MR number?` on GitLab) — do not use AskUserQuestion for this, accept free-text input.
-
-**Call 2** (criteria, multiSelect: true):
-
-- header: `Criteria` — Which criteria? (options: All / Correctness + Tests / Design & Perf / Security + a11y)
-
-**Call 3** (confirm):
-
-- header: `Proceed` — Show the choices in one line (target, threshold, output, criteria) and ask: Proceed? (options: Y / N). On `N`, stop and do not launch any agent.
+1. Target: What would you like to review? Options: An open PR or MR, using the host's term / Local changes / Branch diff.
+2. If "An open PR" was selected: ask `Which PR number?` (`Which MR number?` on GitLab) and accept free text.
+3. Threshold: Confidence threshold? Options: 50 — balanced / 75 — strict / 90 — very strict.
+4. Output: Review output? Options: Save & await approval / Save & post automatically. Omit if no remote, default to Save & await approval.
+5. Criteria: Which criteria? One or more of: All / Correctness + Tests / Design & Perf / Security + a11y.
+6. Confirm: Show the choices in one line (target, threshold, output, criteria) and ask: Proceed? (Y / N). On `N`, stop and do not launch any agent.
 
 Do not ask for any of these again after proceeding.
 

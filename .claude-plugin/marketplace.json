@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "helix",
-      "source": "./providers/claude/plugins/helix"
+      "source": "./artifacts/helix"
     }
   ]
 }
