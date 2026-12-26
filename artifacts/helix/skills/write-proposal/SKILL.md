@@ -111,7 +111,7 @@ Repeat for each concept, one at a time:
 7. Check each claim in the concept against the files you read, or with a small check under the Agent Rules. Fix what is wrong.
 8. Give the user the file path and the concept's title, for example `Concept - C1`. Do not print the concept in the chat. Say in one line each what you verified, what you could not verify and what you fixed. Ask in the reply that they check the concept in the file and report anything incorrect. Fix what they report, give the path again and ask again.
 9. Suggest an `Effort` size with a one-line reason: `XS`, `S`, `M`, `L` or `XL`, for the implementation work relative to the other concepts. Set it when the user agrees.
-10. Set `**Approved by:** {author name} and Claude` only when you and the user both agree the concept is correct.
+10. Set `**Approved by:** {author name} and {your model name}` only when you and the user both agree the concept is correct.
 11. If the user drops the concept, set its status to `Rejected`. Otherwise leave the status `Proposed`.
 12. Write every decision and open point in the Open questions table, with the concept ID in the concept column. Keep the rows grouped by concept: the `All` rows first, then C1, C2 and so on, each group in the order the rows were added. Put a new row at the end of its group, renumber the `#` column, and update any row number that an answer mentions.
 13. Ask whether to work on another concept. Repeat until the user says they are done.
