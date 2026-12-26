@@ -1,6 +1,6 @@
 {
   "name": "llm-artifacts",
-  "description": "Claude Code plugins for agentic dev workflows — authored by Samsul Arefin",
+  "description": "A distributable marketplace for LLM tooling — authored by Samsul Arefin",
   "owner": {
     "name": "Samsul Arefin",
     "email": "samsul003@users.noreply.github.com"
