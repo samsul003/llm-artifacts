@@ -11,7 +11,7 @@
       "source": "./artifacts/helix"
     },
     {
-      "name": "statusline",
+      "name": "claude-code-statusline",
       "source": "./harnesses/claude-code/statusline"
     }
   ]

@@ -37,11 +37,11 @@ claude plugin marketplace add samsul003/llm-artifacts
 Install the plugin:
 
 ```bash
-claude plugin install statusline@llm-artifacts
+claude plugin install claude-code-statusline@llm-artifacts
 ```
 
 The row replaces the output of a `statusLine` command in `settings.json`. To go back to that output, remove the plugin:
 
 ```bash
-claude plugin uninstall statusline@llm-artifacts
+claude plugin uninstall claude-code-statusline@llm-artifacts
 ```

@@ -1,5 +1,5 @@
 {
-  "name": "statusline",
+  "name": "claude-code-statusline",
   "version": "0.2.0",
   "description": "Draws the status line under the prompt: folder, model, tokens, cache, context use and rate limits",
   "author": {

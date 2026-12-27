@@ -2,7 +2,7 @@ import { expect, test } from "claude-code/testing";
 import { RATE_LIMIT_COLOR } from "./constants/index.ts";
 
 const STATUS_LINE = {
-  plugin: "statusline",
+  plugin: "claude-code-statusline",
   surface: "terminal",
   component: "StatusLine",
   props: { columns: 100 },
