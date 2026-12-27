@@ -63,6 +63,10 @@ runs:
         done <<< "$RELEASES"
         git add "$MARKETPLACE_PATH"
 
+        # npm records the version of each workspace package in the lockfile, so let npm refresh it
+        npm install --package-lock-only --ignore-scripts
+        git add package-lock.json
+
         git commit -m "chore(release): publish updated artifacts" -m "$SUMMARY"
         git push origin "HEAD:$RELEASE_BRANCH"
 
