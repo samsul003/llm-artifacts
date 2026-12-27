@@ -12,28 +12,28 @@ git switch -c 45-contributing-guidelines
 
 **Check your change**
 
-Run the tests:
+Run the tests with coverage:
 
 ```bash
 npm test
 ```
 
-Check the formatting:
+Run the Claude Code plugin tests:
 
 ```bash
-npm run lint:files
+npm run test:claude
 ```
 
-Check the workflow files:
+Run every `lint:*` script with `npm run <script>`: `lint:files`, `lint:workflows` and `lint:types`. Check that `marketplace.json` matches the plugin folders:
 
 ```bash
-npm run lint:workflows
+node lib/scripts/checkMarketplaceEntries.ts
 ```
 
-Check the types:
+After a change to a harness package or to the code in `lib/` that a harness package imports, rebuild the bundles and commit them:
 
 ```bash
-npm run lint:types
+npm run build:harnesses
 ```
 
 Validate the helix plugin:
@@ -55,5 +55,10 @@ Open the PR against `main`. A squash merge uses the PR title as the commit subje
 
 - [Artifact Versioning](docs/artifact-versioning.md)
 - [CI workflows](docs/ci-workflows.md)
+- [CI troubleshooting](docs/ci-troubleshooting.md)
+- [Branch protection](docs/branch-protection.md)
+- [npm publishing](docs/npm-publishing.md)
+- [Testing and linting](docs/testing-and-linting.md)
+- [TypeScript and Vite config](docs/typescript-config.md)
 - [Good to Know](docs/good-to-know.md)
 - [Writing style](docs/writing-style.md)

@@ -1,0 +1,49 @@
+# Testing and Linting
+
+Run the checks that CI runs on your own machine before you push. Use Node 26, and run every command from the repo root.
+
+**Steps**
+
+1. Install the dependencies and the git hooks:
+
+   ```bash
+   npm install
+   ```
+
+2. Install the two tools that are not npm packages:
+
+   ```bash
+   brew install actionlint betterleaks
+   ```
+
+   `actionlint` does not check the composite actions.
+
+3. Run the checks. Each one passes when it exits with code 0:
+
+   | Command                                       | What it does                                                                                   |
+   | --------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+   | `npm run lint:files`                          | Checks the formatting of every file with Prettier                                              |
+   | `npm run repair:files`                        | Fixes what `lint:files` reports                                                                |
+   | `npm run lint:workflows`                      | Checks the files in `.github/workflows/` with `actionlint`                                     |
+   | `node lib/scripts/checkMarketplaceEntries.ts` | Checks that `marketplace.json` lists every plugin folder and points only at folders that exist |
+   | `npm run lint:types`                          | Type-checks `lib/`, `harnesses/` and the Claude Code plugins with `tsc -b`                     |
+   | `npm run build:harnesses`                     | Rebuilds the bundle of every harness package that has a `build` script                         |
+   | `npm test`                                    | Runs the Vitest tests and prints a coverage table                                              |
+   | `npm run test:claude`                         | Runs `claude plugin test` in each Claude Code plugin                                           |
+
+4. Confirm that the committed bundles are current. After `npm run build:harnesses`, this command exits with code 0 when nothing in `harnesses/` changed:
+
+   ```bash
+   git diff --exit-code -- harnesses
+   ```
+
+**Git hooks**
+
+| Hook         | Runs                                              | Stops the commit when                                                  |
+| ------------ | ------------------------------------------------- | ---------------------------------------------------------------------- |
+| `commit-msg` | commitlint                                        | the message is not a valid conventional commit                         |
+| `pre-commit` | `betterleaks stdin --git-diff` on the staged diff | the staged changes contain a secret, or `betterleaks` is not installed |
+
+- The `pre-commit` hook runs only the secret scan, so no lint runs at commit time. Run the commands above before you push.
+- The enforced check is the required `test` status check in CI, which also scans the full history for secrets.
+- `git commit --no-verify` skips both hooks, so the CI scan is the check that cannot be skipped.

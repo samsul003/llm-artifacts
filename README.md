@@ -4,41 +4,21 @@ A public GitHub repository serving as a distributable marketplace for LLM toolin
 
 ## Table of Contents
 
-- [Layout](#layout)
-- [Structure](#structure)
+- [Harnesses and code conventions](harnesses/README.md)
 - [Claude Code](#claude-code)
 - [Pi](#pi)
 - [Versioning](docs/artifact-versioning.md)
 - [Testing a prerelease build](#testing-a-prerelease-build)
 - [CI workflows](docs/ci-workflows.md)
+- [CI troubleshooting](docs/ci-troubleshooting.md)
+- [Branch protection](docs/branch-protection.md)
+- [npm publishing](docs/npm-publishing.md)
+- [Testing and linting](docs/testing-and-linting.md)
+- [TypeScript and Vite config](docs/typescript-config.md)
 - [Good to Know](docs/good-to-know.md)
 - [Development](#development)
 - [Contributing](#contributing)
 - [Disclosure](#disclosure)
-
-## Layout
-
-- [`artifacts/<name>/`](artifacts) — a tooling package shared by all tools, such as [helix](artifacts/helix/README.md). It holds the skills and templates once, plus one manifest per tool.
-- [`harnesses/<harness>/<package>/`](harnesses/README.md) — code that only one harness uses, such as the Pi package `@llm-artifacts/pi-alias-skills`.
-
-Each artifact is published to npm as `@llm-artifacts/<name>`, and each harness package as `@llm-artifacts/<harness>-<package>`.
-
-## Structure
-
-```bash
-llm-artifacts/
-├── .claude-plugin/
-│   └── marketplace.json
-├── artifacts/
-│   └── helix/
-│       ├── .claude-plugin/plugin.json   ← Claude Code manifest
-│       ├── package.json                 ← npm and Pi manifest
-│       ├── skills/                      ← shared skills
-│       └── templates/
-└── harnesses/
-    └── pi/
-        └── alias-skills/                ← @llm-artifacts/pi-alias-skills
-```
 
 ## Claude Code
 

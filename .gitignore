@@ -1,5 +1,7 @@
 docs/_*
 node_modules/
+.tsbuild/
+coverage/
 .zed/
 .claude/
 .env

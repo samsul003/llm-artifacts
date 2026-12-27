@@ -7,5 +7,6 @@
 
 - [ ] `npm run lint:files`
 - [ ] `npm run lint:workflows`
+- [ ] `node lib/scripts/checkMarketplaceEntries.ts`
 - [ ] `npm test`
 - [ ] `claude plugin validate artifacts/helix`

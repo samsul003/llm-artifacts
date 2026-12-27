@@ -18,7 +18,7 @@
 
 Independent semver per artifact, automated on commit and merge — no manual version management.
 
-See `ci-workflows.md` for the CI implementation — workflows, actions, scripts, and branch protection.
+See [CI Workflows](ci-workflows.md) for the CI implementation: workflows, actions and scripts. [Branch Protection](branch-protection.md) describes the rules on `main`.
 
 ---
 

@@ -24,7 +24,7 @@ runs:
         while read -r ITEM; do
           ARTIFACT=$(echo "$ITEM" | jq -r '.name')
           DIR=$(echo "$ITEM" | jq -r '.dir')
-          MANIFESTS=$(node lib/scripts/list-artifact-manifests.ts "$DIR")
+          MANIFESTS=$(node lib/scripts/listArtifactManifests.ts "$DIR")
           JSON=$(echo "$MANIFESTS" | head -1)
 
           LAST_TAG=$(git tag --list "$ARTIFACT/v*" --sort=-version:refname | head -1)
@@ -34,7 +34,7 @@ runs:
             COMMITS=$(git log --pretty=format:"%s" "$LAST_TAG"..HEAD -- "$DIR/")
           fi
 
-          BUMP=$(echo "$COMMITS" | node lib/scripts/classify-commits.ts)
+          BUMP=$(echo "$COMMITS" | node lib/scripts/classifyCommits.ts)
           if [ "$BUMP" = "none" ]; then
             echo "skipping $ARTIFACT: no feat, fix or breaking commits since ${LAST_TAG:-the first commit}"
             continue
@@ -46,9 +46,9 @@ runs:
             CURRENT=$(jq -r '.version | split("-")[0]' "$JSON")
           fi
 
-          NEXT=$(node lib/scripts/bump-release-version.ts "$CURRENT" "$BUMP")
+          NEXT=$(node lib/scripts/bumpVersion.ts "$CURRENT" "$BUMP")
           for MANIFEST in $MANIFESTS; do
-            node lib/scripts/set-artifact-version.ts "$MANIFEST" "$NEXT"
+            node lib/scripts/setArtifactVersion.ts "$MANIFEST" "$NEXT"
           done
 
           RELEASES=$(echo "$RELEASES" | jq -c --arg p "$ARTIFACT" --arg v "$NEXT" '.[$p] = $v')

@@ -1,5 +1,5 @@
 name: test
-description: Restores node_modules from the cache, then scans the history for secrets and runs Prettier, actionlint, the type check and the unit tests in that order. Run actions/checkout with fetch-depth 0 first.
+description: Scans for secrets, lints, type-checks, verifies the harness bundles and runs all tests. Run actions/checkout with fetch-depth 0 first.
 
 runs:
   using: composite
@@ -36,10 +36,24 @@ runs:
       shell: bash
       run: npm run lint:workflows
 
+    - name: lint marketplace
+      shell: bash
+      run: node lib/scripts/checkMarketplaceEntries.ts
+
     - name: lint types
       shell: bash
       run: npm run lint:types
 
+    - name: verify harness build
+      shell: bash
+      run: |
+        npm run build:harnesses
+        git diff --exit-code -- harnesses
+
     - name: run tests
       shell: bash
       run: npm test
+
+    - name: run claude plugin tests
+      shell: bash
+      run: npm run test:claude

@@ -16,7 +16,7 @@ module.exports = {
           return [valid, "subject must start with a lowercase letter"];
         },
         "no-secrets-in-header": ({ header }) => {
-          const matched = SECRET_PATTERNS.find((p) => p.test(header));
+          const matched = SECRET_PATTERNS.find(p => p.test(header));
           return [!matched, "commit message appears to contain a secret or token"];
         },
       },

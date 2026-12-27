@@ -37,26 +37,26 @@ runs:
         while read -r ITEM; do
           ARTIFACT=$(echo "$ITEM" | jq -r '.name')
           DIR=$(echo "$ITEM" | jq -r '.dir')
-          MANIFESTS=$(node lib/scripts/list-artifact-manifests.ts "$DIR")
+          MANIFESTS=$(node lib/scripts/listArtifactManifests.ts "$DIR")
           JSON=$(echo "$MANIFESTS" | head -1)
           if [ -z "$JSON" ]; then continue; fi
 
           BASE=$(jq -r '.version | split("-")[0]' "$JSON")
-          PRERELEASE=$(node lib/scripts/create-prerelease-version.ts "$BASE" "$BRANCH" "$TIMESTAMP" "$SHORT_SHA")
+          PRERELEASE=$(node lib/scripts/createPrereleaseVersion.ts "$BASE" "$BRANCH" "$TIMESTAMP" "$SHORT_SHA")
           TAG="$ARTIFACT--v$PRERELEASE"
 
           # patch a workspace copy — without modifying the branch
           ASSET=$(basename "$JSON")
           PATCHED="/tmp/$ARTIFACT-$ASSET"
           cp "$JSON" "$PATCHED"
-          node lib/scripts/set-artifact-version.ts "$PATCHED" "$PRERELEASE"
+          node lib/scripts/setArtifactVersion.ts "$PATCHED" "$PRERELEASE"
 
           # publish a patched copy of the folder to npm under the canary tag, never latest
           PUBLISH_DIR="/tmp/$ARTIFACT-publish"
           rm -rf "$PUBLISH_DIR"
           cp -r "$DIR" "$PUBLISH_DIR"
           for MANIFEST in $MANIFESTS; do
-            node lib/scripts/set-artifact-version.ts "$PUBLISH_DIR/${MANIFEST#"$DIR/"}" "$PRERELEASE"
+            node lib/scripts/setArtifactVersion.ts "$PUBLISH_DIR/${MANIFEST#"$DIR/"}" "$PRERELEASE"
           done
           PKG=$(jq -r .name "$PUBLISH_DIR/package.json")
           if npm view "$PKG@$PRERELEASE" version >/dev/null 2>&1; then

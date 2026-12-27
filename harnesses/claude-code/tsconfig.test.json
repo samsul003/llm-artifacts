@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.source.json",
+  "include": ["types", "*/src/**/*.test.tsx"],
+  "exclude": [".tsbuild"],
+  "references": [{ "path": "./tsconfig.source.json" }]
+}

@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.rules.json",
+  "include": ["vite.config.ts", "vitest.config.ts", "harnesses/*/vite.config.ts"]
+}

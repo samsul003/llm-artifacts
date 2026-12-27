@@ -6,6 +6,7 @@ Applies to every doc, GitHub issue body, GitHub comment and PR description.
 - Use a table to compare things or to list commands, files or settings.
 - Split a paragraph that runs past about three sentences. Never post one dense paragraph.
 - Use code formatting only for what the reader copies or searches for, such as a command or a file path. Do not format every status, job name or ordinary word as code.
+- Do not start a sentence with "They" or "It" to continue the last one. Write one sentence: "Run the tests with coverage:", not "Run the tests. They print a coverage table:".
 - Put the sentence that explains a code block directly before it. One block has one purpose: do not put commands for different steps in one block.
 - Show the real command in an example, not a placeholder, unless the text explains the pattern.
 - Put a bold label or a sentence before every table. Two tables next to each other with no label read as one.
@@ -15,4 +16,16 @@ Applies to every doc, GitHub issue body, GitHub comment and PR description.
 - Do not list single words as bullets. Put them on one line, separated by a circle (`●`).
 - Use a blockquote only for words from another source, and name the source next to it. Do not use one for your own explanation.
 - Do not add a sentence that nobody asked for, such as a note about an edge case.
+- Write a doc in the format of its type, and do not mix types in one doc. The formats are in the table below.
 - Reread the text as it renders before saving or posting it.
+
+**Doc types**
+
+| Type            | Format                                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------------------- |
+| README          | Title, one sentence on what it is, an example, a table of what it holds, then install and remove commands     |
+| Reference       | A map of the items first, then one section per subject. A procedure only as a short "Add a …" list at the end |
+| Guide           | The goal, then numbered steps with the real command in each, then how to check the result                     |
+| Troubleshooting | One entry per symptom: a sentence that describes it, then a Cause, Check and Fix table                        |
+| Concept         | What it is, why it exists, the rules, then examples. No steps                                                 |
+| ADR             | The template in `docs/adr/README.md`                                                                          |

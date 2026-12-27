@@ -8,7 +8,8 @@
 
 ## Checks
 
-Before reporting done, run and report the output of `npm test`, `npm run lint:files`, `npm run lint:workflows` and `npm run lint:types`.
+- Before reporting done, run `npm test`, `npm run test:claude` and every `lint:*` script, and report the output.
+- After a change to a harness package or to the code in `lib/` that a harness package imports, run `npm run build:harnesses` first and keep the rebuilt bundles.
 
 ## Editing files
 

@@ -57,7 +57,7 @@ runs:
 
         while read -r ARTIFACT _; do
           DIR=$(echo "$ARTIFACTS_JSON" | jq -r --arg n "$ARTIFACT" '.[] | select(.name == $n) | .dir')
-          for MANIFEST in $(node lib/scripts/list-artifact-manifests.ts "$DIR"); do
+          for MANIFEST in $(node lib/scripts/listArtifactManifests.ts "$DIR"); do
             git add "$MANIFEST"
           done
         done <<< "$RELEASES"
