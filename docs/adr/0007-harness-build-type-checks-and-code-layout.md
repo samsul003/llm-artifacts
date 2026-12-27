@@ -11,7 +11,7 @@
 
 ## Status
 
-Proposed — replaces the `test` steps in [0005](0005-ci-pipeline-and-script-tests.md) (decision 4) and [0006](0006-artifact-and-harness-directory-structure.md) (decision 13). 0005 and 0006 are unchanged and keep their own status. Set it to Accepted when the branch is merged.
+Accepted — replaces the `test` steps in [0005](0005-ci-pipeline-and-script-tests.md) (decision 4) and [0006](0006-artifact-and-harness-directory-structure.md) (decision 13). 0005 and 0006 are unchanged and keep their own status.
 
 ## Context
 
