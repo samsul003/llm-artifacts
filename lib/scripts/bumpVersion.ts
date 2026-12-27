@@ -10,7 +10,7 @@ export function bumpVersion(currentVersion: string, bumpVersionTo: string): stri
     throw new Error(`Invalid version "${currentVersion}", expected x.y.z`);
   }
 
-  const [major, minor, patch] = currentVersion.split(".").map(Number);
+  const [major = 0, minor = 0, patch = 0] = currentVersion.split(".").map(Number);
 
   switch (bumpVersionTo) {
     case RELEASE_TYPE.major:
@@ -28,7 +28,7 @@ if (import.meta.main) {
   const [, , currentVersion, bumpVersionTo]: string[] = process.argv;
 
   if (!currentVersion || !bumpVersionTo) {
-    console.error("Usage: bump-release-version.ts <current-version> <patch|minor|major>");
+    console.error("Usage: bumpVersion.ts <current-version> <patch|minor|major>");
     process.exit(1);
   }
 

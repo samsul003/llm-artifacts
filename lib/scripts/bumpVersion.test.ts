@@ -15,11 +15,11 @@ describe("bumpVersion", () => {
     expect(bumpVersion(current, releaseType)).toBe(expected);
   });
 
-  it.each(["mnior", RELEASE_TYPE.none, ""])("rejects unknown release type %j", (releaseType) => {
+  it.each(["mnior", RELEASE_TYPE.none, ""])("rejects unknown release type %j", releaseType => {
     expect(() => bumpVersion("0.1.0", releaseType)).toThrow(/Invalid bump/);
   });
 
-  it.each(["abc", "1.2", "0.1.0-rc.1", "1.2.3.4", ""])("rejects version %j", (version) => {
+  it.each(["abc", "1.2", "0.1.0-rc.1", "1.2.3.4", ""])("rejects version %j", version => {
     expect(() => bumpVersion(version, RELEASE_TYPE.patch)).toThrow(/Invalid version/);
   });
 });
@@ -28,12 +28,12 @@ describe("bumpVersion", () => {
 // output the workflow shell uses, so a changed constant value would fail them.
 describe("bump-release-version command line", () => {
   const run = (...args: string[]) =>
-    spawnSync("node", ["lib/scripts/bump-release-version.ts", ...args], {
+    spawnSync("node", ["lib/scripts/bumpVersion.ts", ...args], {
       encoding: "utf8",
     });
 
   it("prints the next version", () => {
-    const out = execFileSync("node", ["lib/scripts/bump-release-version.ts", "0.1.2", "minor"], {
+    const out = execFileSync("node", ["lib/scripts/bumpVersion.ts", "0.1.2", "minor"], {
       encoding: "utf8",
     });
 

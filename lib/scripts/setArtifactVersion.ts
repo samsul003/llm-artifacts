@@ -12,5 +12,10 @@ export function setArtifactVersion(jsonPath: string, version: string): void {
 if (import.meta.main) {
   const [, , jsonPath, version]: string[] = process.argv;
 
+  if (!jsonPath || !version) {
+    console.error("Usage: setArtifactVersion.ts <manifest.json> <version>");
+    process.exit(1);
+  }
+
   setArtifactVersion(jsonPath, version);
 }

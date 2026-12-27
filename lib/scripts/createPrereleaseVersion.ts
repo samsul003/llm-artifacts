@@ -37,7 +37,7 @@ if (import.meta.main) {
   const [, , base, branch, timestamp, sha]: string[] = process.argv;
 
   if (!base || !branch || !timestamp || !sha) {
-    console.error("Usage: create-prerelease-version.ts <base> <branch> <timestamp> <sha>");
+    console.error("Usage: createPrereleaseVersion.ts <base> <branch> <timestamp> <sha>");
     process.exit(1);
   }
 

@@ -7,7 +7,7 @@ import { ARTIFACT_MANIFESTS } from "../constants/index.ts";
  * @returns The paths of the manifests that exist.
  */
 export function listArtifactManifests(artifactDir: string): string[] {
-  return ARTIFACT_MANIFESTS.map((manifest) => path.join(artifactDir, manifest)).filter((file) =>
+  return ARTIFACT_MANIFESTS.map(manifest => path.join(artifactDir, manifest)).filter(file =>
     existsSync(file),
   );
 }
@@ -16,7 +16,7 @@ if (import.meta.main) {
   const [, , artifactDir]: string[] = process.argv;
 
   if (!artifactDir) {
-    console.error("Usage: list-artifact-manifests.ts <artifact-dir>");
+    console.error("Usage: listArtifactManifests.ts <artifact-dir>");
     process.exit(1);
   }
 

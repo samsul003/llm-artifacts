@@ -57,7 +57,7 @@ describe("listArtifacts", () => {
     write("artifacts/alpha/plugin.json");
     write("harnesses/pi/beta/package.json", JSON.stringify({ name: "@llm-artifacts/beta" }));
 
-    expect(listArtifacts(root).map((item) => item.dir)).toEqual([
+    expect(listArtifacts(root).map(item => item.dir)).toEqual([
       "artifacts/alpha",
       "artifacts/zeta",
       "harnesses/pi/beta",

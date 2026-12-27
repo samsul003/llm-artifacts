@@ -39,4 +39,4 @@ jobs:
             else
               (cd "$DIR" && npm publish)
             fi
-          done < <(node lib/scripts/list-artifacts.ts . | jq -c '.[]')
+          done < <(node lib/scripts/listArtifacts.ts . | jq -c '.[]')
