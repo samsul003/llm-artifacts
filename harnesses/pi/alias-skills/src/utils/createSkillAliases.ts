@@ -15,7 +15,7 @@ export function createSkillAliases({
   commands,
   resolvePackageName,
 }: CreateSkillAliasesOptions): Alias[] {
-  const existingCommandNames = new Set(commands.map((command) => command.name));
+  const existingCommandNames = new Set(commands.map(command => command.name));
   const aliases: Alias[] = [];
 
   for (const command of commands) {

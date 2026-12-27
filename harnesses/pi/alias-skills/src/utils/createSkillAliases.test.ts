@@ -1,13 +1,17 @@
+import type { SlashCommandInfo, SourceInfo } from "@earendil-works/pi-coding-agent";
 import { describe, expect, it } from "vitest";
-import type { SkillCommand } from "../types/index.ts";
-import { createSkillAliases } from "./create-skill-aliases.ts";
+import { createSkillAliases } from "./createSkillAliases.ts";
 
-function skill(name: string, origin: string, baseDir?: string): SkillCommand {
+function sourceInfo(path: string, origin: SourceInfo["origin"], baseDir?: string): SourceInfo {
+  return { path, source: "test", scope: "user", origin, baseDir };
+}
+
+function skill(name: string, origin: SourceInfo["origin"], baseDir?: string): SlashCommandInfo {
   return {
     name: `skill:${name}`,
     description: `${name} description`,
     source: "skill",
-    sourceInfo: { path: `/x/${name}/SKILL.md`, origin, baseDir },
+    sourceInfo: sourceInfo(`/x/${name}/SKILL.md`, origin, baseDir),
   };
 }
 
@@ -43,12 +47,12 @@ describe("createSkillAliases", () => {
   });
 
   it("skips an alias that is already a command", () => {
-    const commands: SkillCommand[] = [
+    const commands: SlashCommandInfo[] = [
       skill("review-code", "package", "/pkg/helix"),
       {
         name: "helix:review-code",
         source: "extension",
-        sourceInfo: { path: "/x", origin: "top-level" },
+        sourceInfo: sourceInfo("/x", "top-level"),
       },
     ];
 
@@ -56,11 +60,11 @@ describe("createSkillAliases", () => {
   });
 
   it("ignores commands that are not skills", () => {
-    const commands: SkillCommand[] = [
+    const commands: SlashCommandInfo[] = [
       {
         name: "mcp",
         source: "extension",
-        sourceInfo: { path: "/x", origin: "package", baseDir: "/pkg/helix" },
+        sourceInfo: sourceInfo("/x", "package", "/pkg/helix"),
       },
     ];
 

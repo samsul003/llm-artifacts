@@ -1,6 +1,6 @@
-import type { SkillCommand } from "./skill-command.ts";
+import type { SlashCommandInfo } from "@earendil-works/pi-coding-agent";
 
 export type CreateSkillAliasesOptions = {
-  commands: SkillCommand[];
+  commands: SlashCommandInfo[];
   resolvePackageName: (baseDir?: string) => string | null;
 };
