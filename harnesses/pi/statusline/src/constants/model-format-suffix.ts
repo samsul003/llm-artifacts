@@ -6,6 +6,11 @@ export const MODEL_FORMAT_SUFFIX = {
   EXL2: "EXL2",
   EXL3: "EXL3",
   FP8: "FP8",
+  FP16: "FP16",
+  FP32: "FP32",
+  BF16: "BF16",
+  INT4: "INT4",
+  INT8: "INT8",
   ONNX: "ONNX",
 } as const;
 
