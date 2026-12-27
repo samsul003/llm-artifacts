@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createPrereleaseVersion } from "../index.ts";
+import { createPrereleaseVersion } from "./createPrereleaseVersion.ts";
 
 // The regex from semver.org
 const SEMVER =

@@ -6,7 +6,7 @@ import type { ContextUsageLevel } from "../types/index.ts";
  * @returns `low` when the percentage is unknown.
  */
 export function getContextUsageLevel(percent: number | null): ContextUsageLevel {
-  if (percent == null || percent < CONTEXT_USAGE_PERCENT.HIGH) {
+  if (percent === null || percent < CONTEXT_USAGE_PERCENT.HIGH) {
     return CONTEXT_USAGE_LEVEL.LOW;
   }
 

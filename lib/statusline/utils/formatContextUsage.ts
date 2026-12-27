@@ -15,7 +15,9 @@ export function formatContextUsage(usage?: ContextWindowUsage): string {
   const percent = getContextUsagePercent(usage);
   const window = formatContextSize(contextWindow);
 
-  if (tokens == null || percent == null) return `${CONTEXT_USAGE_ICON.UNKNOWN}/${window}`;
+  if (typeof tokens !== "number" || percent === null) {
+    return `${CONTEXT_USAGE_ICON.UNKNOWN}/${window}`;
+  }
 
   return `${formatContextSize(tokens)}/${window} ${getContextUsageIcon(percent)}${percent.toFixed(1)}%`;
 }

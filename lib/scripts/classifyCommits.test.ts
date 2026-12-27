@@ -1,7 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { classifyCommits, RELEASE_TYPE } from "../index.ts";
-import type { ReleaseType } from "../index.ts";
+import { RELEASE_TYPE } from "../constants/index.ts";
+import type { ReleaseType } from "../types/index.ts";
+import { classifyCommits } from "./classifyCommits.ts";
 
 describe("classifyCommits", () => {
   it.each<[string[], ReleaseType]>([
