@@ -1,0 +1,80 @@
+import { parseColor, styleText, truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
+import {
+  CONTEXT_USAGE_LEVEL_COLOR,
+  formatCacheUsage,
+  formatContextUsage,
+  formatTokenUsage,
+  getContextUsageLevel,
+  getContextUsagePercent,
+  STATUSLINE_COLOR,
+} from "../../../../../lib/statusline/index.ts";
+import { COMPACTION_ICON, TERMINAL_COLOR_MODE } from "../constants/index.ts";
+import type { FormatFooterOptions } from "../types/index.ts";
+
+/**
+ * Builds the footer line: folder, branch and model on the left, the stats on the right edge.
+ * @returns The line, cut to `width`.
+ */
+export function formatFooter({
+  width,
+  folder,
+  branch,
+  modelId,
+  totals,
+  context,
+  autoCompaction,
+  colorize,
+}: FormatFooterOptions): string {
+  const left = formatLeft({ folder, branch, modelId, colorize });
+  const right = formatRight({ totals, context, autoCompaction, colorize });
+  const gap = " ".repeat(Math.max(1, width - visibleWidth(left) - visibleWidth(right)));
+
+  return truncateToWidth(left + gap + right, width);
+}
+
+/** The folder, the branch and the model, joined by a space. A part that is not known is left out. */
+function formatLeft({
+  folder,
+  branch,
+  modelId,
+  colorize,
+}: Pick<FormatFooterOptions, "folder" | "branch" | "modelId" | "colorize">): string {
+  let modelText = "";
+
+  const folderText = paintText(folder, STATUSLINE_COLOR.FOLDER);
+  const branchText = branch ? colorize("text", branch) : "";
+
+  if (modelId) modelText = paintText(formatModelName(modelId), STATUSLINE_COLOR.MODEL);
+
+  return [folderText, branchText, modelText].filter(Boolean).join(" ");
+}
+
+/** The tokens, the cache, the context usage and the compaction mode, joined by a space. */
+function formatRight({
+  totals,
+  context,
+  autoCompaction,
+  colorize,
+}: Pick<FormatFooterOptions, "totals" | "context" | "autoCompaction" | "colorize">): string {
+  const contextLevel = getContextUsageLevel(getContextUsagePercent(context));
+  const compactionIcon = autoCompaction ? COMPACTION_ICON.AUTO : COMPACTION_ICON.MANUAL;
+
+  return [
+    colorize("text", formatTokenUsage(totals)),
+    colorize("muted", formatCacheUsage(totals)),
+    paintText(formatContextUsage(context), CONTEXT_USAGE_LEVEL_COLOR[contextLevel]),
+    colorize("text", compactionIcon),
+  ].join(" ");
+}
+
+/** Drops the organisation before the last `/`, the quant after `:` and a trailing `-GGUF`. */
+function formatModelName(modelId: string): string {
+  const [name = modelId] = modelId.split("/").pop()?.split(":") ?? [];
+
+  return name.replace(/-GGUF$/i, "");
+}
+
+/** Paints the text in a fixed hex color, whatever the user's Pi theme is. */
+function paintText(text: string, color: string): string {
+  return styleText(text, { fg: parseColor(color) }, TERMINAL_COLOR_MODE);
+}
