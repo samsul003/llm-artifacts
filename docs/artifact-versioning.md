@@ -139,7 +139,7 @@ A push to `main` runs `pipeline-on-production`. The release job handles all rele
 
 1. Write the new version to every manifest of each artifact.
 2. Set the package-source entries in `.claude-plugin/marketplace.json` back to relative paths.
-3. Commit the manifests in one commit, `chore(release): publish updated artifacts`, and push it to `main`.
+3. Refresh `package-lock.json` with `npm install --package-lock-only`, because npm records the version of each workspace package in it. Commit the manifests and the lockfile in one commit, `chore(release): publish updated artifacts`, and push it to `main`.
 4. For each artifact, publish it to npm under `latest`. A version that is already on npm is skipped.
 5. Tag it `<name>/v<version>` and push the tag.
 6. Create the GitHub Release.
