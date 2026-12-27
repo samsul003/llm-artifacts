@@ -20,6 +20,7 @@
     "repair:files": "prettier --write .",
     "lint:files": "prettier --check .",
     "lint:workflows": "actionlint",
+    "lint:source-code": "oxlint lib harnesses",
     "lint:types": "tsc -b tsconfig.json"
   },
   "devDependencies": {
@@ -30,6 +31,7 @@
     "@types/node": "^22.20.8",
     "@vitest/coverage-v8": "^5.1.2",
     "husky": "^9.1.7",
+    "oxlint": "^1.99.0",
     "prettier": "^3.10.2",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",

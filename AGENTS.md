@@ -11,6 +11,18 @@
 - Before reporting done, run `npm test`, `npm run test:claude` and every `lint:*` script, and report the output.
 - After a change to a harness package or to the code in `lib/` that a harness package imports, run `npm run build:harnesses` first and keep the rebuilt bundles.
 
+## Code
+
+These apply to `harnesses/` and `lib/`. The import layers, the order of functions in a file and similar rules are in `oxlint.config.ts`, and the compiler rules are in `tsconfig.rules.json`. Do not copy them here.
+
+- One function per file. The file name is the function name in camelCase, such as `formatTokens.ts`, and its test sits next to it as `<file-name>.test.ts`. The files in `types/` and `constants/` keep kebab-case names.
+- A helper that only one file uses stays a function in that file, not exported. It gets its own file once a second file needs it.
+- One type per file in `types/`. The parameter type of a function is named `<FunctionName>Options`.
+- Constants live in `constants/`, one file per concept, grouped in an object such as `CONTEXT_USAGE_LEVEL`. Use a constant for a string that the code compares or reuses, except where the engine needs a literal, such as an event name.
+- Every folder has an `index.ts` that re-exports its files.
+- Prefer `map` and `reduce`, and split a function that does several things.
+- Write a comment only when it helps.
+
 ## Editing files
 
 - Use the Edit tool, one file at a time. No `sed -i`, Python or heredocs.

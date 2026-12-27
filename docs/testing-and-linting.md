@@ -25,6 +25,7 @@ Run the checks that CI runs on your own machine before you push. Use Node 26, an
    | `npm run lint:files`                          | Checks the formatting of every file with Prettier                                              |
    | `npm run repair:files`                        | Fixes what `lint:files` reports                                                                |
    | `npm run lint:workflows`                      | Checks the files in `.github/workflows/` with `actionlint`                                     |
+   | `npm run lint:source-code`                    | Finds import cycles, imports against the code layers and misordered functions with Oxlint      |
    | `node lib/scripts/checkMarketplaceEntries.ts` | Checks that `marketplace.json` lists every plugin folder and points only at folders that exist |
    | `npm run lint:types`                          | Type-checks `lib/`, `harnesses/` and the Claude Code plugins with `tsc -b`                     |
    | `npm run build:harnesses`                     | Rebuilds the bundle of every harness package that has a `build` script                         |

@@ -24,7 +24,7 @@ Run the Claude Code plugin tests:
 npm run test:claude
 ```
 
-Run every `lint:*` script with `npm run <script>`: `lint:files`, `lint:workflows` and `lint:types`. Check that `marketplace.json` matches the plugin folders:
+Run every `lint:*` script with `npm run <script>`: `lint:files`, `lint:workflows`, `lint:source-code` and `lint:types`. Check that `marketplace.json` matches the plugin folders:
 
 ```bash
 node lib/scripts/checkMarketplaceEntries.ts
@@ -61,4 +61,5 @@ Open the PR against `main`. A squash merge uses the PR title as the commit subje
 - [Testing and linting](docs/testing-and-linting.md)
 - [TypeScript and Vite config](docs/typescript-config.md)
 - [Good to Know](docs/good-to-know.md)
+- [Code conventions](AGENTS.md#code)
 - [Writing style](docs/writing-style.md)

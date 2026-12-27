@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { setArtifactVersion } from "../index.ts";
+import { setArtifactVersion } from "./setArtifactVersion.ts";
 
 let dir: string;
 let file: string;

@@ -4,7 +4,7 @@ A public GitHub repository serving as a distributable marketplace for LLM toolin
 
 ## Table of Contents
 
-- [Harnesses and code conventions](harnesses/README.md)
+- [Harnesses](harnesses/README.md)
 - [Claude Code](#claude-code)
 - [Pi](#pi)
 - [Versioning](docs/artifact-versioning.md)

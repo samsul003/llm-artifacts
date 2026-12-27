@@ -40,6 +40,10 @@ runs:
       shell: bash
       run: node lib/scripts/checkMarketplaceEntries.ts
 
+    - name: lint source code
+      shell: bash
+      run: npm run lint:source-code
+
     - name: lint types
       shell: bash
       run: npm run lint:types

@@ -12,9 +12,14 @@ export function classifyCommits(subjects: string[]): ReleaseType {
   for (const subject of subjects) {
     if (CONVENTIONAL_COMMIT_TYPES_REGEX.breaking.test(subject)) return RELEASE_TYPE.major;
 
-    if (CONVENTIONAL_COMMIT_TYPES_REGEX.feat.test(subject)) releaseType = RELEASE_TYPE.minor;
-    else if (CONVENTIONAL_COMMIT_TYPES_REGEX.fix.test(subject) && releaseType === RELEASE_TYPE.none)
+    if (CONVENTIONAL_COMMIT_TYPES_REGEX.feat.test(subject)) {
+      releaseType = RELEASE_TYPE.minor;
+    } else if (
+      CONVENTIONAL_COMMIT_TYPES_REGEX.fix.test(subject) &&
+      releaseType === RELEASE_TYPE.none
+    ) {
       releaseType = RELEASE_TYPE.patch;
+    }
   }
 
   return releaseType;

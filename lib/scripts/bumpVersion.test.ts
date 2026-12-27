@@ -1,7 +1,8 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { bumpVersion, RELEASE_TYPE } from "../index.ts";
-import type { ReleaseType } from "../index.ts";
+import { RELEASE_TYPE } from "../constants/index.ts";
+import type { ReleaseType } from "../types/index.ts";
+import { bumpVersion } from "./bumpVersion.ts";
 
 describe("bumpVersion", () => {
   it.each<[string, ReleaseType, string]>([
