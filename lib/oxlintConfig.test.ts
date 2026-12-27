@@ -25,7 +25,11 @@ function runOxlint(target = "."): { status: number | null; output: string } {
   fs.writeFileSync(path.join(dir, "package.json"), '{ "type": "module" }\n');
   fs.copyFileSync(OXLINT_CONFIG, path.join(dir, "oxlint.config.ts"));
 
-  const result = spawnSync(OXLINT_BIN, [target], { cwd: dir, encoding: "utf8" });
+  // Oxlint picks its output format from the environment, and the GitHub format has no help text
+  const result = spawnSync(OXLINT_BIN, ["--format=default", target], {
+    cwd: dir,
+    encoding: "utf8",
+  });
 
   return { status: result.status, output: result.stdout + result.stderr };
 }
