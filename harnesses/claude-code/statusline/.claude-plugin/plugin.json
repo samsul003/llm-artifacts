@@ -1,8 +1,10 @@
 {
   "name": "statusline",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Draws the status line under the prompt: folder, model, tokens, cache, context use and rate limits",
-  "author": { "name": "Samsul Arefin" },
+  "author": {
+    "name": "Samsul Arefin"
+  },
   "license": "MIT",
   "types": "./types/index.d.ts"
 }
