@@ -8,28 +8,23 @@ import {
   getContextUsagePercent,
   STATUSLINE_COLOR,
 } from "../../../../../lib/statusline/index.ts";
-import { COMPACTION_ICON, TERMINAL_COLOR_MODE } from "../constants/index.ts";
+import {
+  COMPACTION_ICON,
+  MODEL_FORMAT_SUFFIX_REGEX,
+  TERMINAL_COLOR_MODE,
+} from "../constants/index.ts";
 import type { FormatFooterOptions } from "../types/index.ts";
 
-/**
- * Builds the footer line: folder, branch and model on the left, the stats on the right edge.
- * @returns The line, cut to `width`.
- */
-export function formatFooter({
-  width,
-  folder,
-  branch,
-  modelId,
-  totals,
-  context,
-  autoCompaction,
-  colorize,
-}: FormatFooterOptions): string {
-  const left = formatLeft({ folder, branch, modelId, colorize });
-  const right = formatRight({ totals, context, autoCompaction, colorize });
-  const gap = " ".repeat(Math.max(1, width - visibleWidth(left) - visibleWidth(right)));
+/** Paints the text in a fixed hex color, whatever the user's Pi theme is. */
+function paintText(text: string, color: string): string {
+  return styleText(text, { fg: parseColor(color) }, TERMINAL_COLOR_MODE);
+}
 
-  return truncateToWidth(left + gap + right, width);
+/** Drops the organisation before the last `/`, the quant after `:` and the format tags at the end, such as `-GGUF` or `-4bit`. */
+function formatModelName(modelId: string): string {
+  const [name = modelId] = modelId.split("/").pop()?.split(":") ?? [];
+
+  return name.replace(MODEL_FORMAT_SUFFIX_REGEX, "");
 }
 
 /** The folder, the branch and the model, joined by a space. A part that is not known is left out. */
@@ -67,14 +62,23 @@ function formatRight({
   ].join(" ");
 }
 
-/** Drops the organisation before the last `/`, the quant after `:` and a trailing `-GGUF`. */
-function formatModelName(modelId: string): string {
-  const [name = modelId] = modelId.split("/").pop()?.split(":") ?? [];
+/**
+ * Builds the footer line: folder, branch and model on the left, the stats on the right edge.
+ * @returns The line, cut to `width`.
+ */
+export function formatFooter({
+  width,
+  folder,
+  branch,
+  modelId,
+  totals,
+  context,
+  autoCompaction,
+  colorize,
+}: FormatFooterOptions): string {
+  const left = formatLeft({ folder, branch, modelId, colorize });
+  const right = formatRight({ totals, context, autoCompaction, colorize });
+  const gap = " ".repeat(Math.max(1, width - visibleWidth(left) - visibleWidth(right)));
 
-  return name.replace(/-GGUF$/i, "");
-}
-
-/** Paints the text in a fixed hex color, whatever the user's Pi theme is. */
-function paintText(text: string, color: string): string {
-  return styleText(text, { fg: parseColor(color) }, TERMINAL_COLOR_MODE);
+  return truncateToWidth(left + gap + right, width);
 }

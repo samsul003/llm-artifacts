@@ -52,6 +52,22 @@ describe("formatFooter", () => {
     expect(line.startsWith("llm-artifacts main claude-fable-5-1")).toBe(true);
   });
 
+  it.each([
+    ["mlx-community/Qwen3-4B-4bit", "Qwen3-4B"],
+    ["Qwen/Qwen3-8B-AWQ", "Qwen3-8B"],
+    ["TheBloke/Llama-2-7B-GPTQ", "Llama-2-7B"],
+    ["turboderp/Llama-3-8B-exl2", "Llama-3-8B"],
+    ["turboderp/Llama-3-8B-EXL3", "Llama-3-8B"],
+    ["org/Model-FP8", "Model"],
+    ["onnx-community/Phi-3-onnx", "Phi-3"],
+    ["org/Model-GPTQ-4bit", "Model"],
+    ["org/Model-8B-Instruct", "Model-8B-Instruct"],
+  ])("drops the format tags of %s", (modelId, name) => {
+    const line = stripColors(formatFooter({ ...options, modelId }));
+
+    expect(line.startsWith(`llm-artifacts main ${name} `)).toBe(true);
+  });
+
   it("shows the manual icon when automatic compaction is off", () => {
     const line = stripColors(formatFooter({ ...options, autoCompaction: false }));
 
