@@ -9,6 +9,10 @@
     {
       "name": "helix",
       "source": "./artifacts/helix"
+    },
+    {
+      "name": "statusline",
+      "source": "./harnesses/claude-code/statusline"
     }
   ]
 }
