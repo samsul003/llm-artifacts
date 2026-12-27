@@ -1,6 +1,6 @@
 {
   "name": "claude-code-statusline",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Draws the status line under the prompt: folder, model, tokens, cache, context use and rate limits",
   "author": {
     "name": "Samsul Arefin"

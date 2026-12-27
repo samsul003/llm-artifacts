@@ -1,6 +1,6 @@
 {
   "name": "@llm-artifacts/claude-code-statusline",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Draws the Claude Code status line: folder, model, tokens, cache, context use and rate limits",
   "license": "MIT",
   "type": "module",
