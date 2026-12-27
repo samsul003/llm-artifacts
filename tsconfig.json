@@ -1,7 +1,9 @@
 {
-  "extends": "./tsconfig.base.json",
-  "compilerOptions": {
-    "module": "nodenext"
-  },
-  "include": ["lib/**/*.ts", "vitest.config.ts"]
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.tools.json" },
+    { "path": "./lib" },
+    { "path": "./harnesses/pi" },
+    { "path": "./harnesses/claude-code" }
+  ]
 }
