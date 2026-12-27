@@ -115,10 +115,11 @@ Workflow usage:
 4. `install actionlint` installs `actionlint` at a pinned version.
 5. `lint workflows` runs `npm run lint:workflows`.
 6. `lint marketplace` runs `node lib/scripts/checkMarketplaceEntries.ts`.
-7. `lint types` runs `npm run lint:types`.
-8. `verify harness build` runs `npm run build:harnesses` and fails if `git diff --exit-code -- harnesses` finds a difference.
-9. `run tests` runs `npm test`.
-10. `run claude plugin tests` runs `npm run test:claude`.
+7. `lint source code` runs `npm run lint:source-code`.
+8. `lint types` runs `npm run lint:types`.
+9. `verify harness build` runs `npm run build:harnesses` and fails if `git diff --exit-code -- harnesses` finds a difference.
+10. `run tests` runs `npm test`.
+11. `run claude plugin tests` runs `npm run test:claude`.
 
 [Testing and Linting](testing-and-linting.md) lists the commands to run on your machine.
 
