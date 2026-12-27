@@ -16,7 +16,7 @@ import {
   RATE_LIMIT_LABEL,
   RATE_LIMIT_WARNING_PERCENT,
 } from "./constants/index.ts";
-import { totalsAtom } from "./state/totals-atom.ts";
+import { totalsAtom } from "./state/totalsAtom.ts";
 
 /** The text color of a rate limit: the warning color from 75% of the limit. */
 function getRateLimitColor(percentUsed: number): string {
