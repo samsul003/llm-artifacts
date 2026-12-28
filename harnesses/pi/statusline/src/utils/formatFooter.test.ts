@@ -11,7 +11,7 @@ const options = {
   totals: { input: 57_100, output: 45_000, cacheRead: 2_100_000, cacheWrite: 0 },
   context: { tokens: 43_000, contextWindow: 81_920, percent: null },
   autoCompaction: true,
-  colorize: plain,
+  colorize: plain
 };
 
 // Removes the 256-color codes that `formatFooter` writes itself
@@ -66,7 +66,7 @@ describe("formatFooter", () => {
     ["org/Model-INT8", "Model"],
     ["onnx-community/Phi-3-onnx", "Phi-3"],
     ["org/Model-GPTQ-4bit", "Model"],
-    ["org/Model-8B-Instruct", "Model-8B-Instruct"],
+    ["org/Model-8B-Instruct", "Model-8B-Instruct"]
   ])("drops the format tags of %s", (modelId, name) => {
     const line = stripColors(formatFooter({ ...options, modelId }));
 

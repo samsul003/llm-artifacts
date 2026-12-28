@@ -5,15 +5,15 @@ const STATUS_LINE = {
   plugin: "claude-code-statusline",
   surface: "terminal",
   component: "StatusLine",
-  props: { columns: 100 },
+  props: { columns: 100 }
 } as const;
 
 const USAGE = {
   context: { tokens: 43_000, window: 81_920 },
   rateLimits: [
     { kind: "five_hour", percentUsed: 80 },
-    { kind: "seven_day", percentUsed: 74.9 },
-  ],
+    { kind: "seven_day", percentUsed: 74.9 }
+  ]
 };
 
 test("draws the folder, the model and the context usage", async ($, on) => {
@@ -25,7 +25,7 @@ test("draws the folder, the model and the context usage", async ($, on) => {
 
   expect((await ui.find({ type: "Text", text: /llm-artifacts/ }))?.text).toBe("llm-artifacts");
   expect((await ui.find({ type: "Text", text: /claude-fable-5-1/ }))?.text).toBe(
-    "claude-fable-5-1",
+    "claude-fable-5-1"
   );
   expect((await ui.find({ type: "Text", text: /43k/ }))?.text).toBe("43k/82k ◑52.5%");
   await ui.unmount();
@@ -39,10 +39,10 @@ test("turns a rate limit orange from 75%", async ($, on) => {
   const ui = await $.ui.mount(STATUS_LINE);
 
   expect((await ui.find({ type: "Text", text: /^80%$/ }))?.props.color).toBe(
-    RATE_LIMIT_COLOR.WARNING,
+    RATE_LIMIT_COLOR.WARNING
   );
   expect((await ui.find({ type: "Text", text: /^75%$/ }))?.props.color).toBe(
-    RATE_LIMIT_COLOR.NORMAL,
+    RATE_LIMIT_COLOR.NORMAL
   );
   await ui.unmount();
 });
@@ -62,8 +62,8 @@ test("adds up the tokens of every model request", async ($, on) => {
         input_tokens: 1_000,
         output_tokens: 500,
         cache_read_input_tokens: 2_000,
-        cache_creation_input_tokens: 0,
-      },
+        cache_creation_input_tokens: 0
+      }
     };
   });
 

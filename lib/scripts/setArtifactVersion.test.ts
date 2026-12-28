@@ -25,7 +25,7 @@ describe("setArtifactVersion", () => {
     expect(JSON.parse(fs.readFileSync(file, "utf8"))).toEqual({
       name: "helix",
       version: "0.2.0",
-      strict: true,
+      strict: true
     });
   });
 
@@ -46,7 +46,7 @@ describe("setArtifactVersion", () => {
 describe("set-artifact-version command line", () => {
   it("updates the file", () => {
     const result = spawnSync("node", ["lib/scripts/setArtifactVersion.ts", file, "3.0.0"], {
-      encoding: "utf8",
+      encoding: "utf8"
     });
 
     expect(result.status).toBe(0);

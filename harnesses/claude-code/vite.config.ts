@@ -9,8 +9,8 @@ export default mergeConfig(
       lib: { entry: "src/register.tsx", fileName: () => "register.js" },
       rolldownOptions: {
         external: [/^claude-code(\/|$)/],
-        output: { minify: { mangle: false } },
-      },
-    },
-  }),
+        output: { minify: { mangle: false } }
+      }
+    }
+  })
 );

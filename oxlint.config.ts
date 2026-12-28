@@ -3,19 +3,19 @@ import type { OxlintConfig } from "oxlint";
 /** `from` is how a file in that folder reaches `lib/index.ts`: `../index.ts` from `lib/<folder>/`. */
 const forbiddenLibIndex = (from: string) => ({
   name: from,
-  message: "Code in lib imports the file it needs, not lib/index.ts",
+  message: "Code in lib imports the file it needs, not lib/index.ts"
 });
 
 const forbiddenImports = (group: string, message: string) => ({ group: [group], message });
 
 const FORBIDDEN_HARNESS_IMPORTS = forbiddenImports(
   "**/harnesses/**",
-  "lib must not import harnesses",
+  "lib must not import harnesses"
 );
 
 const FORBIDDEN_UPWARD_IMPORTS = {
   group: ["../scripts/**", "../statusline/**", "../pi/**"],
-  message: "constants and types are the lowest layer and import no code above them",
+  message: "constants and types are the lowest layer and import no code above them"
 };
 
 // A later override replaces the options of `no-restricted-imports` for its files, so each set lists them all
@@ -47,22 +47,22 @@ const RULES = {
     "typescript/no-non-null-assertion": "error",
     // Comments and file names
     "no-inline-comments": "error",
-    "unicorn/filename-case": ["error", { case: "camelCase" }],
+    "unicorn/filename-case": ["error", { case: "camelCase" }]
   },
   // `types/` and `constants/` keep kebab-case file names, every other folder uses camelCase
   kebabCaseFileNames: {
-    "unicorn/filename-case": ["error", { case: "kebabCase" }],
+    "unicorn/filename-case": ["error", { case: "kebabCase" }]
   },
   // Advisory: each prints a warning and does not fail the check
   advisory: {
     "prefer-destructuring": "warn",
     complexity: ["warn", 8],
     "max-depth": ["warn", 3],
-    "max-lines-per-function": ["warn", { max: 60, skipBlankLines: true, skipComments: true }],
+    "max-lines-per-function": ["warn", { max: 60, skipBlankLines: true, skipComments: true }]
   },
   // A test wraps its cases in one long `describe` callback, so the length limit does not apply
   testFiles: {
-    "max-lines-per-function": "off",
+    "max-lines-per-function": "off"
   },
   // The lowest layer: no `lib/index.ts`, no harnesses, nothing from the code above it
   constantsAndTypes: {
@@ -70,23 +70,23 @@ const RULES = {
       "error",
       {
         paths: [forbiddenLibIndex("../index.ts")],
-        patterns: [FORBIDDEN_HARNESS_IMPORTS, FORBIDDEN_UPWARD_IMPORTS],
-      },
-    ],
+        patterns: [FORBIDDEN_HARNESS_IMPORTS, FORBIDDEN_UPWARD_IMPORTS]
+      }
+    ]
   },
   // The middle layer, one folder below `lib/`: no `lib/index.ts`, no harnesses
   libTopLevel: {
     "no-restricted-imports": [
       "error",
-      { paths: [forbiddenLibIndex("../index.ts")], patterns: [FORBIDDEN_HARNESS_IMPORTS] },
-    ],
+      { paths: [forbiddenLibIndex("../index.ts")], patterns: [FORBIDDEN_HARNESS_IMPORTS] }
+    ]
   },
   // Folders inside a topic: `../index.ts` is the topic's own index, `../../index.ts` is `lib/index.ts`
   libInsideTopic: {
     "no-restricted-imports": [
       "error",
-      { paths: [forbiddenLibIndex("../../index.ts")], patterns: [FORBIDDEN_HARNESS_IMPORTS] },
-    ],
+      { paths: [forbiddenLibIndex("../../index.ts")], patterns: [FORBIDDEN_HARNESS_IMPORTS] }
+    ]
   },
   // A Pi package never imports a Claude Code package
   piPackage: {
@@ -96,11 +96,11 @@ const RULES = {
         patterns: [
           forbiddenImports(
             "**/claude-code/**",
-            "a Pi package must not import a Claude Code package",
-          ),
-        ],
-      },
-    ],
+            "a Pi package must not import a Claude Code package"
+          )
+        ]
+      }
+    ]
   },
   // A Claude Code package never imports a Pi package
   claudeCodePackage: {
@@ -108,11 +108,11 @@ const RULES = {
       "error",
       {
         patterns: [
-          forbiddenImports("**/pi/**", "a Claude Code package must not import a Pi package"),
-        ],
-      },
-    ],
-  },
+          forbiddenImports("**/pi/**", "a Claude Code package must not import a Pi package")
+        ]
+      }
+    ]
+  }
 } satisfies Record<string, NonNullable<OxlintConfig["rules"]>>;
 
 const config: OxlintConfig = {
@@ -127,15 +127,15 @@ const config: OxlintConfig = {
     { files: ["lib/constants/*.ts", "lib/types/*.ts"], rules: RULES.constantsAndTypes },
     {
       files: ["lib/scripts/*.ts", "lib/pi/*.ts", "lib/statusline/*.ts"],
-      rules: RULES.libTopLevel,
+      rules: RULES.libTopLevel
     },
     { files: ["lib/*/*/*.ts"], rules: RULES.libInsideTopic },
     { files: ["harnesses/pi/**/*.ts", "harnesses/pi/**/*.tsx"], rules: RULES.piPackage },
     {
       files: ["harnesses/claude-code/**/*.ts", "harnesses/claude-code/**/*.tsx"],
-      rules: RULES.claudeCodePackage,
-    },
-  ],
+      rules: RULES.claudeCodePackage
+    }
+  ]
 };
 
 export default config;

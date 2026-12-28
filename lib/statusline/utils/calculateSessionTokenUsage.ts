@@ -6,11 +6,11 @@ import type { CalculateSessionTokenUsageOptions, SessionTokenUsage } from "../ty
  */
 export function calculateSessionTokenUsage({
   total,
-  usage,
+  usage
 }: CalculateSessionTokenUsageOptions): SessionTokenUsage {
   const kinds = Object.keys(total) as (keyof SessionTokenUsage)[];
 
   return Object.fromEntries(
-    kinds.map(kind => [kind, total[kind] + usage[kind]]),
+    kinds.map(kind => [kind, total[kind] + usage[kind]])
   ) as SessionTokenUsage;
 }

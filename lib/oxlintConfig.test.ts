@@ -28,7 +28,7 @@ function runOxlint(target = "."): { status: number | null; output: string } {
   // Oxlint picks its output format from the environment, and the GitHub format has no help text
   const result = spawnSync(OXLINT_BIN, ["--format=default", target], {
     cwd: dir,
-    encoding: "utf8",
+    encoding: "utf8"
   });
 
   return { status: result.status, output: result.stdout + result.stderr };
@@ -48,9 +48,9 @@ describe("the Oxlint config", () => {
       "a circular import between two files",
       {
         "lib/scripts/one.ts": 'import { two } from "./two.ts";\nexport const one = () => two();\n',
-        "lib/scripts/two.ts": 'import { one } from "./one.ts";\nexport const two = () => one();\n',
+        "lib/scripts/two.ts": 'import { one } from "./one.ts";\nexport const two = () => one();\n'
       },
-      "import(no-cycle)",
+      "import(no-cycle)"
     ],
     [
       "a circular import through three files",
@@ -59,10 +59,9 @@ describe("the Oxlint config", () => {
           'import { b } from "./b.ts";\nexport const a = (): number => b() + 1;\n',
         "lib/scripts/b.ts":
           'import { c } from "./c.ts";\nexport const b = (): number => c() + 1;\n',
-        "lib/scripts/c.ts":
-          'import { a } from "./a.ts";\nexport const c = (): number => a() + 1;\n',
+        "lib/scripts/c.ts": 'import { a } from "./a.ts";\nexport const c = (): number => a() + 1;\n'
       },
-      "import(no-cycle)",
+      "import(no-cycle)"
     ],
     [
       "a circular import through a barrel file",
@@ -70,201 +69,200 @@ describe("the Oxlint config", () => {
         "lib/scripts/index.ts": 'export { x } from "./x.ts";\nexport { y } from "./y.ts";\n',
         "lib/scripts/x.ts":
           'import { y } from "./index.ts";\nexport const x = (): number => y();\n',
-        "lib/scripts/y.ts": "export const y = (): number => 1;\n",
+        "lib/scripts/y.ts": "export const y = (): number => 1;\n"
       },
-      "import(no-cycle)",
+      "import(no-cycle)"
     ],
     [
       "a function used above its declaration",
       {
         "lib/scripts/order.ts":
-          "export function exported(): number {\n  return helper();\n}\n\nfunction helper(): number {\n  return 1;\n}\n",
+          "export function exported(): number {\n  return helper();\n}\n\nfunction helper(): number {\n  return 1;\n}\n"
       },
-      "no-use-before-define",
+      "no-use-before-define"
     ],
     [
       "lib importing a harness",
       {
         "harnesses/claude-code/y/src/b.ts": "export const y = 1;\n",
         "lib/scripts/up.ts":
-          'import { y } from "../../harnesses/claude-code/y/src/b.ts";\nexport const up = y;\n',
+          'import { y } from "../../harnesses/claude-code/y/src/b.ts";\nexport const up = y;\n'
       },
-      "lib must not import harnesses",
+      "lib must not import harnesses"
     ],
     [
       "constants importing code above them",
       {
         "lib/scripts/one.ts": "export const one = 1;\n",
-        "lib/constants/c.ts": 'import { one } from "../scripts/one.ts";\nexport const c = one;\n',
+        "lib/constants/c.ts": 'import { one } from "../scripts/one.ts";\nexport const c = one;\n'
       },
-      "import no code above them",
+      "import no code above them"
     ],
     [
       "a Pi package importing a Claude Code package",
       {
         "harnesses/claude-code/y/src/b.ts": "export const y = 1;\n",
         "harnesses/pi/x/src/a.ts":
-          'import { y } from "../../../claude-code/y/src/b.ts";\nexport const x = y;\n',
+          'import { y } from "../../../claude-code/y/src/b.ts";\nexport const x = y;\n'
       },
-      "a Pi package must not import a Claude Code package",
+      "a Pi package must not import a Claude Code package"
     ],
     [
       "a Claude Code package importing a Pi package",
       {
         "harnesses/pi/x/src/a.ts": "export const x = 1;\n",
         "harnesses/claude-code/y/src/b.ts":
-          'import { x } from "../../../pi/x/src/a.ts";\nexport const y = x;\n',
+          'import { x } from "../../../pi/x/src/a.ts";\nexport const y = x;\n'
       },
-      "a Claude Code package must not import a Pi package",
+      "a Claude Code package must not import a Pi package"
     ],
     [
       "a file in lib importing lib/index.ts",
       {
         "lib/index.ts": "export const root = 1;\n",
-        "lib/scripts/idx.ts": 'import { root } from "../index.ts";\nexport const idx = root;\n',
+        "lib/scripts/idx.ts": 'import { root } from "../index.ts";\nexport const idx = root;\n'
       },
-      "not lib/index.ts",
+      "not lib/index.ts"
     ],
     [
       "a file in a lib topic folder importing lib/index.ts",
       {
         "lib/index.ts": "export const root = 1;\n",
         "lib/statusline/utils/u.ts":
-          'import { root } from "../../index.ts";\nexport const u = root;\n',
+          'import { root } from "../../index.ts";\nexport const u = root;\n'
       },
-      "not lib/index.ts",
+      "not lib/index.ts"
     ],
     [
       "two imports from one module",
       {
         "lib/scripts/m.ts": "export const a = 1;\nexport const b = 2;\n",
         "lib/scripts/d.ts":
-          'import { a } from "./m.ts";\nimport { b } from "./m.ts";\nexport const d = a + b;\n',
+          'import { a } from "./m.ts";\nimport { b } from "./m.ts";\nexport const d = a + b;\n'
       },
-      "no-duplicates",
+      "no-duplicates"
     ],
     [
       "an import after another statement",
       {
         "lib/scripts/m.ts": "export const a = 1;\n",
         "lib/scripts/f.ts":
-          'export const f = 1;\nimport { a } from "./m.ts";\nexport const g = a;\n',
+          'export const f = 1;\nimport { a } from "./m.ts";\nexport const g = a;\n'
       },
-      "import(first)",
+      "import(first)"
     ],
     [
       "a file importing itself",
       {
         "lib/scripts/self.ts":
-          'import { s } from "./self.ts";\nexport const s = 1;\nexport const t = s;\n',
+          'import { s } from "./self.ts";\nexport const s = 1;\nexport const t = s;\n'
       },
-      "no-self-import",
+      "no-self-import"
     ],
     [
       "an inline type import that leaves a side-effect import",
       {
         "lib/scripts/m.ts": "export type A = number;\n",
-        "lib/scripts/t.ts": 'import { type A } from "./m.ts";\nexport const x: A = 1;\n',
+        "lib/scripts/t.ts": 'import { type A } from "./m.ts";\nexport const x: A = 1;\n'
       },
-      "no-import-type-side-effects",
+      "no-import-type-side-effects"
     ],
     ["var", { "lib/scripts/v.ts": "var v = 1;\nexport { v };\n" }, "no-var"],
     [
       "let that is never reassigned",
       { "lib/scripts/l.ts": "let l = 1;\nexport const m = l;\n" },
-      "prefer-const",
+      "prefer-const"
     ],
     [
       "a name that shadows an outer one",
       {
         "lib/scripts/s.ts":
-          "const a = 1;\nexport function f(a: number): number {\n  return a;\n}\nexport const b = a;\n",
+          "const a = 1;\nexport function f(a: number): number {\n  return a;\n}\nexport const b = a;\n"
       },
-      "no-shadow",
+      "no-shadow"
     ],
     [
       "a parameter that is reassigned",
       {
-        "lib/scripts/p.ts": "export function f(a: number): number {\n  a = 2;\n  return a;\n}\n",
+        "lib/scripts/p.ts": "export function f(a: number): number {\n  a = 2;\n  return a;\n}\n"
       },
-      "no-param-reassign",
+      "no-param-reassign"
     ],
     [
       "new Array with elements",
       { "lib/scripts/arr.ts": "export const a = new Array(1, 2);\n" },
-      "no-array-constructor",
+      "no-array-constructor"
     ],
     [
       "a nested ternary",
       {
-        "lib/scripts/n.ts":
-          "export const f = (a: number): number => (a > 1 ? 1 : a > 0 ? 2 : 3);\n",
+        "lib/scripts/n.ts": "export const f = (a: number): number => (a > 1 ? 1 : a > 0 ? 2 : 3);\n"
       },
-      "no-nested-ternary",
+      "no-nested-ternary"
     ],
     [
       "a ternary that returns true and false",
       { "lib/scripts/u.ts": "export const f = (a: boolean): boolean => (a ? true : false);\n" },
-      "no-unneeded-ternary",
+      "no-unneeded-ternary"
     ],
     [
       "an else after a return",
       {
         "lib/scripts/e.ts":
-          "export function f(a: boolean): number {\n  if (a) {\n    return 1;\n  } else {\n    return 2;\n  }\n}\n",
+          "export function f(a: boolean): number {\n  if (a) {\n    return 1;\n  } else {\n    return 2;\n  }\n}\n"
       },
-      "no-else-return",
+      "no-else-return"
     ],
     [
       "an if alone in an else",
       {
         "lib/scripts/i.ts":
-          "export function f(a: boolean, b: boolean): number {\n  if (a) {\n    return 0;\n  } else {\n    if (b) {\n      return 1;\n    }\n  }\n  return 2;\n}\n",
+          "export function f(a: boolean, b: boolean): number {\n  if (a) {\n    return 0;\n  } else {\n    if (b) {\n      return 1;\n    }\n  }\n  return 2;\n}\n"
       },
-      "no-lonely-if",
+      "no-lonely-if"
     ],
     [
       "an import renamed to its own name",
       {
         "lib/scripts/m.ts": "export const a = 1;\n",
-        "lib/scripts/r.ts": 'import { a as a } from "./m.ts";\nexport const x = a;\n',
+        "lib/scripts/r.ts": 'import { a as a } from "./m.ts";\nexport const x = a;\n'
       },
-      "no-useless-rename",
+      "no-useless-rename"
     ],
     [
       "a loose equality check",
       { "lib/scripts/q.ts": "export const f = (a: number): boolean => a == 1;\n" },
-      "eqeqeq",
+      "eqeqeq"
     ],
     [
       "an if whose body spans lines without braces",
       {
         "lib/scripts/c.ts":
-          "export function f(a: boolean): number {\n  let r = 0;\n  if (a)\n    r = 1;\n  return r;\n}\n",
+          "export function f(a: boolean): number {\n  let r = 0;\n  if (a)\n    r = 1;\n  return r;\n}\n"
       },
-      "curly",
+      "curly"
     ],
     [
       "a comment at the end of a line",
       { "lib/scripts/cm.ts": "export const a = 1; // the answer\n" },
-      "no-inline-comments",
+      "no-inline-comments"
     ],
     [
       "a kebab-case file name outside types and constants",
       { "lib/scripts/some-name.ts": "export const a = 1;\n" },
-      "filename-case",
+      "filename-case"
     ],
     [
       "a camelCase file name in types",
       { "lib/types/someType.ts": "export type SomeType = number;\n" },
-      "filename-case",
+      "filename-case"
     ],
     ["the any type", { "lib/scripts/any.ts": "export const a: any = 1;\n" }, "no-explicit-any"],
     [
       "a non-null assertion",
       { "lib/scripts/nn.ts": "export const f = (a?: number): number => a!;\n" },
-      "no-non-null-assertion",
-    ],
+      "no-non-null-assertion"
+    ]
   ];
 
   it.each(violations)("fails on %s", (_name, files, message) => {
@@ -280,7 +278,7 @@ describe("the Oxlint config", () => {
     writeFiles({
       "lib/statusline/index.ts": "export const topic = 1;\n",
       "lib/statusline/utils/ok.ts":
-        'import { topic } from "../index.ts";\n\nfunction helper(): number {\n  return 1;\n}\n\nexport function ok(): number {\n  return helper() + topic;\n}\n',
+        'import { topic } from "../index.ts";\n\nfunction helper(): number {\n  return 1;\n}\n\nexport function ok(): number {\n  return helper() + topic;\n}\n'
     });
 
     expect(runOxlint().status).toBe(0);
@@ -296,28 +294,28 @@ describe("the Oxlint config", () => {
     [
       "a property read that could be destructured",
       { "lib/scripts/de.ts": "const o = { a: 1 };\nexport const a = o.a;\n" },
-      "prefer-destructuring",
+      "prefer-destructuring"
     ],
     [
       "a function with too many branches",
       {
-        "lib/scripts/cx.ts": `export function f(a: number): number {\n  let r = 0;\n${ifs(9)}  return r;\n}\n`,
+        "lib/scripts/cx.ts": `export function f(a: number): number {\n  let r = 0;\n${ifs(9)}  return r;\n}\n`
       },
-      "complexity",
+      "complexity"
     ],
     [
       "blocks nested four deep",
       {
         "lib/scripts/dp.ts":
-          "export function f(a: number): number {\n  let r = 0;\n  if (a > 0) {\n    if (a > 1) {\n      if (a > 2) {\n        if (a > 3) {\n          r = 1;\n        }\n      }\n    }\n  }\n  return r;\n}\n",
+          "export function f(a: number): number {\n  let r = 0;\n  if (a > 0) {\n    if (a > 1) {\n      if (a > 2) {\n        if (a > 3) {\n          r = 1;\n        }\n      }\n    }\n  }\n  return r;\n}\n"
       },
-      "max-depth",
+      "max-depth"
     ],
     [
       "a function over 60 lines",
       { "lib/scripts/ln.ts": longFunction(62) },
-      "max-lines-per-function",
-    ],
+      "max-lines-per-function"
+    ]
   ];
 
   it.each(warnings)("warns about %s, and still passes", (_name, files, rule) => {
@@ -342,7 +340,7 @@ describe("the Oxlint config", () => {
     writeFiles({
       "lib/types/some-type.ts": "export type SomeType = number;\n",
       "lib/constants/some-constant.ts": "export const SOME = 1;\n",
-      "lib/scripts/someScript.ts": "export const some = 1;\n",
+      "lib/scripts/someScript.ts": "export const some = 1;\n"
     });
 
     expect(runOxlint().status).toBe(0);
@@ -351,7 +349,7 @@ describe("the Oxlint config", () => {
   it("passes on a cycle made only of type imports, which is gone at run time", () => {
     writeFiles({
       "lib/scripts/ta.ts": 'import type { B } from "./tb.ts";\nexport type A = { b?: B };\n',
-      "lib/scripts/tb.ts": 'import type { A } from "./ta.ts";\nexport type B = { a?: A };\n',
+      "lib/scripts/tb.ts": 'import type { A } from "./ta.ts";\nexport type B = { a?: A };\n'
     });
 
     expect(runOxlint().status).toBe(0);

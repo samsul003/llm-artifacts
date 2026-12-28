@@ -26,13 +26,13 @@ describe("listArtifacts", () => {
     write("artifacts/helix/.claude-plugin/plugin.json");
     write(
       "harnesses/pi/alias-skills/package.json",
-      JSON.stringify({ name: "@llm-artifacts/pi-alias-skills" }),
+      JSON.stringify({ name: "@llm-artifacts/pi-alias-skills" })
     );
     fs.mkdirSync(path.join(root, "harnesses/pi/not-a-package"), { recursive: true });
 
     expect(listArtifacts(root)).toEqual([
       { name: "helix", dir: "artifacts/helix" },
-      { name: "pi-alias-skills", dir: "harnesses/pi/alias-skills" },
+      { name: "pi-alias-skills", dir: "harnesses/pi/alias-skills" }
     ]);
   });
 
@@ -60,7 +60,7 @@ describe("listArtifacts", () => {
     expect(listArtifacts(root).map(item => item.dir)).toEqual([
       "artifacts/alpha",
       "artifacts/zeta",
-      "harnesses/pi/beta",
+      "harnesses/pi/beta"
     ]);
   });
 

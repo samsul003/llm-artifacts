@@ -1,5 +1,5 @@
 /** Who wrote a Pi session message. */
 export const MESSAGE_ROLE = {
   ASSISTANT: "assistant",
-  USER: "user",
+  USER: "user"
 } as const;

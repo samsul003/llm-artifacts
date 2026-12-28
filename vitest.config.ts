@@ -10,8 +10,8 @@ export default defineConfig({
         "**/index.ts",
         "**/types/**",
         "**/dist/**",
-        "harnesses/claude-code/**",
-      ],
-    },
-  },
+        "harnesses/claude-code/**"
+      ]
+    }
+  }
 });

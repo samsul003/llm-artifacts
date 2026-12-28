@@ -80,8 +80,8 @@ declare module "claude-code" {
       hook: (
         $: Dollar,
         e: TurnStepInput,
-        next: (e: TurnStepInput) => TurnStepStream,
-      ) => TurnStepStream,
+        next: (e: TurnStepInput) => TurnStepStream
+      ) => TurnStepStream
     ): void;
     (
       pattern: "ui.render",
@@ -89,8 +89,8 @@ declare module "claude-code" {
       hook: (
         $: Dollar,
         e: RenderInput,
-        next: (e: RenderInput) => Promise<RenderNode>,
-      ) => Promise<RenderNode>,
+        next: (e: RenderInput) => Promise<RenderNode>
+      ) => Promise<RenderNode>
     ): void;
   };
 
@@ -98,7 +98,7 @@ declare module "claude-code" {
 
   export function atom<
     P extends keyof PluginState & string,
-    K extends keyof PluginState[P] & string,
+    K extends keyof PluginState[P] & string
   >(ref: { plugin: P; key: K }, initial: PluginState[P][K]): Atom<PluginState[P][K]>;
 
   export function read<T>($: Dollar, source: Atom<T>): Promise<T>;

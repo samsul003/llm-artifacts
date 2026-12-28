@@ -7,5 +7,5 @@ export const STATS_ICON = {
   /** Input tokens read from the cache. */
   CACHE_READ: "♻",
   /** Share of the input tokens read from the cache. */
-  CACHE_HIT: "✔",
+  CACHE_HIT: "✔"
 } as const;

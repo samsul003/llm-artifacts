@@ -9,12 +9,12 @@ import {
   getContextUsageLevel,
   getContextUsagePercent,
   getFolderName,
-  STATUSLINE_COLOR,
+  STATUSLINE_COLOR
 } from "../../../../lib/statusline/index.ts";
 import {
   RATE_LIMIT_COLOR,
   RATE_LIMIT_LABEL,
-  RATE_LIMIT_WARNING_PERCENT,
+  RATE_LIMIT_WARNING_PERCENT
 } from "./constants/index.ts";
 import { totalsAtom } from "./state/totalsAtom.ts";
 
@@ -42,11 +42,11 @@ export function register(on: Parameters<Register>[0]): void {
       input_tokens: input,
       output_tokens: output,
       cache_read_input_tokens: cacheRead,
-      cache_creation_input_tokens: cacheWrite,
+      cache_creation_input_tokens: cacheWrite
     } = usage;
 
     await update($, totalsAtom, total =>
-      calculateSessionTokenUsage({ total, usage: { input, output, cacheRead, cacheWrite } }),
+      calculateSessionTokenUsage({ total, usage: { input, output, cacheRead, cacheWrite } })
     );
 
     return result;
@@ -60,11 +60,11 @@ export function register(on: Parameters<Register>[0]): void {
       read($, totalsAtom),
       $.session.usage(),
       $.session.cwd(),
-      $.session.model(),
+      $.session.model()
     ]);
     const {
       context: { tokens, window: contextWindow },
-      rateLimits,
+      rateLimits
     } = session;
 
     const context = { tokens, contextWindow };

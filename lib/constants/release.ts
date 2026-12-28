@@ -3,5 +3,5 @@ export const RELEASE_TYPE = {
   major: "major",
   minor: "minor",
   patch: "patch",
-  none: "none",
+  none: "none"
 } as const;

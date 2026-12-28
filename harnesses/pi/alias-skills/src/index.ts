@@ -9,15 +9,15 @@ export default function (pi: ExtensionAPI) {
   pi.on(PI_EVENT.SESSION_START, async () => {
     for (const { alias, skill, description } of createSkillAliases({
       commands: pi.getCommands(),
-      resolvePackageName: readPackageName,
+      resolvePackageName: readPackageName
     })) {
       pi.registerCommand(alias, {
         description,
         handler: async args => {
           pi.sendUserMessage(`/${SKILL_COMMAND_PREFIX}${skill} ${args ?? ""}`.trim(), {
-            expandPromptTemplates: true,
+            expandPromptTemplates: true
           });
-        },
+        }
       });
     }
   });

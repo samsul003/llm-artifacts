@@ -90,8 +90,8 @@ export default defineConfig({
   build: {
     minify: false,
     lib: { formats: ["es"] },
-    rolldownOptions: { output: { codeSplitting: false, minify: true } },
-  },
+    rolldownOptions: { output: { codeSplitting: false, minify: true } }
+  }
 });
 ```
 
@@ -108,9 +108,9 @@ export default mergeConfig(
     build: {
       ssr: true,
       lib: { entry: "src/index.ts", fileName: () => "index.js" },
-      rolldownOptions: { external: [/^@earendil-works\//] },
-    },
-  }),
+      rolldownOptions: { external: [/^@earendil-works\//] }
+    }
+  })
 );
 ```
 

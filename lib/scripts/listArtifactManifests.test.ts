@@ -28,7 +28,7 @@ describe("listArtifactManifests", () => {
 
     expect(listArtifactManifests(dir)).toEqual([
       path.join(dir, ".claude-plugin/plugin.json"),
-      path.join(dir, "package.json"),
+      path.join(dir, "package.json")
     ]);
   });
 

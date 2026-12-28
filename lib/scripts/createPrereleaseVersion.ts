@@ -3,7 +3,7 @@ import {
   PRERELEASE_BRANCH_PREFIX,
   PRERELEASE_BRANCH_REGEX,
   PRERELEASE_SHA_PREFIX,
-  SEMVER_REGEX,
+  SEMVER_REGEX
 } from "../constants/index.ts";
 import type { PrereleaseVersionParts } from "../types/index.ts";
 
@@ -16,7 +16,7 @@ export function createPrereleaseVersion({
   base,
   branch,
   timestamp,
-  sha,
+  sha
 }: PrereleaseVersionParts): string {
   if (!SEMVER_REGEX.test(base)) {
     throw new Error(`Invalid version "${base}", expected x.y.z`);

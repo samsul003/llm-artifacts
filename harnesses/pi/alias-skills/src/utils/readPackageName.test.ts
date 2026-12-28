@@ -18,7 +18,7 @@ describe("readPackageName", () => {
   it("returns the name field of package.json", () => {
     fs.writeFileSync(
       path.join(dir, "package.json"),
-      JSON.stringify({ name: "@llm-artifacts/helix" }),
+      JSON.stringify({ name: "@llm-artifacts/helix" })
     );
 
     expect(readPackageName(dir)).toBe("@llm-artifacts/helix");

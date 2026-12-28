@@ -8,7 +8,7 @@ export default mergeConfig(
     build: {
       ssr: true,
       lib: { entry: "src/index.ts", fileName: () => "index.js" },
-      rolldownOptions: { external: [/^@earendil-works\//] },
-    },
-  }),
+      rolldownOptions: { external: [/^@earendil-works\//] }
+    }
+  })
 );

@@ -25,9 +25,9 @@ export default function (pi: ExtensionAPI) {
           totals: getSessionTokenUsage(ctx.sessionManager.getBranch()),
           context: ctx.getContextUsage(),
           autoCompaction,
-          colorize: (color, text) => theme.fg(color, text),
-        }),
-      ],
+          colorize: (color, text) => theme.fg(color, text)
+        })
+      ]
     }));
   });
 }

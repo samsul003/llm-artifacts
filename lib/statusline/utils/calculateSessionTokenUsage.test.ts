@@ -10,7 +10,7 @@ describe("calculateSessionTokenUsage", () => {
       input: 12,
       output: 8,
       cacheRead: 150,
-      cacheWrite: 5,
+      cacheWrite: 5
     });
     expect(total).toEqual({ input: 10, output: 5, cacheRead: 100, cacheWrite: 1 });
   });

@@ -2,7 +2,7 @@ import {
   PACKAGE_ORIGIN,
   PACKAGE_SCOPE_REGEX,
   SKILL_COMMAND_PREFIX,
-  SKILL_SOURCE,
+  SKILL_SOURCE
 } from "../constants/index.ts";
 import type { Alias, CreateSkillAliasesOptions } from "../types/index.ts";
 
@@ -13,7 +13,7 @@ import type { Alias, CreateSkillAliasesOptions } from "../types/index.ts";
  */
 export function createSkillAliases({
   commands,
-  resolvePackageName,
+  resolvePackageName
 }: CreateSkillAliasesOptions): Alias[] {
   const existingCommandNames = new Set(commands.map(command => command.name));
   const aliases: Alias[] = [];

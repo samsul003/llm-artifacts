@@ -4,5 +4,5 @@ import { DEFAULT_SESSION_TOKEN_USAGE } from "../../../../../lib/statusline/index
 /** Token totals of the session, kept in `$.state` so every redraw reads the same values. */
 export const totalsAtom = atom(
   { plugin: "claude-code-statusline", key: "totals" } as const,
-  DEFAULT_SESSION_TOKEN_USAGE,
+  DEFAULT_SESSION_TOKEN_USAGE
 );

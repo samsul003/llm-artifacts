@@ -11,7 +11,7 @@ describe("bumpVersion", () => {
     ["0.1.2", RELEASE_TYPE.major, "1.0.0"],
     ["0.1.9", RELEASE_TYPE.patch, "0.1.10"],
     ["0.9.9", RELEASE_TYPE.minor, "0.10.0"],
-    ["9.9.9", RELEASE_TYPE.major, "10.0.0"],
+    ["9.9.9", RELEASE_TYPE.major, "10.0.0"]
   ])("%s with %s gives %s", (current, releaseType, expected) => {
     expect(bumpVersion(current, releaseType)).toBe(expected);
   });
@@ -30,12 +30,12 @@ describe("bumpVersion", () => {
 describe("bump-release-version command line", () => {
   const run = (...args: string[]) =>
     spawnSync("node", ["lib/scripts/bumpVersion.ts", ...args], {
-      encoding: "utf8",
+      encoding: "utf8"
     });
 
   it("prints the next version", () => {
     const out = execFileSync("node", ["lib/scripts/bumpVersion.ts", "0.1.2", "minor"], {
-      encoding: "utf8",
+      encoding: "utf8"
     });
 
     expect(out).toBe("0.2.0\n");

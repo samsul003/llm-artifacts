@@ -3,5 +3,5 @@ export const COMPACTION_ICON = {
   /** Auto-compaction is on. */
   AUTO: "▶",
   /** Auto-compaction is off, so compaction is manual. */
-  MANUAL: "⏸",
+  MANUAL: "⏸"
 } as const;

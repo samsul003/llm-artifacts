@@ -11,11 +11,11 @@ export const MODEL_FORMAT_SUFFIX = {
   BF16: "BF16",
   INT4: "INT4",
   INT8: "INT8",
-  ONNX: "ONNX",
+  ONNX: "ONNX"
 } as const;
 
 /** One or more format tags, or a bit width such as `-4bit` (MLX repos), at the end of a model name. */
 export const MODEL_FORMAT_SUFFIX_REGEX = new RegExp(
   `(-(${Object.values(MODEL_FORMAT_SUFFIX).join("|")}|\\d+bit))+$`,
-  "i",
+  "i"
 );

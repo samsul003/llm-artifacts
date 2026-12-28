@@ -6,7 +6,7 @@ module.exports = {
     "header-max-length": [2, "always", 200],
     "subject-case": [0],
     "subject-starts-lowercase": [2, "always"],
-    "no-secrets-in-header": [2, "always"],
+    "no-secrets-in-header": [2, "always"]
   },
   plugins: [
     {
@@ -18,8 +18,8 @@ module.exports = {
         "no-secrets-in-header": ({ header }) => {
           const matched = SECRET_PATTERNS.find(p => p.test(header));
           return [!matched, "commit message appears to contain a secret or token"];
-        },
-      },
-    },
-  ],
+        }
+      }
+    }
+  ]
 };

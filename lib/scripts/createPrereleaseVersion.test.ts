@@ -12,8 +12,8 @@ describe("createPrereleaseVersion", () => {
         base: "0.2.3",
         branch: "47-issue-templates",
         timestamp: "20261219T170000",
-        sha: "abc1234",
-      }),
+        sha: "abc1234"
+      })
     ).toBe("0.2.3-47-issue-templates.20261219T170000.gabc1234");
   });
 
@@ -22,7 +22,7 @@ describe("createPrereleaseVersion", () => {
       base: "0.2.3",
       branch: "main-fix",
       timestamp: "20261219T170000",
-      sha: "0123456",
+      sha: "0123456"
     });
 
     expect(version.endsWith(".g0123456")).toBe(true);
@@ -34,7 +34,7 @@ describe("createPrereleaseVersion", () => {
       base: "0.2.3",
       branch: "007",
       timestamp: "20261219T170000",
-      sha: "abc1234",
+      sha: "abc1234"
     });
 
     expect(version).toBe("0.2.3-b007.20261219T170000.gabc1234");
@@ -47,8 +47,8 @@ describe("createPrereleaseVersion", () => {
         base: "1.0",
         branch: "b",
         timestamp: "20261219T170000",
-        sha: "abc1234",
-      }),
+        sha: "abc1234"
+      })
     ).toThrow();
   });
 
@@ -58,8 +58,8 @@ describe("createPrereleaseVersion", () => {
         base: "0.2.3",
         branch: "a/b",
         timestamp: "20261219T170000",
-        sha: "abc1234",
-      }),
+        sha: "abc1234"
+      })
     ).toThrow();
   });
 });

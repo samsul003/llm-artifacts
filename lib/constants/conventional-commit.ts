@@ -2,5 +2,5 @@
 export const CONVENTIONAL_COMMIT_TYPES_REGEX = {
   breaking: /^(feat|fix)(\([^)]*\))?!:|BREAKING CHANGE/,
   feat: /^feat(\([^)]*\))?:/,
-  fix: /^fix(\([^)]*\))?:/,
+  fix: /^fix(\([^)]*\))?:/
 };

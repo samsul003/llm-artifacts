@@ -2,7 +2,7 @@
 export const ARTIFACT_MANIFESTS = [
   ".claude-plugin/plugin.json",
   "plugin.json",
-  "package.json",
+  "package.json"
 ] as const;
 
 /** Manifest of a Claude Code plugin, relative to its folder. */

@@ -6,12 +6,12 @@ import {
   formatTokenUsage,
   getContextUsageLevel,
   getContextUsagePercent,
-  STATUSLINE_COLOR,
+  STATUSLINE_COLOR
 } from "../../../../../lib/statusline/index.ts";
 import {
   COMPACTION_ICON,
   MODEL_FORMAT_SUFFIX_REGEX,
-  TERMINAL_COLOR_MODE,
+  TERMINAL_COLOR_MODE
 } from "../constants/index.ts";
 import type { FormatFooterOptions } from "../types/index.ts";
 
@@ -32,7 +32,7 @@ function formatLeft({
   folder,
   branch,
   modelId,
-  colorize,
+  colorize
 }: Pick<FormatFooterOptions, "folder" | "branch" | "modelId" | "colorize">): string {
   let modelText = "";
 
@@ -49,7 +49,7 @@ function formatRight({
   totals,
   context,
   autoCompaction,
-  colorize,
+  colorize
 }: Pick<FormatFooterOptions, "totals" | "context" | "autoCompaction" | "colorize">): string {
   const contextLevel = getContextUsageLevel(getContextUsagePercent(context));
   const compactionIcon = autoCompaction ? COMPACTION_ICON.AUTO : COMPACTION_ICON.MANUAL;
@@ -58,7 +58,7 @@ function formatRight({
     colorize("text", formatTokenUsage(totals)),
     colorize("muted", formatCacheUsage(totals)),
     paintText(formatContextUsage(context), CONTEXT_USAGE_LEVEL_COLOR[contextLevel]),
-    colorize("text", compactionIcon),
+    colorize("text", compactionIcon)
   ].join(" ");
 }
 
@@ -74,7 +74,7 @@ export function formatFooter({
   totals,
   context,
   autoCompaction,
-  colorize,
+  colorize
 }: FormatFooterOptions): string {
   const left = formatLeft({ folder, branch, modelId, colorize });
   const right = formatRight({ totals, context, autoCompaction, colorize });

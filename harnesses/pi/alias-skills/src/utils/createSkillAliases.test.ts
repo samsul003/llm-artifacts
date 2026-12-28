@@ -11,7 +11,7 @@ function skill(name: string, origin: SourceInfo["origin"], baseDir?: string): Sl
     name: `skill:${name}`,
     description: `${name} description`,
     source: "skill",
-    sourceInfo: sourceInfo(`/x/${name}/SKILL.md`, origin, baseDir),
+    sourceInfo: sourceInfo(`/x/${name}/SKILL.md`, origin, baseDir)
   };
 }
 
@@ -24,16 +24,16 @@ describe("createSkillAliases", () => {
     expect(
       createSkillAliases({
         commands: [skill("review-code", "package", "/pkg/helix")],
-        resolvePackageName,
-      }),
+        resolvePackageName
+      })
     ).toEqual([
-      { alias: "helix:review-code", skill: "review-code", description: "review-code description" },
+      { alias: "helix:review-code", skill: "review-code", description: "review-code description" }
     ]);
   });
 
   it("skips skills that do not come from a package", () => {
     expect(
-      createSkillAliases({ commands: [skill("mine", "top-level")], resolvePackageName }),
+      createSkillAliases({ commands: [skill("mine", "top-level")], resolvePackageName })
     ).toEqual([]);
   });
 
@@ -41,8 +41,8 @@ describe("createSkillAliases", () => {
     expect(
       createSkillAliases({
         commands: [skill("a", "package", "/pkg/unknown")],
-        resolvePackageName,
-      }),
+        resolvePackageName
+      })
     ).toEqual([]);
   });
 
@@ -52,8 +52,8 @@ describe("createSkillAliases", () => {
       {
         name: "helix:review-code",
         source: "extension",
-        sourceInfo: sourceInfo("/x", "top-level"),
-      },
+        sourceInfo: sourceInfo("/x", "top-level")
+      }
     ];
 
     expect(createSkillAliases({ commands, resolvePackageName })).toEqual([]);
@@ -64,8 +64,8 @@ describe("createSkillAliases", () => {
       {
         name: "mcp",
         source: "extension",
-        sourceInfo: sourceInfo("/x", "package", "/pkg/helix"),
-      },
+        sourceInfo: sourceInfo("/x", "package", "/pkg/helix")
+      }
     ];
 
     expect(createSkillAliases({ commands, resolvePackageName })).toEqual([]);

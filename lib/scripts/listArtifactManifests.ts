@@ -8,7 +8,7 @@ import { ARTIFACT_MANIFESTS } from "../constants/index.ts";
  */
 export function listArtifactManifests(artifactDir: string): string[] {
   return ARTIFACT_MANIFESTS.map(manifest => path.join(artifactDir, manifest)).filter(file =>
-    existsSync(file),
+    existsSync(file)
   );
 }
 

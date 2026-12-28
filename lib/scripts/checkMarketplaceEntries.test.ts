@@ -33,8 +33,8 @@ describe("checkMarketplaceEntries", () => {
     write(".claude-plugin/marketplace.json", {
       plugins: [
         { name: "helix", source: "./artifacts/helix" },
-        { name: "statusline", source: "./harnesses/claude-code/statusline" },
-      ],
+        { name: "statusline", source: "./harnesses/claude-code/statusline" }
+      ]
     });
 
     expect(checkMarketplaceEntries(root)).toEqual([]);
@@ -45,35 +45,35 @@ describe("checkMarketplaceEntries", () => {
     write(".claude-plugin/marketplace.json", { plugins: [] });
 
     expect(checkMarketplaceEntries(root)).toEqual([
-      'artifacts/helix has a plugin.json but "helix" is not in marketplace.json',
+      'artifacts/helix has a plugin.json but "helix" is not in marketplace.json'
     ]);
   });
 
   it("reports an entry whose source is not the plugin folder", () => {
     writePlugin("artifacts/helix", "helix");
     write(".claude-plugin/marketplace.json", {
-      plugins: [{ name: "helix", source: "./artifacts/other" }],
+      plugins: [{ name: "helix", source: "./artifacts/other" }]
     });
 
     expect(checkMarketplaceEntries(root)).toContain(
-      '"helix" has source ./artifacts/other, but its folder is ./artifacts/helix',
+      '"helix" has source ./artifacts/other, but its folder is ./artifacts/helix'
     );
   });
 
   it("reports an entry that points at a folder without a plugin.json", () => {
     write(".claude-plugin/marketplace.json", {
-      plugins: [{ name: "gone", source: "./artifacts/gone" }],
+      plugins: [{ name: "gone", source: "./artifacts/gone" }]
     });
 
     expect(checkMarketplaceEntries(root)).toEqual([
-      '"gone" points at ./artifacts/gone, which has no plugin.json',
+      '"gone" points at ./artifacts/gone, which has no plugin.json'
     ]);
   });
 
   it("matches an entry pinned to a git ref by name only", () => {
     writePlugin("artifacts/helix", "helix");
     write(".claude-plugin/marketplace.json", {
-      plugins: [{ name: "helix", source: { source: "github", ref: "feature" } }],
+      plugins: [{ name: "helix", source: { source: "github", ref: "feature" } }]
     });
 
     expect(checkMarketplaceEntries(root)).toEqual([]);

@@ -6,23 +6,23 @@ import { getSessionTokenUsage } from "./getSessionTokenUsage.ts";
 const assistant = (input: number, output: number, cacheRead: number, cacheWrite: number) =>
   ({
     type: SESSION_ENTRY_TYPE.MESSAGE,
-    message: { role: MESSAGE_ROLE.ASSISTANT, usage: { input, output, cacheRead, cacheWrite } },
+    message: { role: MESSAGE_ROLE.ASSISTANT, usage: { input, output, cacheRead, cacheWrite } }
   }) as unknown as SessionEntry;
 
 const user = {
   type: SESSION_ENTRY_TYPE.MESSAGE,
-  message: { role: MESSAGE_ROLE.USER },
+  message: { role: MESSAGE_ROLE.USER }
 } as unknown as SessionEntry;
 
 describe("getSessionTokenUsage", () => {
   it("adds up the token usage of the assistant messages", () => {
     expect(
-      getSessionTokenUsage([assistant(10, 5, 100, 1), user, assistant(20, 7, 200, 2)]),
+      getSessionTokenUsage([assistant(10, 5, 100, 1), user, assistant(20, 7, 200, 2)])
     ).toEqual({
       input: 30,
       output: 12,
       cacheRead: 300,
-      cacheWrite: 3,
+      cacheWrite: 3
     });
   });
 

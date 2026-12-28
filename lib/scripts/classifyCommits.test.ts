@@ -20,7 +20,7 @@ describe("classifyCommits", () => {
     [["no type at all"], RELEASE_TYPE.none],
     [["fixup something"], RELEASE_TYPE.none],
     [[], RELEASE_TYPE.none],
-    [[""], RELEASE_TYPE.none],
+    [[""], RELEASE_TYPE.none]
   ])("%j gives %s", (subjects, expected) => {
     expect(classifyCommits(subjects)).toBe(expected);
   });
@@ -44,7 +44,7 @@ describe("classify-commits command line", () => {
   const run = (input: string) =>
     spawnSync("node", ["lib/scripts/classifyCommits.ts"], {
       input,
-      encoding: "utf8",
+      encoding: "utf8"
     });
 
   it("reads subjects from stdin and prints the bump", () => {

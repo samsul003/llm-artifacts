@@ -18,7 +18,7 @@ describe("readCompactionEnabled", () => {
   it("returns false when compaction.enabled is false", () => {
     fs.writeFileSync(
       path.join(dir, "settings.json"),
-      JSON.stringify({ compaction: { enabled: false } }),
+      JSON.stringify({ compaction: { enabled: false } })
     );
 
     expect(readCompactionEnabled(dir)).toBe(false);

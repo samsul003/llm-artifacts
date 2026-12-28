@@ -31,7 +31,7 @@ export function checkMarketplaceEntries(root: string): string[] {
   const entryErrors = entries
     .filter(
       ({ source }) =>
-        typeof source === "string" && !existsSync(path.join(root, source, PLUGIN_MANIFEST)),
+        typeof source === "string" && !existsSync(path.join(root, source, PLUGIN_MANIFEST))
     )
     .map(({ name, source }) => `"${name}" points at ${source}, which has no plugin.json`);
 
