@@ -68,13 +68,13 @@ Repeat for each concept, one at a time, in three parts: the interview, the check
 3. Read that concept from the file. Show only that concept, as the idea.
 4. Ask whether this concept changes a goal or a non-goal. When the user says yes, change the Goals and non-goals section in the file.
 5. Ask follow-up questions in the reply, one at a time, that walk a scenario through the concept: what goes in, what comes out, which parts talk to which and in what order, and what can fail. Ask about the behavior, not the setting that controls it. Say what happens, not an option, flag or file name. If an answer depends on such a detail, write it as an open point.
-6. Choose the diagram type for this concept from what it needs to show, and ask the user in the reply to confirm, your pick first. Choose separately for each concept: C1 can use a different type from C2.
+6. Ask the user in the reply whether they want a diagram for this concept. If the answer is no, write `None.` under `**Diagram:**` and skip the rest of this instruction. If the answer is yes, choose the diagram type from what the concept needs to show, and ask the user in the reply to confirm, your pick first. Choose separately for each concept: C1 can use a different type from C2.
    - Who calls whom, in what order: `sequenceDiagram` (default).
    - How the parts connect: `flowchart` (component diagram).
    - What is stored and how it relates: `erDiagram`.
    - Code types and how they depend on each other: `classDiagram`.
    - If more than one fits, pick `sequenceDiagram`.
-7. Update that concept in the file: the revised lines and `**Diagram:**`. Replace the diagram placeholder under `**Diagram:**` with the diagram in a `mermaid` code fence. Then write `**Trade-offs:**` yourself: what the concept gives up, a case likely to break, or a failure. Write only what the user's answers and the files you read support. Do not ask the user to pick the trade-offs.
+7. Update that concept in the file: the revised lines and `**Diagram:**`. When the user wants a diagram, replace the placeholder under `**Diagram:**` with the diagram in a `mermaid` code fence. Then write `**Trade-offs:**` yourself: what the concept gives up, a case likely to break, or a failure. Write only what the user's answers and the files you read support. Do not ask the user to pick the trade-offs.
 
 **Checks**
 
