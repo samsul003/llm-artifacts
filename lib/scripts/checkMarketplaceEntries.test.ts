@@ -28,11 +28,11 @@ function writePlugin(dir: string, name: string): void {
 
 describe("checkMarketplaceEntries", () => {
   it("returns no errors when every plugin folder is listed", () => {
-    writePlugin("artifacts/helix", "helix");
+    writePlugin("skills/helix", "helix");
     writePlugin("harnesses/claude-code/statusline", "statusline");
     write(".claude-plugin/marketplace.json", {
       plugins: [
-        { name: "helix", source: "./artifacts/helix" },
+        { name: "helix", source: "./skills/helix" },
         { name: "statusline", source: "./harnesses/claude-code/statusline" }
       ]
     });
@@ -41,37 +41,37 @@ describe("checkMarketplaceEntries", () => {
   });
 
   it("reports a plugin folder that is not listed", () => {
-    writePlugin("artifacts/helix", "helix");
+    writePlugin("skills/helix", "helix");
     write(".claude-plugin/marketplace.json", { plugins: [] });
 
     expect(checkMarketplaceEntries(root)).toEqual([
-      'artifacts/helix has a plugin.json but "helix" is not in marketplace.json'
+      'skills/helix has a plugin.json but "helix" is not in marketplace.json'
     ]);
   });
 
   it("reports an entry whose source is not the plugin folder", () => {
-    writePlugin("artifacts/helix", "helix");
+    writePlugin("skills/helix", "helix");
     write(".claude-plugin/marketplace.json", {
-      plugins: [{ name: "helix", source: "./artifacts/other" }]
+      plugins: [{ name: "helix", source: "./skills/other" }]
     });
 
     expect(checkMarketplaceEntries(root)).toContain(
-      '"helix" has source ./artifacts/other, but its folder is ./artifacts/helix'
+      '"helix" has source ./skills/other, but its folder is ./skills/helix'
     );
   });
 
   it("reports an entry that points at a folder without a plugin.json", () => {
     write(".claude-plugin/marketplace.json", {
-      plugins: [{ name: "gone", source: "./artifacts/gone" }]
+      plugins: [{ name: "gone", source: "./skills/gone" }]
     });
 
     expect(checkMarketplaceEntries(root)).toEqual([
-      '"gone" points at ./artifacts/gone, which has no plugin.json'
+      '"gone" points at ./skills/gone, which has no plugin.json'
     ]);
   });
 
   it("matches an entry pinned to a git ref by name only", () => {
-    writePlugin("artifacts/helix", "helix");
+    writePlugin("skills/helix", "helix");
     write(".claude-plugin/marketplace.json", {
       plugins: [{ name: "helix", source: { source: "github", ref: "feature" } }]
     });

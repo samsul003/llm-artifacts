@@ -76,7 +76,7 @@ vitest.config.ts   ← also runs harnesses/**/*.test.ts
 
 ## Config Action
 
-`repo-config/action.yml` outputs `node-version` → `26`. The release workflows use it to set up Node. Artifacts are found from the folders (`artifacts/*/` and `harnesses/*/*/`), so the config holds no path.
+`repo-config/action.yml` outputs `node-version` → `26`. The release workflows use it to set up Node. Artifacts are found from the folders (`skills/*/` and `harnesses/*/*/`), so the config holds no path.
 
 Workflow usage:
 
@@ -146,7 +146,7 @@ The `test` job runs the type check before Vitest. The check also fails on code t
 | `setArtifactVersion.ts`      | `node lib/scripts/setArtifactVersion.ts <manifest> <version>`                   | Write version to a manifest — shared by both prerelease and release actions                                                                                   |
 | `listArtifactManifests.ts`   | `node lib/scripts/listArtifactManifests.ts <artifact-dir>`                      | Print the manifests that exist in an artifact folder (`.claude-plugin/plugin.json`, `plugin.json`, `package.json`), one per line                              |
 | `createPrereleaseVersion.ts` | `node lib/scripts/createPrereleaseVersion.ts <base> <branch> <timestamp> <sha>` | Print `<base>-<branch>.<timestamp>.g<sha>`, with a `b` prefix on a branch of only digits                                                                      |
-| `listArtifacts.ts`           | `node lib/scripts/listArtifacts.ts [root]`                                      | Print the artifacts as one line of JSON `[{"name","dir"}]`: folders in `artifacts/` and packages in `harnesses/<harness>/<package>/`                          |
+| `listArtifacts.ts`           | `node lib/scripts/listArtifacts.ts [root]`                                      | Print the artifacts as one line of JSON `[{"name","dir"}]`: folders in `skills/` and packages in `harnesses/<harness>/<package>/`                             |
 | `checkMarketplaceEntries.ts` | `node lib/scripts/checkMarketplaceEntries.ts [root]`                            | Print one line per mismatch between `marketplace.json` and the plugin folders, exit 1 if there is one — used by the `lint marketplace` step of `shared/test`  |
 
 ---

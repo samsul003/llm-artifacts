@@ -23,7 +23,7 @@ function write(relative: string, content = "{}"): void {
 
 describe("listArtifacts", () => {
   it("lists artifacts by folder name and harness packages by package name", () => {
-    write("artifacts/helix/.claude-plugin/plugin.json");
+    write("skills/helix/.claude-plugin/plugin.json");
     write(
       "harnesses/pi/alias-skills/package.json",
       JSON.stringify({ name: "@llm-artifacts/pi-alias-skills" })
@@ -31,19 +31,19 @@ describe("listArtifacts", () => {
     fs.mkdirSync(path.join(root, "harnesses/pi/not-a-package"), { recursive: true });
 
     expect(listArtifacts(root)).toEqual([
-      { name: "helix", dir: "artifacts/helix" },
-      { name: "pi-alias-skills", dir: "harnesses/pi/alias-skills" }
+      { name: "pi-alias-skills", dir: "harnesses/pi/alias-skills" },
+      { name: "helix", dir: "skills/helix" }
     ]);
   });
 
-  it("returns an empty list when artifacts/ and harnesses/ are missing", () => {
+  it("returns an empty list when skills/ and harnesses/ are missing", () => {
     expect(listArtifacts(root)).toEqual([]);
   });
 
   it("works when only one of the two folders exists", () => {
-    write("artifacts/helix/.claude-plugin/plugin.json");
+    write("skills/helix/.claude-plugin/plugin.json");
 
-    expect(listArtifacts(root)).toEqual([{ name: "helix", dir: "artifacts/helix" }]);
+    expect(listArtifacts(root)).toEqual([{ name: "helix", dir: "skills/helix" }]);
   });
 
   it("skips a harness folder without package.json", () => {
@@ -53,19 +53,19 @@ describe("listArtifacts", () => {
   });
 
   it("sorts the result by dir", () => {
-    write("artifacts/zeta/plugin.json");
-    write("artifacts/alpha/plugin.json");
+    write("skills/zeta/plugin.json");
+    write("skills/alpha/plugin.json");
     write("harnesses/pi/beta/package.json", JSON.stringify({ name: "@llm-artifacts/beta" }));
 
     expect(listArtifacts(root).map(item => item.dir)).toEqual([
-      "artifacts/alpha",
-      "artifacts/zeta",
-      "harnesses/pi/beta"
+      "harnesses/pi/beta",
+      "skills/alpha",
+      "skills/zeta"
     ]);
   });
 
-  it("ignores files that sit directly in artifacts/", () => {
-    write("artifacts/README.md", "x");
+  it("ignores files that sit directly in skills/", () => {
+    write("skills/README.md", "x");
 
     expect(listArtifacts(root)).toEqual([]);
   });

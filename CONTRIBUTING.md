@@ -39,7 +39,7 @@ npm run build:harnesses
 Validate the helix plugin:
 
 ```bash
-claude plugin validate artifacts/helix
+claude plugin validate skills/helix
 ```
 
 **Open a pull request**
