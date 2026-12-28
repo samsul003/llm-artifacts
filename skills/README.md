@@ -1,10 +1,10 @@
-# artifacts
+# skills
 
 Each folder is one artifact: skills and templates shared by every tool, with one manifest per tool.
 
 **Add an artifact**
 
-Create `artifacts/<name>/package.json` with these fields:
+Create `skills/<name>/package.json` with these fields:
 
 `name` ● `version` ● `repository`
 
@@ -23,7 +23,7 @@ To make the artifact installable in Claude Code, add it to `.claude-plugin/marke
 
 | What     | Pattern                 | Example                |
 | -------- | ----------------------- | ---------------------- |
-| Folder   | `artifacts/<name>/`     | `artifacts/helix/`     |
+| Folder   | `skills/<name>/`        | `skills/helix/`        |
 | npm name | `@llm-artifacts/<name>` | `@llm-artifacts/helix` |
 
 **Artifacts**

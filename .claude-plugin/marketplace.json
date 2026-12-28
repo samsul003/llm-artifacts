@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "helix",
-      "source": "./artifacts/helix"
+      "source": "./skills/helix"
     },
     {
       "name": "claude-code-statusline",

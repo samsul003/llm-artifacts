@@ -3,7 +3,7 @@ description: Derive semver bump from conventional commits and write new versions
 
 inputs:
   artifacts-json:
-    description: JSON array of artifacts as { name, dir } objects (e.g. [{"name":"helix","dir":"artifacts/helix"}])
+    description: JSON array of artifacts as { name, dir } objects (e.g. [{"name":"helix","dir":"skills/helix"}])
     required: true
 
 outputs:

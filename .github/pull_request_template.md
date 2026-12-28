@@ -10,4 +10,4 @@
 - [ ] `npm run lint:source-code`
 - [ ] `node lib/scripts/checkMarketplaceEntries.ts`
 - [ ] `npm test`
-- [ ] `claude plugin validate artifacts/helix`
+- [ ] `claude plugin validate skills/helix`
