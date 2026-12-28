@@ -11,6 +11,8 @@ export type FormatFooterOptions = {
   /** Model id as Pi reports it, shortened by `formatModelName`. */
   modelId?: string;
   totals: SessionTokenUsage;
+  /** Estimated cost of the session. Left out of the footer when it is 0 or missing. */
+  cost?: number;
   context?: ContextUsage;
   autoCompaction: boolean;
   /** Paints text in a theme color, so the footer follows the user's Pi theme. */

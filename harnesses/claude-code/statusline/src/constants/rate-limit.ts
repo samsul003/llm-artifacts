@@ -9,7 +9,6 @@ export const RATE_LIMIT_WARNING_PERCENT = 75;
 
 /** Text colors of a rate limit. */
 export const RATE_LIMIT_COLOR = {
-  LABEL: "#d7afff",
   NORMAL: "#87d787",
   WARNING: "#ff8700"
 } as const;

@@ -1,8 +1,10 @@
 import { parseColor, styleText, truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 import {
   CONTEXT_USAGE_LEVEL_COLOR,
+  CURRENCY,
   formatCacheUsage,
   formatContextUsage,
+  formatCost,
   formatTokenUsage,
   getContextUsageLevel,
   getContextUsagePercent,
@@ -44,22 +46,30 @@ function formatLeft({
   return [folderText, branchText, modelText].filter(Boolean).join(" ");
 }
 
-/** The tokens, the cache, the context usage and the compaction mode, joined by a space. */
+/** The tokens, the cache, the cost, the context usage and the compaction mode, joined by a space. A part that is not known is left out. */
 function formatRight({
   totals,
+  cost,
   context,
   autoCompaction,
   colorize
-}: Pick<FormatFooterOptions, "totals" | "context" | "autoCompaction" | "colorize">): string {
+}: Pick<
+  FormatFooterOptions,
+  "totals" | "cost" | "context" | "autoCompaction" | "colorize"
+>): string {
   const contextLevel = getContextUsageLevel(getContextUsagePercent(context));
   const compactionIcon = autoCompaction ? COMPACTION_ICON.AUTO : COMPACTION_ICON.MANUAL;
+  const costText = formatCost({ amount: cost, currency: CURRENCY.USD });
 
   return [
     colorize("text", formatTokenUsage(totals)),
     colorize("muted", formatCacheUsage(totals)),
+    costText && colorize("text", costText),
     paintText(formatContextUsage(context), CONTEXT_USAGE_LEVEL_COLOR[contextLevel]),
     colorize("text", compactionIcon)
-  ].join(" ");
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 /**
@@ -72,12 +82,13 @@ export function formatFooter({
   branch,
   modelId,
   totals,
+  cost,
   context,
   autoCompaction,
   colorize
 }: FormatFooterOptions): string {
   const left = formatLeft({ folder, branch, modelId, colorize });
-  const right = formatRight({ totals, context, autoCompaction, colorize });
+  const right = formatRight({ totals, cost, context, autoCompaction, colorize });
   const gap = " ".repeat(Math.max(1, width - visibleWidth(left) - visibleWidth(right)));
 
   return truncateToWidth(left + gap + right, width);

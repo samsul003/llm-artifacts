@@ -47,6 +47,7 @@ declare module "claude-code" {
       usage(): Promise<{
         context: { tokens?: number; window: number };
         rateLimits: RateLimit[];
+        cost?: { usd: number };
       }>;
       cwd(): Promise<string>;
       model(): Promise<string>;

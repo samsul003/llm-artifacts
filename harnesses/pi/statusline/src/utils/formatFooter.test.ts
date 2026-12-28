@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CURRENCY, formatCost } from "../../../../../lib/statusline/index.ts";
 import { formatFooter } from "./formatFooter.ts";
 
 const plain = (_color: string, text: string) => text;
@@ -71,6 +72,19 @@ describe("formatFooter", () => {
     const line = stripColors(formatFooter({ ...options, modelId }));
 
     expect(line.startsWith(`llm-artifacts main ${name} `)).toBe(true);
+  });
+
+  it("shows the estimated cost after the cache stats", () => {
+    const cost = formatCost({ amount: 0.424, currency: CURRENCY.USD });
+    const line = stripColors(formatFooter({ ...options, cost: 0.424 }));
+
+    expect(line.endsWith(`♻2.1M ✔97.4% ${cost} 43k/82k ◑52.5% ▶`)).toBe(true);
+  });
+
+  it("shows no cost when it is 0", () => {
+    const line = stripColors(formatFooter({ ...options, cost: 0 }));
+
+    expect(line.endsWith("♻2.1M ✔97.4% 43k/82k ◑52.5% ▶")).toBe(true);
   });
 
   it("shows the manual icon when automatic compaction is off", () => {

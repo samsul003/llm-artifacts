@@ -31,6 +31,39 @@ test("draws the folder, the model and the context usage", async ($, on) => {
   await ui.unmount();
 });
 
+test("draws the estimated session cost", async ($, on) => {
+  on("session.cwd", () => ({ value: "/Users/me/llm-artifacts" }));
+  on("session.model", () => ({ value: "claude-fable-5-1" }));
+  on("session.usage", () => ({ value: { ...USAGE, cost: { usd: 0.424 } } }));
+
+  const ui = await $.ui.mount(STATUS_LINE);
+
+  expect((await ui.find({ type: "Text", text: /\$/ }))?.text).toBe("~$0.42");
+  await ui.unmount();
+});
+
+test("draws no cost when the engine gives none", async ($, on) => {
+  on("session.cwd", () => ({ value: "/Users/me/llm-artifacts" }));
+  on("session.model", () => ({ value: "claude-fable-5-1" }));
+  on("session.usage", () => ({ value: USAGE }));
+
+  const ui = await $.ui.mount(STATUS_LINE);
+
+  expect(await ui.find({ type: "Text", text: /\$/ })).toBe(undefined);
+  await ui.unmount();
+});
+
+test("draws no cost when the cost is 0", async ($, on) => {
+  on("session.cwd", () => ({ value: "/Users/me/llm-artifacts" }));
+  on("session.model", () => ({ value: "claude-fable-5-1" }));
+  on("session.usage", () => ({ value: { ...USAGE, cost: { usd: 0 } } }));
+
+  const ui = await $.ui.mount(STATUS_LINE);
+
+  expect(await ui.find({ type: "Text", text: /\$/ })).toBe(undefined);
+  await ui.unmount();
+});
+
 test("turns a rate limit orange from 75%", async ($, on) => {
   on("session.cwd", () => ({ value: "/Users/me/llm-artifacts" }));
   on("session.model", () => ({ value: "claude-fable-5-1" }));
@@ -44,6 +77,17 @@ test("turns a rate limit orange from 75%", async ($, on) => {
   expect((await ui.find({ type: "Text", text: /^75%$/ }))?.props.color).toBe(
     RATE_LIMIT_COLOR.NORMAL
   );
+  await ui.unmount();
+});
+
+test("draws the rate limit label in the default text color, like the tokens", async ($, on) => {
+  on("session.cwd", () => ({ value: "/Users/me/llm-artifacts" }));
+  on("session.model", () => ({ value: "claude-fable-5-1" }));
+  on("session.usage", () => ({ value: USAGE }));
+
+  const ui = await $.ui.mount(STATUS_LINE);
+
+  expect((await ui.find({ type: "Text", text: /5h:/ }))?.props.color).toBe(undefined);
   await ui.unmount();
 });
 

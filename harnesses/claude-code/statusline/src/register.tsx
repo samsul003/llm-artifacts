@@ -3,8 +3,10 @@ import type { Register } from "claude-code";
 import {
   calculateSessionTokenUsage,
   CONTEXT_USAGE_LEVEL_COLOR,
+  CURRENCY,
   formatCacheUsage,
   formatContextUsage,
+  formatCost,
   formatTokenUsage,
   getContextUsageLevel,
   getContextUsagePercent,
@@ -64,8 +66,10 @@ export function register(on: Parameters<Register>[0]): void {
     ]);
     const {
       context: { tokens, window: contextWindow },
-      rateLimits
+      rateLimits,
+      cost
     } = session;
+    const costText = formatCost({ amount: cost?.usd, currency: CURRENCY.USD });
 
     const context = { tokens, contextWindow };
     const contextLevel = getContextUsageLevel(getContextUsagePercent(context));
@@ -80,9 +84,10 @@ export function register(on: Parameters<Register>[0]): void {
         <Box gap={1}>
           <Text>{formatTokenUsage(totals)}</Text>
           <Text dimColor>{formatCacheUsage(totals)}</Text>
+          {costText && <Text>{costText}</Text>}
           <Text color={CONTEXT_USAGE_LEVEL_COLOR[contextLevel]}>{formatContextUsage(context)}</Text>
           {limits.map(({ kind, percentUsed }) => (
-            <Text key={kind} color={RATE_LIMIT_COLOR.LABEL}>
+            <Text key={kind}>
               {RATE_LIMIT_LABEL[kind]}:
               <Text color={getRateLimitColor(percentUsed)}>{Math.round(percentUsed)}%</Text>
             </Text>

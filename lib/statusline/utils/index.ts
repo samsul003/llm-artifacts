@@ -2,6 +2,7 @@ export { calculateSessionTokenUsage } from "./calculateSessionTokenUsage.ts";
 export { formatCacheUsage } from "./formatCacheUsage.ts";
 export { formatContextSize } from "./formatContextSize.ts";
 export { formatContextUsage } from "./formatContextUsage.ts";
+export { formatCost } from "./formatCost.ts";
 export { formatTokens } from "./formatTokens.ts";
 export { formatTokenUsage } from "./formatTokenUsage.ts";
 export { getCacheHitPercent } from "./getCacheHitPercent.ts";

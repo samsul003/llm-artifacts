@@ -2,6 +2,7 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { PI_EVENT, PI_MODE } from "../../../../lib/pi/index.ts";
 import { getFolderName } from "../../../../lib/statusline/index.ts";
 import { formatFooter } from "./utils/formatFooter.ts";
+import { getSessionCost } from "./utils/getSessionCost.ts";
 import { getSessionTokenUsage } from "./utils/getSessionTokenUsage.ts";
 import { readCompactionEnabled } from "./utils/readCompactionEnabled.ts";
 import { resolveAgentDir } from "./utils/resolveAgentDir.ts";
@@ -23,6 +24,7 @@ export default function (pi: ExtensionAPI) {
           branch: footerData.getGitBranch(),
           modelId: ctx.model?.id,
           totals: getSessionTokenUsage(ctx.sessionManager.getBranch()),
+          cost: getSessionCost(ctx.sessionManager.getBranch()),
           context: ctx.getContextUsage(),
           autoCompaction,
           colorize: (color, text) => theme.fg(color, text)
