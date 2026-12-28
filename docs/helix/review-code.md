@@ -36,7 +36,7 @@ PR: N/A
 (finding blocks in the same format — omitted when nothing was dropped)
 ```
 
-The output file name is the branch name with every `/` replaced by `-`, for example `docs/_review-code/feature-my-branch.md`.
+The output file name is the branch name with every `/` replaced by `-`, then the date, for example `docs/_review-code/feature-my-branch-2026-12-28.md`. A re-run writes a new file.
 
 ---
 
@@ -48,31 +48,48 @@ Code Review
 Repository:   my-app (GitHub)
 
 What would you like to review?
-  [ ] An open PR
-  [ ] Local changes      (staged + unstaged)
-  [ ] Branch diff        (vs. main)
+  1. Local changes      (staged + unstaged)
+  2. Branch diff        (vs. main)
+  3. An open PR         (left out in local-only mode)
+  > 1
 
-  (if An open PR: free-text follow-up asks for the PR / MR number)
+  (if 3: free-text follow-up asks for the PR / MR number)
 
-Review criteria (select all that apply):
-  [x] All
-  [x] Correctness + Test coverage
-  [x] Design & Performance
-  [x] Security + a11y
+Confidence threshold?
+  1. 50 — balanced, filters speculative findings
+  2. 75 — strict, near-certain and high-impact only
+  3. 90 — very strict, near-certain only
+  > 1
 
-Confidence threshold:
-  [x] 50 — balanced, filters speculative findings
-  [ ] 75 — strict, near-certain and high-impact only
-  [ ] 90 — very strict, near-certain only
+Post the results automatically after saving? [y/N]   (skipped in local-only mode)
+  > n
 
-Review output:
-  [x] Save & await approval
-  [ ] Save & post automatically
+Which criteria? (one or more numbers, such as 2,4)
+  1. All
+  2. Correctness + Test coverage
+  3. Design & principles + Performance
+  4. Security + a11y
+  > 1
 
 Proceed? [Y/n]
 ```
 
-The walkthrough uses the host's term: MR on GitLab, PR on GitHub and Bitbucket.
+The walkthrough uses the host's term: MR on GitLab, PR on GitHub. Any other host, or GitLab without `glab`, runs in local-only mode.
+
+---
+
+## Review Criteria
+
+Each pass looks for these in its areas. The rules in `.agents/code-review.md`, when the file exists, come in addition to these, never instead of them.
+
+| Focus area          | What passes look for                                                                                                                                                                                                                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Correctness         | null/undefined access, off-by-one, wrong conditionals, unhandled edge cases, missing try/catch, unhandled promise rejections, swallowed errors, `any` escapes, unsafe casts, missing null checks                                                                                                        |
+| Test coverage       | untested branches, missing assertions, missing coverage of changed logic, tests asserting implementation over behaviour                                                                                                                                                                                 |
+| Design & principles | SRP violations, DRY (reuse existing code), tight coupling, leaky abstractions, codebase pattern deviations, nested ternaries, OOP (broken encapsulation, mutable shared state, god classes), FP (side effects in pure functions, mutating arguments), breaking API contracts, missing deprecation paths |
+| Performance         | unnecessary loops, repeated expensive calls, N+1 queries, missing memoisation, blocking operations, TOCTOU bugs, shared mutable state across async boundaries                                                                                                                                           |
+| Security            | injection, hardcoded secrets, exposed credentials, missing input validation, missing auth checks, unsafe deserialization, insecure dependencies                                                                                                                                                         |
+| a11y                | missing ARIA labels, non-keyboard-navigable elements, missing alt text, insufficient color contrast                                                                                                                                                                                                     |
 
 ---
 

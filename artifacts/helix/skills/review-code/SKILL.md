@@ -1,38 +1,19 @@
 ---
 name: review-code
-description: "Guided code review with configurable criteria, parallel workers, and confidence scoring"
+description: "Guided code review with configurable criteria, parallel passes, and confidence scoring"
 argument-hint: "review [this repo / PR or MR #123 / local changes]"
-allowed-tools: Read Write Agent Bash(git remote get-url origin) Bash(git config user.name) Bash(git branch --show-current) Bash(git status --short) Bash(git diff *) Bash(git log *) Bash(git merge-base *) Bash(mkdir docs/_review-code) Bash(gh pr view *) Bash(gh pr diff *) Bash(glab mr view *) Bash(glab mr diff *)
+allowed-tools: Read Write Agent Bash(git remote get-url origin) Bash(git config user.name) Bash(date +%F) Bash(git branch --show-current) Bash(git status --short) Bash(git diff *) Bash(git log *) Bash(git merge-base *) Bash(mkdir docs/_review-code) Bash(gh pr view *) Bash(gh pr diff *) Bash(glab mr view *) Bash(glab mr diff *) Bash(gh pr comment *) Bash(glab mr note *)
 ---
 
 ## Agent Rules
 
-- Only the user triggers this skill. Never invoke it yourself
 - Do not invoke any skill — follow these instructions directly
-- Follow the output format in § 6 exactly — no deviations
-- Review work starts only after the user answers `Y` to Proceed
-- Use the host's term for a code-review request: `MR` on GitLab, `PR` on GitHub and Bitbucket. Every rule below that says PR applies to an MR on GitLab
-- Only review lines changed in this change — discard everything else
+- Follow the output format in the Record results step exactly
+- Use the host's term for a code-review request: `MR` on GitLab, `PR` on GitHub. Every rule below that says PR applies to an MR on GitLab
+- Only review lines changed in the diff — discard everything else
 - Only read diffs and post review comments
-- Never post to PR without explicit user consent
-- Code pushes are forbidden without explicit user consent
-- Merging a PR is forbidden
-- Closing a PR is forbidden
-
----
-
-## Code Review Criteria
-
-Use these criteria when reviewing. If `.agents/code-review.md` exists in the repo root, include its rules alongside — never instead of — these defaults.
-
-| Focus area          | What agents look for                                                                                                                                                                                                                                                                                    |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Correctness         | null/undefined access, off-by-one, wrong conditionals, unhandled edge cases, missing try/catch, unhandled promise rejections, swallowed errors, `any` escapes, unsafe casts, missing null checks                                                                                                        |
-| Test coverage       | untested branches, missing assertions, missing coverage of changed logic, tests asserting implementation over behaviour                                                                                                                                                                                 |
-| Design & principles | SRP violations, DRY (reuse existing code), tight coupling, leaky abstractions, codebase pattern deviations, nested ternaries, OOP (broken encapsulation, mutable shared state, god classes), FP (side effects in pure functions, mutating arguments), breaking API contracts, missing deprecation paths |
-| Performance         | unnecessary loops, repeated expensive calls, N+1 queries, missing memoisation, blocking operations, TOCTOU bugs, shared mutable state across async boundaries                                                                                                                                           |
-| Security            | injection, hardcoded secrets, exposed credentials, missing input validation, missing auth checks, unsafe deserialization, insecure dependencies                                                                                                                                                         |
-| a11y                | missing ARIA labels, non-keyboard-navigable elements, missing alt text, insufficient color contrast                                                                                                                                                                                                     |
+- Post to the PR only when the user chose "Save & post automatically" or asks you to post later
+- Never push code, merge a PR or close a PR
 
 ---
 
@@ -40,48 +21,69 @@ Use these criteria when reviewing. If `.agents/code-review.md` exists in the rep
 
 ### 1. Detect git host
 
+Tools: Bash (`git remote get-url origin`, `git config user.name`, `date +%F`, `git branch --show-current`), Read (`.agents/code-review.md`).
+
 Run `git remote get-url origin` and infer the host:
 
 - GitHub → `gh`
-- GitLab → check for `glab` CLI first; if not installed, check for a GitLab MCP server; use whichever is available
-- Bitbucket → REST API
+- GitLab → `glab`
 
-If no remote is configured, proceed in local-only mode — skip PR-related options and do not attempt to post findings. If a remote is detected but the user is not authenticated, stop and show: `Not authenticated with <host>. Please authenticate and try again.`
+If no remote is configured, the host is neither GitHub nor GitLab, or `glab` is not installed on GitLab, proceed in local-only mode — skip PR-related options, do not attempt to post findings, and tell the user why. If a remote is detected but the user is not authenticated, stop and show: `Not authenticated with <host>. Please authenticate and try again.`
 
-Run `git config user.name` to get the reviewer name for the output file.
+Run `git config user.name` for the reviewer name, `date +%F` for today's date and `git branch --show-current` for the branch name. Never write a date from memory.
 
 Check for `.agents/code-review.md` in the repo root. If found, read it and:
 
-- Include its rules in the instructions of agents whose criteria the user selects in step 2
-- Check for a `critical-paths:` block listing high-criticality file paths or directories. If present, instruct agents to bump severity one level (up to Critical) for any finding whose file matches a listed path.
+- Give its rules to every pass, in addition to the criteria in step 3
+- If it has a `critical-paths:` block, tell the passes to raise severity one level (up to Critical) for a finding in a listed file or directory
 
 ### 2. Interactive walkthrough
 
-Ask the user in the reply, one question at a time, and wait for the answer before the next one.
+Tools: none.
 
-1. Target: What would you like to review? Options: An open PR or MR, using the host's term / Local changes / Branch diff.
-2. If "An open PR" was selected: ask `Which PR number?` (`Which MR number?` on GitLab) and accept free text.
-3. Threshold: Confidence threshold? Options: 50 — balanced / 75 — strict / 90 — very strict.
-4. Output: Review output? Options: Save & await approval / Save & post automatically. Omit if no remote, default to Save & await approval.
-5. Criteria: Which criteria? One or more of: All / Correctness + Tests / Design & Perf / Security + a11y.
-6. Confirm: Show the choices in one line (target, threshold, output, criteria) and ask: Proceed? (Y / N). On `N`, stop and do not start any review work.
+Ask one question at a time and wait for the answer. Show a list as numbered options, so the user answers with a number. Ask a two-way question as Y/N.
 
-Do not ask for any of these again after proceeding.
+1. Target: "What would you like to review?" 1. Local changes 2. Branch diff 3. An open PR, or MR on GitLab. In local-only mode, leave out option 3.
+2. If the user chose 3: ask `Which PR number?` (`Which MR number?` on GitLab) and accept free text.
+3. Threshold: "Confidence threshold?" 1. 50 — balanced 2. 75 — strict 3. 90 — very strict.
+4. Output: in local-only mode, do not ask this question and use "Save & await approval". Otherwise ask: "Post the results automatically after saving? Y/N". Y means "Save & post automatically", and N means "Save & await approval".
+5. Criteria: "Which criteria?" 1. All 2. Correctness + Test coverage 3. Design & principles + Performance 4. Security + a11y. Accept one or more numbers, such as `2,4`.
+6. Confirm: Show the choices in one line (target, threshold, output, criteria) and ask "Proceed? Y/N". On `N`, stop. On `Y`, do not ask any of these again.
 
 ### 3. Run the review passes
 
-If the user selected `All`, treat all criteria as active. Otherwise use only the selected criteria.
+Tools: Bash (`git diff HEAD`, `git status --short`, `git diff main...HEAD`, `gh pr diff <number>`, `glab mr diff <number>`, `gh pr view <number>`, `glab mr view <number>`), Read.
 
-Run passes #1–3 in this order, based on active criteria. If your tool has sub-agents, run these steps in parallel.
+**Get the diff**
 
-| Pass            | Focus areas                                                      |
-| --------------- | ---------------------------------------------------------------- |
-| Pass #1         | Correctness + Test coverage                                      |
-| Pass #2         | Design & principles + Performance                                |
-| Pass #3         | Security + a11y                                                  |
-| Coordination #4 | Cross-finding correlation, escalation, deduplication (runs last) |
+Run the command for the target the user chose, and review only its output:
 
-If one area in a pair is inactive, the paired pass reviews the remaining area only. If both areas in a pair are inactive, skip that pass entirely.
+- Local changes: `git diff HEAD`. Run `git status --short` too, and read each untracked file as an added file.
+- Branch diff: `git diff main...HEAD`.
+- An open PR: `gh pr diff <number>` on GitHub, `glab mr diff <number>` on GitLab. For the ticket id, run `gh pr view <number>` (`glab mr view <number>` on GitLab) and read the title.
+
+If the diff is empty, stop and tell the user there is nothing to review.
+
+**Run the passes**
+
+The active criteria are all of them when the user chose `All`, otherwise the selected ones. Run passes #1–3 for them, in parallel when your tool has sub-agents.
+
+| Pass    | Focus areas                       |
+| ------- | --------------------------------- |
+| Pass #1 | Correctness + Test coverage       |
+| Pass #2 | Design & principles + Performance |
+| Pass #3 | Security + a11y                   |
+
+Skip a pass when both of its areas are inactive. When only one is inactive, the pass reviews the other area only.
+
+Each pass looks for these in its areas:
+
+- **Correctness**: null/undefined access, off-by-one, wrong conditionals, unhandled edge cases, missing try/catch, unhandled promise rejections, swallowed errors, `any` escapes, unsafe casts, missing null checks
+- **Test coverage**: untested branches, missing assertions, missing coverage of changed logic, tests asserting implementation over behaviour
+- **Design & principles**: SRP violations, DRY (reuse existing code), tight coupling, leaky abstractions, codebase pattern deviations, nested ternaries, OOP (broken encapsulation, mutable shared state, god classes), FP (side effects in pure functions, mutating arguments), breaking API contracts, missing deprecation paths
+- **Performance**: unnecessary loops, repeated expensive calls, N+1 queries, missing memoisation, blocking operations, TOCTOU bugs, shared mutable state across async boundaries
+- **Security**: injection, hardcoded secrets, exposed credentials, missing input validation, missing auth checks, unsafe deserialization, insecure dependencies
+- **a11y**: missing ARIA labels, non-keyboard-navigable elements, missing alt text, insufficient color contrast
 
 Each pass must, before reporting a finding:
 
@@ -93,9 +95,12 @@ Finish all active passes before proceeding.
 
 ### 4. Coordinate findings
 
-Take all findings from passes #1–3 as input. Do not read the diff in this step — findings only.
+Tools: none.
 
-- Merge findings referring to the same issue — take the highest severity and confidence of the group
+Take all findings from passes #1–3 as input. Do not re-read the whole diff in this step — work from the findings, and look only at the lines of a concern you re-check.
+
+- Merge findings referring to the same issue, or to the same file and line — take the highest severity and confidence of the group
+- Keep one file and line per finding. A concern in two files becomes two findings
 - Lower confidence on contradicting findings
 - For cross-pass patterns indicating a higher-severity issue: re-check only that concern in the diff. Each finding may be escalated once — accept the result as final.
 
@@ -103,48 +108,53 @@ The result of this step is the final finding list. Discard the pass findings.
 
 ### 5. Score results
 
-Score each result on two axes — **Severity** and **Confidence**.
+Tools: none.
+
+Score each finding on two axes — **Severity** and **Confidence**.
 
 **Severity** (impact if real):
 
-| Severity     | Criteria                                                       |
-| ------------ | -------------------------------------------------------------- |
-| Critical (4) | Data loss, security breach, crash in production path           |
-| High (3)     | Incorrect behaviour in common path, auth bypass, data exposure |
-| Medium (2)   | Incorrect behaviour in edge case, performance degradation      |
-| Low (1)      | Style, maintainability, minor inefficiency                     |
+- Critical (4): data loss, security breach, crash in production path
+- High (3): incorrect behaviour in common path, auth bypass, data exposure
+- Medium (2): incorrect behaviour in edge case, performance degradation
+- Low (1): style, maintainability, minor inefficiency
 
 **Confidence** (certainty the issue exists) — you must cite the required evidence before assigning:
 
-| Confidence      | Criteria                                                                      | Required evidence                                                             |
-| --------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Certain (4)     | Specific file + line + full evidence chain, reproducible with no assumptions  | File path + line + exact trigger condition + why no existing code prevents it |
-| Probable (3)    | Specific file + line identified, one assumption required                      | File path + line + the one assumption being made                              |
-| Possible (2)    | Pattern matched, no full trace, could be false positive                       | Pattern matched + why a false positive is plausible                           |
-| Speculative (1) | Heuristic match only, no specific location, requires context outside the diff | Heuristic matched — no location required                                      |
+- Certain (4): file + line + full evidence chain, no assumptions. Evidence: file path, line, exact trigger condition, why no existing code prevents it
+- Probable (3): file + line, one assumption. Evidence: file path, line, the one assumption
+- Possible (2): pattern matched, no full trace, could be a false positive. Evidence: the pattern and why a false positive is plausible
+- Speculative (1): heuristic match only, no location, needs context outside the diff. Evidence: the heuristic matched
 
-Do not assign a confidence level if you cannot satisfy its required evidence.
+**Score:** read it from this table, with the severity in the row and the confidence in the column.
 
-**Score:** `(severity × confidence) / 16 × 100`
+| Severity     | Speculative (1) | Possible (2) | Probable (3) | Certain (4) |
+| ------------ | --------------- | ------------ | ------------ | ----------- |
+| Low (1)      | 6.25            | 12.5         | 18.75        | 25          |
+| Medium (2)   | 12.5            | 25           | 37.5         | 50          |
+| High (3)     | 18.75           | 37.5         | 56.25        | 75          |
+| Critical (4) | 25              | 50           | 75           | 100         |
 
-Results scoring below the user's threshold go into a `## Dropped Findings (score < <user's threshold> threshold)` section at the bottom of the output file. One exception:
+Compare each score with the user's threshold. A finding scoring below it goes into a `## Dropped Findings (score < <user's threshold> threshold)` section at the bottom of the output file. Write the section only when a finding is dropped. One exception:
 
 - Always surface **Critical** severity findings regardless of score. Flag them with `⚠ Low Confidence` in the output so the reviewer knows manual verification is required.
 
 ### 6. Record results
 
+Tools: Bash (`mkdir docs/_review-code`), Read (to check whether the file exists), Write.
+
 **Output file**
 
-- Saved to `docs/_review-code/<branch-name>.md` — replace every `/` in the branch name with `-`; if no branch name, use the review target as the filename (e.g. `local-changes`, `branch-diff`)
-- Ordered by severity (Critical first)
-- Check if `docs/_review-code/` exists before creating it — only run `mkdir` if it does not
+- Write the file in this step, to `docs/_review-code/<name>-<YYYY-MM-DD>.md`. Make `<name>` the branch name with every `/` replaced by `-`. When there is no branch name, use `local-changes` or `branch-diff`, whichever is the review target
+- Order the findings by severity: all Critical, then all High, then all Medium, then all Low. The Dropped Findings section comes last
+- Run `mkdir docs/_review-code` only if the folder does not exist
 - `docs/_*/` is already in `.gitignore` — do not append anything
-- Re-runs append to the same file; duplicates skipped by Topic
-- If no results pass the threshold, file is saved with `No results above confidence threshold (<user's threshold>).`
+- If a file with that name already exists, add `-2` before `.md`, then `-3`, and so on. Never overwrite a file
+- If no findings pass the threshold, write the file with `No results above confidence threshold (<user's threshold>).`
 
 **Output format**
 
-The output file must follow this structure exactly — one field per line, no collapsing fields onto a single line, no extra paragraphs:
+The output file must follow this structure exactly, with one field per line:
 
 ```markdown
 # Code Review — <branch-name>
@@ -155,7 +165,7 @@ Date: <YYYY-MM-DD>
 
 Ticket: <ticket id taken from the branch name or the PR / MR title, or N/A>
 
-PR: <PR number or N/A> (label this field `MR` on GitLab)
+PR: <PR number or N/A>
 
 ---
 
@@ -165,7 +175,7 @@ PR: <PR number or N/A> (label this field `MR` on GitLab)
 
 **File:** src/auth/token.ts:42
 
-**Concern:** exact file paths, line numbers, type signatures, the trigger condition, and why existing code does not prevent it — no hedging, no "could potentially", no summaries
+**Concern:** exact file paths, line numbers, type signatures, the trigger condition, and why existing code does not prevent it. Use none of the words "could", "might", "may", "potentially" or "possibly". Write "`x` throws when `y` is undefined", not "`x` could potentially throw"
 
 **Suggestion:** one concrete action with a code reference — include a code block where it aids clarity; code blocks must show only the relevant diff lines, not entire functions or files
 
@@ -174,12 +184,14 @@ PR: <PR number or N/A> (label this field `MR` on GitLab)
 <finding blocks in the same format — omit this section if nothing was dropped>
 ```
 
-Repeat the finding block (from `**Topic:**` to `**Suggestion:**`) for each finding, separated by a blank line. Do not add any other fields, paragraphs, or notes outside this structure.
+Repeat the finding block (from `**Topic:**` to `**Suggestion:**`) for each finding, separated by a blank line. Do not add any other fields, paragraphs, or notes outside this structure. On GitLab, write `MR:` instead of `PR:`. Do not copy any text in angle brackets or any note into the file: replace it with the real value.
 
 ### 7. Save & post results
 
-Save the output file immediately — the user already consented at `Proceed`. Then act on the output option selected in the walkthrough:
+Tools: Bash (`gh pr comment`, `glab mr note`), only when posting.
 
-- Save & await approval: print the file path and stop. Post only when the user explicitly asks.
-- Save & post automatically: post each result as an inline PR comment (MR comment on GitLab) immediately after saving.
-- When posting: use the value of the `**Topic:**` field as the comment heading (e.g. `**Topic:** Null check missing on user.id` → heading `Null check missing on user.id`). Post all remaining fields (`**Severity:**`, `**File:**`, `**Concern:**`, `**Suggestion:**`) verbatim beneath it — do not remove or rename any field label.
+The output file is already written. Act on the output option selected in the walkthrough:
+
+- Save & await approval: print the file path and stop.
+- Save & post automatically: immediately after saving, post each finding as one comment. On GitHub run `gh pr comment <number> --body "<comment>"`. On GitLab run `glab mr note <number> --message "<comment>"`.
+- When posting: use the value of the `**Topic:**` field as the comment heading. Post all remaining fields (`**Severity:**`, `**File:**`, `**Concern:**`, `**Suggestion:**`) verbatim beneath it — do not remove or rename any field label.

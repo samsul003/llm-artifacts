@@ -2,7 +2,7 @@
 
 ## Overview
 
-Creates one proposal document in `docs/_proposals/` from a format you pick. You answer a few questions, confirm, and the file is written. For a Helix proposal, you then go through your concepts one at a time and the command updates the file as you decide.
+Creates one proposal document in `docs/_proposals/` from a format you pick. You give the topic, the goals and the non-goals, confirm, and the file is written. For a Helix proposal, the command then proposes 3 to 4 concepts for you to confirm, and you go through them one at a time while the command updates the file as you decide.
 
 The command writes only the proposal file. It does not write code and does not commit. To check that a claim is accurate or that a planned tool works as intended, it may run small checks on a copy outside the repo, remove the copy afterwards, and record in the proposal what it ran and what it showed.
 
@@ -30,19 +30,20 @@ Hey {git config user.name}, what would you like to think through?
   > helix:write-proposal command
 
 Which proposal format?
-  [x] Helix proposal
-  [ ] Google design doc
-  [ ] Rust RFC
-  [ ] Basecamp Shape Up pitch
+  1. Helix proposal
+  2. Google design doc
+  3. Rust RFC
+  4. Basecamp Shape Up pitch
+  > 1
 
-What do you want to achieve?
+What must be true when the work is done?
   > One command that writes a proposal in the format I pick
+
+What is left out?
+  > None
 
 Source: link, path or text? (or "none")
   > none
-
-Open questions (one per question, recommended option first)
-  ...
 
 Topic:    helix:write-proposal command
 Format:   Helix proposal
@@ -54,7 +55,7 @@ Proceed? [Y/n]
 
 Nothing is written before you answer `Y`.
 
-The other three formats are filled in completely at that point. A Helix proposal is created with a draft of each concept, then continues below.
+The file is written right after, with the context, the goals and the non-goals filled in. A Helix proposal gets 3 to 4 concepts that the command proposes from the topic, for you to confirm, then continues below. The other three formats ask the questions their template still needs and fill in every section.
 
 ---
 
@@ -87,9 +88,9 @@ The file name is the date and the topic in lowercase with `-` between words, for
 
 ## Helix Proposal: Concepts
 
-You name your concepts when the file is created. They get the IDs `C1`, `C2` and so on, in the order you list them. An ID never changes, and a concept added later gets the next free number.
+The command proposes 3 to 4 concepts from the topic when it writes the file, and you confirm, rename, add or drop them. They get the IDs `C1`, `C2` and so on, in the order the command writes them. An ID never changes, and a concept added later gets the next free number.
 
-Then, one concept at a time, the command shows only that concept and walks a scenario through it: what goes in, what comes out, how the parts interact and what can fail. It writes the answers and the diagram into the file, then writes the trade-offs itself and gives you the file path, so you can check the concept in the file and report anything it got wrong. Each concept ends up like this:
+Then, one concept at a time, the command shows only that concept, asks whether it changes a goal or a non-goal, and walks a scenario through it: what goes in, what comes out, how the parts interact and what can fail. It asks whether you want a diagram, writes the answers and the diagram into the file, then writes the trade-offs itself and gives you the file path, so you can check the concept in the file and report anything it got wrong. Each concept ends up like this:
 
 ````markdown
 **Concept - C1: One command with a format picker**
@@ -118,7 +119,7 @@ flowchart LR
 
 **Approved by** says who approved the concept, or `None`. The command sets it only when you and it agree the concept is correct. A concept with `None` is not offered when you choose one.
 
-**Diagram** is chosen for each concept, and you confirm it:
+**Diagram** is optional. The command asks whether you want one for each concept. If not, the concept gets `None.`. If yes, the type is chosen for each concept, and you confirm it:
 
 | Type              | Shows                                        |
 | ----------------- | -------------------------------------------- |
@@ -133,7 +134,7 @@ When you are done, you pick the concept to choose. The Comparison table gets one
 
 ## Known Trade-offs
 
-- Topic, context and answers exist only in the conversation until you confirm. Nothing is saved before that.
+- The topic, the goals and the non-goals exist only in the conversation until you answer `Y` to Proceed. Nothing is saved before that.
 - Each concept takes several rounds of questions, so a proposal with many concepts takes longer and uses more tokens. There is no limit on concepts.
 - Only the structure is the same on every run. The wording inside the placeholders depends on your answers.
 - Only the Helix proposal format has been run in a real session. The other three formats have not.
