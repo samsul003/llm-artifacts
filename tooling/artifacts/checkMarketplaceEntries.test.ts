@@ -7,20 +7,21 @@ import { checkMarketplaceEntries } from "./checkMarketplaceEntries.ts";
 
 let root: string;
 
-beforeEach(() => {
-  root = fs.mkdtempSync(path.join(os.tmpdir(), "check-marketplace-"));
-});
-
-afterEach(() => {
-  fs.rmSync(root, { recursive: true, force: true });
-});
-
 function write(relative: string, content: unknown): void {
   const file = path.join(root, relative);
 
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(content));
 }
+
+beforeEach(() => {
+  root = fs.mkdtempSync(path.join(os.tmpdir(), "check-marketplace-"));
+  write("package.json", { workspaces: ["packages/skills/*", "packages/extensions/*/*"] });
+});
+
+afterEach(() => {
+  fs.rmSync(root, { recursive: true, force: true });
+});
 
 function writePlugin(dir: string, name: string): void {
   write(`${dir}/.claude-plugin/plugin.json`, { name });

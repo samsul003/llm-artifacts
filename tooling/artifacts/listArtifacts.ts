@@ -1,59 +1,53 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { EXTENSIONS_DIR, PACKAGE_SCOPE_REGEX, SKILLS_DIR } from "./constants/index.ts";
+import { PACKAGE_MANIFEST, PACKAGE_SCOPE_REGEX } from "./constants/index.ts";
 import type { ArtifactEntry } from "./types/index.ts";
 
 /**
- * Lists the folders in a directory.
- * @returns The folder names, sorted, or an empty list if the directory does not exist.
+ * Reads a package.json, or returns an empty object if the file is missing or not valid JSON.
  */
-function listFolders(directory: string): string[] {
-  if (!existsSync(directory)) return [];
-
-  return readdirSync(directory, { withFileTypes: true })
-    .filter(entry => entry.isDirectory())
-    .map(entry => entry.name)
-    .sort();
-}
-
-/**
- * Reads the name of a package.json.
- * @returns The name without its scope, or null if the file or the name is missing.
- */
-function readPackageName(packageJson: string): string | null {
+function readManifest(file: string): Record<string, unknown> {
   try {
-    const { name } = JSON.parse(readFileSync(packageJson, "utf8"));
-
-    return typeof name === "string" && name.length > 0
-      ? name.replace(PACKAGE_SCOPE_REGEX, "")
-      : null;
+    return JSON.parse(readFileSync(file, "utf8"));
   } catch {
-    return null;
+    return {};
   }
 }
 
 /**
- * Lists the artifacts in `packages/skills/` and the packages in `packages/extensions/<tool>/`.
- * An artifact is named after its folder, an extension after its package name without the scope.
+ * Reads the workspace patterns of the root package.json.
+ * @returns The patterns, or an empty list if there are none.
+ */
+function readWorkspacePatterns(root: string): string[] {
+  const { workspaces } = readManifest(path.join(root, PACKAGE_MANIFEST));
+
+  return Array.isArray(workspaces) ? workspaces.filter(item => typeof item === "string") : [];
+}
+
+/**
+ * Turns the manifest of a workspace folder into an artifact.
+ * @returns The entry, or null for a private package or a package without a name.
+ */
+function toArtifact(root: string, dir: string): ArtifactEntry | null {
+  const { name, private: isPrivate } = readManifest(path.join(root, dir, PACKAGE_MANIFEST));
+
+  return typeof name === "string" && name.length > 0 && isPrivate !== true
+    ? { name: name.replace(PACKAGE_SCOPE_REGEX, ""), dir }
+    : null;
+}
+
+/**
+ * Lists the publishable packages of the workspaces in the root package.json.
+ * A package is named after its package name without the scope. A private package is skipped.
  * @returns `{ name, dir }` for each one, sorted by `dir`.
  */
 export function listArtifacts(root: string): ArtifactEntry[] {
-  const entries: ArtifactEntry[] = [];
-
-  for (const name of listFolders(path.join(root, SKILLS_DIR))) {
-    entries.push({ name, dir: `${SKILLS_DIR}/${name}` });
-  }
-
-  for (const tool of listFolders(path.join(root, EXTENSIONS_DIR))) {
-    for (const folder of listFolders(path.join(root, EXTENSIONS_DIR, tool))) {
-      const dir = `${EXTENSIONS_DIR}/${tool}/${folder}`;
-      const name = readPackageName(path.join(root, dir, "package.json"));
-
-      if (name) entries.push({ name, dir });
-    }
-  }
-
-  return entries.sort((a, b) => a.dir.localeCompare(b.dir));
+  return readWorkspacePatterns(root)
+    .flatMap(pattern => globSync(`${pattern}/${PACKAGE_MANIFEST}`, { cwd: root }))
+    .map(manifest => path.posix.dirname(manifest.split(path.sep).join(path.posix.sep)))
+    .map(dir => toArtifact(root, dir))
+    .filter(entry => entry !== null)
+    .sort((a, b) => a.dir.localeCompare(b.dir));
 }
 
 if (import.meta.main) {
