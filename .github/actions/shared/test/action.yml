@@ -40,6 +40,14 @@ runs:
       shell: bash
       run: node tooling/artifacts/checkMarketplaceEntries.ts
 
+    - name: lint package visibility
+      shell: bash
+      run: node tooling/artifacts/checkPackageVisibility.ts
+
+    - name: lint shared dependencies
+      shell: bash
+      run: node tooling/artifacts/checkSharedDependencies.ts
+
     - name: validate marketplace
       shell: bash
       run: npx claude plugin validate . --strict

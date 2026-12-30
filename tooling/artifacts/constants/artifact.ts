@@ -11,6 +11,9 @@ export const PLUGIN_MANIFEST = ".claude-plugin/plugin.json";
 /** The list of plugins Claude Code can install from this repository, relative to the repo root. */
 export const MARKETPLACE_MANIFEST = ".claude-plugin/marketplace.json";
 
+/** Folder of the private packages that publishable packages bundle. Nothing in it is published. */
+export const SHARED_DIR = "packages/shared";
+
 /** Manifest of an npm package, relative to its folder. */
 export const PACKAGE_MANIFEST = "package.json";
 
