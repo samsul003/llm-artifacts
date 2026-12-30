@@ -6,6 +6,7 @@ import { listArtifacts } from "./listArtifacts.ts";
 
 /**
  * Checks that `marketplace.json` lists every plugin folder and points only at folders that exist.
+ * The name in a `plugin.json` must equal the artifact name, which the release flow matches by name.
  * An entry pinned to a git ref (an object `source`) is matched by name only.
  * @returns One error message per mismatch, or an empty list when the file is consistent.
  */
@@ -15,17 +16,23 @@ export function checkMarketplaceEntries(root: string): string[] {
 
   const folderErrors = listArtifacts(root)
     .filter(({ dir }) => existsSync(path.join(root, dir, PLUGIN_MANIFEST)))
-    .flatMap(({ dir }) => {
+    .flatMap(({ dir, name: artifactName }) => {
       const { name } = JSON.parse(readFileSync(path.join(root, dir, PLUGIN_MANIFEST), "utf8"));
       const entry = entries.find(candidate => candidate.name === name);
+      const nameErrors =
+        name !== artifactName
+          ? [`${dir}: plugin.json name "${name}" differs from artifact name "${artifactName}"`]
+          : [];
 
-      if (!entry) return [`${dir} has a plugin.json but "${name}" is not in marketplace.json`];
-
-      if (typeof entry.source === "string" && entry.source !== `./${dir}`) {
-        return [`"${name}" has source ${entry.source}, but its folder is ./${dir}`];
+      if (!entry) {
+        return [...nameErrors, `${dir} has a plugin.json but "${name}" is not in marketplace.json`];
       }
 
-      return [];
+      if (typeof entry.source === "string" && entry.source !== `./${dir}`) {
+        return [...nameErrors, `"${name}" has source ${entry.source}, but its folder is ./${dir}`];
+      }
+
+      return nameErrors;
     });
 
   const entryErrors = entries

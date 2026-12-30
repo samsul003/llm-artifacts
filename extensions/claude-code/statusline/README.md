@@ -1,4 +1,4 @@
-# @llm-artifacts/claude-code-statusline
+# @llm-artifacts/cc-statusline
 
 A Claude Code plugin that draws the status line under the prompt as one row.
 
@@ -37,11 +37,27 @@ claude plugin marketplace add samsul003/llm-artifacts
 Install the plugin:
 
 ```bash
-claude plugin install claude-code-statusline@llm-artifacts
+claude plugin install cc-statusline@llm-artifacts
 ```
 
 The row replaces the output of a `statusLine` command in `settings.json`. To go back to that output, remove the plugin:
 
 ```bash
-claude plugin uninstall claude-code-statusline@llm-artifacts
+claude plugin uninstall cc-statusline@llm-artifacts
 ```
+
+**Upgrade from `claude-code-statusline`**
+
+The plugin was renamed from `claude-code-statusline` to `cc-statusline`. Refresh the marketplace:
+
+```bash
+claude plugin marketplace update llm-artifacts
+```
+
+Install it under the new name:
+
+```bash
+claude plugin install cc-statusline@llm-artifacts
+```
+
+After that, `claude plugin update cc-statusline@llm-artifacts` works as before. The old name fails with `not found in marketplace`.

@@ -71,6 +71,22 @@ describe("checkMarketplaceEntries", () => {
     ]);
   });
 
+  it("reports a plugin whose name differs from its artifact name", () => {
+    write("extensions/claude-code/statusline/.claude-plugin/plugin.json", {
+      name: "cc-statusline"
+    });
+    write("extensions/claude-code/statusline/package.json", {
+      name: "@scope/claude-code-statusline"
+    });
+    write(".claude-plugin/marketplace.json", {
+      plugins: [{ name: "cc-statusline", source: "./extensions/claude-code/statusline" }]
+    });
+
+    expect(checkMarketplaceEntries(root)).toEqual([
+      'extensions/claude-code/statusline: plugin.json name "cc-statusline" differs from artifact name "claude-code-statusline"'
+    ]);
+  });
+
   it("matches an entry pinned to a git ref by name only", () => {
     writePlugin("skills/helix", "helix");
     write(".claude-plugin/marketplace.json", {

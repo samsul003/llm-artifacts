@@ -11,8 +11,11 @@
       "source": "./skills/helix"
     },
     {
-      "name": "claude-code-statusline",
+      "name": "cc-statusline",
       "source": "./extensions/claude-code/statusline"
     }
-  ]
+  ],
+  "renames": {
+    "claude-code-statusline": "cc-statusline"
+  }
 }
