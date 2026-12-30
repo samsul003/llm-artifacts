@@ -29,11 +29,11 @@ function writePlugin(dir: string, name: string): void {
 
 describe("checkMarketplaceEntries", () => {
   it("returns no errors when every plugin folder is listed", () => {
-    writePlugin("skills/helix", "helix");
+    writePlugin("packages/skills/helix", "helix");
     writePlugin("extensions/claude-code/statusline", "statusline");
     write(".claude-plugin/marketplace.json", {
       plugins: [
-        { name: "helix", source: "./skills/helix" },
+        { name: "helix", source: "./packages/skills/helix" },
         { name: "statusline", source: "./extensions/claude-code/statusline" }
       ]
     });
@@ -42,32 +42,32 @@ describe("checkMarketplaceEntries", () => {
   });
 
   it("reports a plugin folder that is not listed", () => {
-    writePlugin("skills/helix", "helix");
+    writePlugin("packages/skills/helix", "helix");
     write(".claude-plugin/marketplace.json", { plugins: [] });
 
     expect(checkMarketplaceEntries(root)).toEqual([
-      'skills/helix has a plugin.json but "helix" is not in marketplace.json'
+      'packages/skills/helix has a plugin.json but "helix" is not in marketplace.json'
     ]);
   });
 
   it("reports an entry whose source is not the plugin folder", () => {
-    writePlugin("skills/helix", "helix");
+    writePlugin("packages/skills/helix", "helix");
     write(".claude-plugin/marketplace.json", {
-      plugins: [{ name: "helix", source: "./skills/other" }]
+      plugins: [{ name: "helix", source: "./packages/skills/other" }]
     });
 
     expect(checkMarketplaceEntries(root)).toContain(
-      '"helix" has source ./skills/other, but its folder is ./skills/helix'
+      '"helix" has source ./packages/skills/other, but its folder is ./packages/skills/helix'
     );
   });
 
   it("reports an entry that points at a folder without a plugin.json", () => {
     write(".claude-plugin/marketplace.json", {
-      plugins: [{ name: "gone", source: "./skills/gone" }]
+      plugins: [{ name: "gone", source: "./packages/skills/gone" }]
     });
 
     expect(checkMarketplaceEntries(root)).toEqual([
-      '"gone" points at ./skills/gone, which has no plugin.json'
+      '"gone" points at ./packages/skills/gone, which has no plugin.json'
     ]);
   });
 
@@ -88,7 +88,7 @@ describe("checkMarketplaceEntries", () => {
   });
 
   it("matches an entry pinned to a git ref by name only", () => {
-    writePlugin("skills/helix", "helix");
+    writePlugin("packages/skills/helix", "helix");
     write(".claude-plugin/marketplace.json", {
       plugins: [{ name: "helix", source: { source: "github", ref: "feature" } }]
     });
@@ -101,9 +101,9 @@ describe("check-marketplace-entries command line", () => {
   const script = "lib/scripts/checkMarketplaceEntries.ts";
 
   it("exits with 0 when marketplace.json is consistent", () => {
-    writePlugin("skills/helix", "helix");
+    writePlugin("packages/skills/helix", "helix");
     write(".claude-plugin/marketplace.json", {
-      plugins: [{ name: "helix", source: "./skills/helix" }]
+      plugins: [{ name: "helix", source: "./packages/skills/helix" }]
     });
 
     const result = spawnSync("node", [script, root], { encoding: "utf8" });
@@ -113,14 +113,14 @@ describe("check-marketplace-entries command line", () => {
   });
 
   it("prints each error and exits with 1 when marketplace.json is out of date", () => {
-    writePlugin("skills/helix", "helix");
+    writePlugin("packages/skills/helix", "helix");
     write(".claude-plugin/marketplace.json", { plugins: [] });
 
     const result = spawnSync("node", [script, root], { encoding: "utf8" });
 
     expect(result.status).toBe(1);
     expect(result.stderr).toContain(
-      'skills/helix has a plugin.json but "helix" is not in marketplace.json'
+      'packages/skills/helix has a plugin.json but "helix" is not in marketplace.json'
     );
   });
 });

@@ -24,7 +24,7 @@ function write(relative: string, content = "{}"): void {
 
 describe("listArtifacts", () => {
   it("lists artifacts by folder name and extensions by package name", () => {
-    write("skills/helix/.claude-plugin/plugin.json");
+    write("packages/skills/helix/.claude-plugin/plugin.json");
     write(
       "extensions/pi/alias-skills/package.json",
       JSON.stringify({ name: "@llm-artifacts/pi-alias-skills" })
@@ -33,7 +33,7 @@ describe("listArtifacts", () => {
 
     expect(listArtifacts(root)).toEqual([
       { name: "pi-alias-skills", dir: "extensions/pi/alias-skills" },
-      { name: "helix", dir: "skills/helix" }
+      { name: "helix", dir: "packages/skills/helix" }
     ]);
   });
 
@@ -42,9 +42,9 @@ describe("listArtifacts", () => {
   });
 
   it("works when only one of the two folders exists", () => {
-    write("skills/helix/.claude-plugin/plugin.json");
+    write("packages/skills/helix/.claude-plugin/plugin.json");
 
-    expect(listArtifacts(root)).toEqual([{ name: "helix", dir: "skills/helix" }]);
+    expect(listArtifacts(root)).toEqual([{ name: "helix", dir: "packages/skills/helix" }]);
   });
 
   it("skips an extension folder without package.json", () => {
@@ -54,19 +54,19 @@ describe("listArtifacts", () => {
   });
 
   it("sorts the result by dir", () => {
-    write("skills/zeta/plugin.json");
-    write("skills/alpha/plugin.json");
+    write("packages/skills/zeta/plugin.json");
+    write("packages/skills/alpha/plugin.json");
     write("extensions/pi/beta/package.json", JSON.stringify({ name: "@llm-artifacts/beta" }));
 
     expect(listArtifacts(root).map(item => item.dir)).toEqual([
       "extensions/pi/beta",
-      "skills/alpha",
-      "skills/zeta"
+      "packages/skills/alpha",
+      "packages/skills/zeta"
     ]);
   });
 
-  it("ignores files that sit directly in skills/", () => {
-    write("skills/README.md", "x");
+  it("ignores files that sit directly in packages/skills/", () => {
+    write("packages/skills/README.md", "x");
 
     expect(listArtifacts(root)).toEqual([]);
   });
@@ -74,13 +74,13 @@ describe("listArtifacts", () => {
 
 describe("list-artifacts command line", () => {
   it("prints the artifacts as JSON", () => {
-    write("skills/helix/.claude-plugin/plugin.json");
+    write("packages/skills/helix/.claude-plugin/plugin.json");
 
     const result = spawnSync("node", ["lib/scripts/listArtifacts.ts", root], {
       encoding: "utf8"
     });
 
     expect(result.status).toBe(0);
-    expect(JSON.parse(result.stdout)).toEqual([{ name: "helix", dir: "skills/helix" }]);
+    expect(JSON.parse(result.stdout)).toEqual([{ name: "helix", dir: "packages/skills/helix" }]);
   });
 });

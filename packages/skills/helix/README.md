@@ -10,10 +10,10 @@ Run a code review from the prompt:
 
 **Skills**
 
-| Skill                                                        | Description                                                                                  |
-| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| [`helix:review-code`](../../docs/helix/review-code.md)       | Run code review with parallel workers and confidence scoring                                 |
-| [`helix:write-proposal`](../../docs/helix/write-proposal.md) | Write a proposal as a Helix proposal, Google design doc, Rust RFC or Basecamp Shape Up pitch |
+| Skill                                                              | Description                                                                                  |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| [`helix:review-code`](../../../../docs/helix/review-code.md)       | Run code review with parallel workers and confidence scoring                                 |
+| [`helix:write-proposal`](../../../../docs/helix/write-proposal.md) | Write a proposal as a Helix proposal, Google design doc, Rust RFC or Basecamp Shape Up pitch |
 
 ## Claude Code
 

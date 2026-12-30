@@ -12,7 +12,7 @@ export const PLUGIN_MANIFEST = ".claude-plugin/plugin.json";
 export const MARKETPLACE_MANIFEST = ".claude-plugin/marketplace.json";
 
 /** Folder that holds artifacts such as the helix plugin. The artifact name is the folder name. */
-export const SKILLS_DIR = "skills";
+export const SKILLS_DIR = "packages/skills";
 
 /** Folder that holds per-tool packages, as `extensions/<tool>/<package>/`. */
 export const EXTENSIONS_DIR = "extensions";
