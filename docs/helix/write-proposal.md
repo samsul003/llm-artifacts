@@ -4,7 +4,7 @@
 
 Creates one proposal document in `docs/_proposals/` from a format you pick. You give the topic, the goals and the non-goals, confirm, and the file is written. For a Helix proposal, the command then proposes 3 to 4 concepts for you to confirm, and you go through them one at a time while the command updates the file as you decide.
 
-The command writes only the proposal file. It does not write code and does not commit. To check that a claim is accurate or that a planned tool works as intended, it may run small checks on a copy outside the repo, remove the copy afterwards, and record in the proposal what it ran and what it showed.
+The command writes only the proposal file, does not write code and does not commit. To check that a claim is accurate or that a planned tool works as intended, it may run small checks on a copy outside the repo, remove the copy afterwards, and record in the proposal what it ran and what it showed.
 
 ---
 
@@ -88,9 +88,9 @@ The file name is the date and the topic in lowercase with `-` between words, for
 
 ## Helix Proposal: Concepts
 
-The command proposes 3 to 4 concepts from the topic when it writes the file, and you confirm, rename, add or drop them. They get the IDs `C1`, `C2` and so on, in the order the command writes them. An ID never changes, and a concept added later gets the next free number.
+The command proposes 3 to 4 concepts from the topic when it writes the file, and you confirm, rename, add or drop them. The concepts get the IDs `C1`, `C2` and so on, in the order the command writes them. An ID never changes, and a concept added later gets the next free number.
 
-Then, one concept at a time, the command shows only that concept, asks whether it changes a goal or a non-goal, and walks a scenario through it: what goes in, what comes out, how the parts interact and what can fail. It asks whether you want a diagram, writes the answers and the diagram into the file, then writes the trade-offs itself and gives you the file path, so you can check the concept in the file and report anything it got wrong. Each concept ends up like this:
+Then, one concept at a time, the command shows only that concept, asks whether it changes a goal or a non-goal, and walks a scenario through it: what goes in, what comes out, how the parts interact and what can fail. The command asks whether you want a diagram, writes the answers and the diagram into the file, then writes the trade-offs itself and gives you the file path, so you can check the concept in the file and report anything it got wrong. Each concept ends up like this:
 
 ````markdown
 **Concept - C1: One command with a format picker**
@@ -115,7 +115,7 @@ flowchart LR
 
 **Status** is `Proposed`, `Accepted` or `Rejected`. If you drop a concept, it becomes `Rejected`.
 
-**Effort** is a T-shirt size for how much work the concept takes to implement, relative to the other concepts: `XS`, `S`, `M`, `L` or `XL`. It is `Unknown` until you and the command agree on a size.
+**Effort** is a T-shirt size for how much work the concept takes to implement, relative to the other concepts: `XS`, `S`, `M`, `L` or `XL`. The value is `Unknown` until you and the command agree on a size.
 
 **Approved by** says who approved the concept, or `None`. The command sets it only when you and it agree the concept is correct. A concept with `None` is not offered when you choose one.
 

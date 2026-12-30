@@ -22,5 +22,5 @@ The bypass list also lets the owner and admins merge a PR whose `test` check fai
 
 **Settings to avoid**
 
-- Do not add a separate classic branch protection rule for `main`. It is enforced on top of the ruleset and ignores the ruleset bypass list, which blocks the release push.
+- Do not add a separate classic branch protection rule for `main`, because it is enforced on top of the ruleset and ignores the ruleset bypass list, which blocks the release push.
 - Do not enable **Restrict updates** on personal repos. GitHub does not honour role-based bypasses for that rule on personal accounts, which blocks PR merges even for the repo owner.

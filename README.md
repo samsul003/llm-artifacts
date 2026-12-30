@@ -96,6 +96,6 @@ pi remove npm:@llm-artifacts/helix
 
 ## Disclosure
 
-- **Data:** the artifacts in this repository collect no data. They have no analytics or telemetry and send nothing to the author.
+- **Data:** the artifacts in this repository collect no data, have no analytics or telemetry and send nothing to the author.
 - **Where they run:** inside Claude Code or Pi, on your machine. What those tools send is covered by their own terms, not by this repository.
 - **License:** MIT. See [LICENSE](LICENSE).

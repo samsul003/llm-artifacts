@@ -90,7 +90,7 @@ Workflow usage:
     node-version: ${{ steps.config-loader.outputs.node-version }}
 ```
 
-`shared/install-dependencies` and `shared/test` do not use `repo-config`. They take the Node version from `engines.node` in `package.json`.
+`shared/install-dependencies` and `shared/test` do not use `repo-config` and take the Node version from `engines.node` in `package.json`.
 
 ---
 
@@ -132,10 +132,12 @@ The code that the workflows run lives in `lib/` at the repo root:
 - Scripts are in `lib/scripts/`. Each one exports its function, runs from the command line only when run directly, and has a `*.test.ts` file next to it.
 - Shared constants (the commit type and version regexes, and the release types) are in `lib/constants/`, and shared types in `lib/types/`.
 - Each folder has an `index.ts`. Scripts import from `../constants/index.ts` and `../types/index.ts`, because Node needs the full path.
-- `lib/index.ts` is the entry point for code outside `lib/`. It exports the constants, the types and the script functions.
+- `lib/index.ts` is the entry point for code outside `lib/` and exports the constants, the types and the script functions.
 - The unit tests import the functions from `lib/index.ts`, so a broken export fails a test. Scripts inside `lib/` do not import it, which would make an import loop.
 
-Node runs the `.ts` files directly and removes the types, so it never reports a type error. `npm test` type-checks the projects with `tsc -b` through the `typecheck` setting of `vitest.config.ts`, and `npm run lint:types` runs the same check without the tests, for a quick check on your machine. CI does not run it. [TypeScript and Vite config](typescript-config.md) explains the projects it builds.
+Node runs the `.ts` files directly and removes the types, so it never reports a type error. `npm test` type-checks the projects with `tsc -b` through the `typecheck` setting of `vitest.config.ts`, and `npm run lint:types` runs the same check without the tests, for a quick check on your machine.
+
+CI does not run `npm run lint:types`. [TypeScript and Vite config](typescript-config.md) explains the projects it builds.
 
 The `test` job runs the type check inside the `run tests` step. The check also fails on code that Node cannot run: an `enum`, a `namespace` with runtime code, a parameter property, a type import without `import type`, or an import without the `.ts` ending.
 

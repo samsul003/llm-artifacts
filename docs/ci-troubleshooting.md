@@ -4,11 +4,11 @@ Failures in the CI pipeline. Each entry starts with the symptom you see in the l
 
 ## A shell step fails and the log does not show which command
 
-| Part  | Detail                                                                                                                                                                 |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cause | The log shows only the exit code of the step                                                                                                                           |
-| Check | Add `set -x` at the top of the `run` block. It prints every command and its arguments before it runs, and the last printed line before the exit is the failing command |
-| Fix   | Fix that command, then remove `set -x`, because it leaks environment variable values into logs                                                                         |
+| Part  | Detail                                                                                                                                                           |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cause | The log shows only the exit code of the step                                                                                                                     |
+| Check | Add `set -x` at the top of the `run` block to print every command and its arguments before it runs. The last printed line before the exit is the failing command |
+| Fix   | Fix that command, then remove `set -x`, because it leaks environment variable values into logs                                                                   |
 
 ## The push in the release job is rejected with `GH013`
 

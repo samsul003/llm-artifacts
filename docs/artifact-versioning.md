@@ -49,7 +49,7 @@ CI reads the branch name only to put it in the prerelease version.
 
 ## Prerelease Version Format
 
-On each push to a branch other than `main` (the stage pipeline), CI computes this version for each changed artifact. It patches a copy of the artifact's manifests, publishes the copy to npm under the `canary` dist-tag, and publishes the first manifest as a GitHub prerelease asset — without modifying the branch:
+On each push to a branch other than `main` (the stage pipeline), CI computes this version for each changed artifact, patches a copy of the artifact's manifests, publishes the copy to npm under the `canary` dist-tag, and publishes the first manifest as a GitHub prerelease asset — without modifying the branch:
 
 ```
 <base-version>-<branch>.<timestamp>.g<short-sha>
@@ -113,7 +113,7 @@ CI reads the commit subjects described in [Which Commits CI Reads](#which-commit
 - `!` on any other type, such as `refactor!:`, does not release.
 - The script applies no special rule for versions below `1.0.0`.
 
-A squash merge uses the PR title as the commit subject on `main`. It is one of the subjects CI reads. A title with a type, such as `feat:`, adds that bump. A title with no type, such as `Update review command`, adds none.
+A squash merge uses the PR title as the commit subject on `main`, which is one of the subjects CI reads. A title with a type, such as `feat:`, adds that bump. A title with no type, such as `Update review command`, adds none.
 
 ---
 

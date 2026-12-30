@@ -8,4 +8,4 @@ The release and prerelease jobs publish each artifact and extension to npm with 
 - A prerelease is published under the `canary` dist-tag, never `latest`.
 - A failed publish does not rerun on its own, because `pipeline-on-production.yml` skips a push whose commit message starts with `chore(release):`.
 
-To recover from a failed publish, run `manual-npm-publish-on-failure.yml` by hand. It publishes every artifact whose current version is not on npm.
+To recover from a failed publish, run `manual-npm-publish-on-failure.yml` by hand, which publishes every artifact whose current version is not on npm.

@@ -48,8 +48,8 @@ Open the PR against `main`. A squash merge uses the PR title as the commit subje
 
 **What happens to your change**
 
-- A push to your branch runs `pipeline-on-stage`. It publishes a prerelease of each changed artifact to npm under `canary`.
-- A merge into `main` runs `pipeline-on-production`. It releases each artifact that has a `feat`, `fix` or breaking commit since its last tag.
+- A push to your branch runs `pipeline-on-stage`, which publishes a prerelease of each changed artifact to npm under `canary`.
+- A merge into `main` runs `pipeline-on-production`, which releases each artifact that has a `feat`, `fix` or breaking commit since its last tag.
 
 **Read more**
 

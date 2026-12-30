@@ -25,7 +25,9 @@ An extension has no config of its own.
 
 ## Type check
 
-`npm run lint:types` runs `tsc -b tsconfig.json`. Use it for a quick type check on your machine. `npm test` runs the same check, through the `typecheck` setting of `vitest.config.ts`, so a type error in a source file, a test file or a tool config fails the test run, and CI needs no separate step. The setting uses `build: true`, because the root `tsconfig.json` is a solution file: it owns no files and lists the projects to build, and plain `tsc` would check nothing.
+`npm run lint:types` runs `tsc -b tsconfig.json`. Use it for a quick type check on your machine.
+
+`npm test` runs the same check, through the `typecheck` setting of `vitest.config.ts`, so a type error in a source file, a test file or a tool config fails the test run, and CI needs no separate step. The setting uses `build: true`, because the root `tsconfig.json` is a solution file: it owns no files and lists the projects to build, and plain `tsc` would check nothing.
 
 ```json
 {
@@ -39,7 +41,9 @@ An extension has no config of its own.
 }
 ```
 
-Each project extends `tsconfig.rules.json`. `lib/` and every harness have two: `tsconfig.source.json` for the source code and `tsconfig.test.json` for the `*.test.ts` files. Their own `tsconfig.json` is a solution file that lists the two. `tsc -b` builds the projects in dependency order and skips a project whose inputs have not changed.
+Each project extends `tsconfig.rules.json`. `lib/` and every harness have two: `tsconfig.source.json` for the source code and `tsconfig.test.json` for the `*.test.ts` files.
+
+The `tsconfig.json` of `lib/` and of every harness is a solution file that lists the two. `tsc -b` builds the projects in dependency order and skips a project whose inputs have not changed.
 
 - `tsconfig.rules.json` sets `strict`, the unused and implicit-return checks, `composite` and `emitDeclarationOnly`.
 - A project writes declaration files to its own `.tsbuild/` folder, which git ignores. `composite` requires the output.
