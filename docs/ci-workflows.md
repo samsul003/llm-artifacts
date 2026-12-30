@@ -115,10 +115,11 @@ Workflow usage:
 4. `install actionlint` installs `actionlint` at a pinned version.
 5. `lint workflows` runs `npm run lint:workflows`.
 6. `lint marketplace` runs `node lib/scripts/checkMarketplaceEntries.ts`.
-7. `lint source code` runs `npm run lint:source-code`.
-8. `verify extension build` runs `npm run build:extensions` and fails if `git diff --exit-code -- extensions` finds a difference.
-9. `run tests` runs `npm test`, which runs the Vitest tests and type-checks every project (see [TypeScript and Vite config](typescript-config.md)).
-10. `run claude plugin tests` runs `npm run test:claude`.
+7. `validate marketplace` runs `npx claude plugin validate . --strict`, with the Claude Code CLI pinned in `package.json`. It fails on a reserved plugin name, such as one that starts with `claude-`, and on any warning.
+8. `lint source code` runs `npm run lint:source-code`.
+9. `verify extension build` runs `npm run build:extensions` and fails if `git diff --exit-code -- extensions` finds a difference.
+10. `run tests` runs `npm test`, which runs the Vitest tests and type-checks every project (see [TypeScript and Vite config](typescript-config.md)).
+11. `run claude plugin tests` runs `npm run test:claude`.
 
 [Testing and Linting](testing-and-linting.md) lists the commands to run on your machine.
 
@@ -138,15 +139,15 @@ Node runs the `.ts` files directly and removes the types, so it never reports a 
 
 The `test` job runs the type check inside the `run tests` step. The check also fails on code that Node cannot run: an `enum`, a `namespace` with runtime code, a parameter property, a type import without `import type`, or an import without the `.ts` ending.
 
-| Script                       | Usage                                                                           | Purpose                                                                                                                                                       |
-| ---------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bumpVersion.ts`             | `node lib/scripts/bumpVersion.ts <version> <patch\|minor\|major>`               | Calculate next semver from current version and bump type, exit 1 for an unknown bump or a version that is not `x.y.z` — used by `bump-release-version` action |
-| `classifyCommits.ts`         | `printf '%s\n' "<subject>" \| node lib/scripts/classifyCommits.ts`              | Read commit subjects from stdin, print `major`, `minor`, `patch` or `none` — used by `bump-release-version` action                                            |
-| `setArtifactVersion.ts`      | `node lib/scripts/setArtifactVersion.ts <manifest> <version>`                   | Write version to a manifest — shared by both prerelease and release actions                                                                                   |
-| `listArtifactManifests.ts`   | `node lib/scripts/listArtifactManifests.ts <artifact-dir>`                      | Print the manifests that exist in an artifact folder (`.claude-plugin/plugin.json`, `plugin.json`, `package.json`), one per line                              |
-| `createPrereleaseVersion.ts` | `node lib/scripts/createPrereleaseVersion.ts <base> <branch> <timestamp> <sha>` | Print `<base>-<branch>.<timestamp>.g<sha>`, with a `b` prefix on a branch of only digits                                                                      |
-| `listArtifacts.ts`           | `node lib/scripts/listArtifacts.ts [root]`                                      | Print the artifacts as one line of JSON `[{"name","dir"}]`: folders in `skills/` and packages in `extensions/<harness>/<package>/`                            |
-| `checkMarketplaceEntries.ts` | `node lib/scripts/checkMarketplaceEntries.ts [root]`                            | Print one line per mismatch between `marketplace.json` and the plugin folders, exit 1 if there is one — used by the `lint marketplace` step of `shared/test`  |
+| Script                       | Usage                                                                           | Purpose                                                                                                                                                                                                                   |
+| ---------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bumpVersion.ts`             | `node lib/scripts/bumpVersion.ts <version> <patch\|minor\|major>`               | Calculate next semver from current version and bump type, exit 1 for an unknown bump or a version that is not `x.y.z` — used by `bump-release-version` action                                                             |
+| `classifyCommits.ts`         | `printf '%s\n' "<subject>" \| node lib/scripts/classifyCommits.ts`              | Read commit subjects from stdin, print `major`, `minor`, `patch` or `none` — used by `bump-release-version` action                                                                                                        |
+| `setArtifactVersion.ts`      | `node lib/scripts/setArtifactVersion.ts <manifest> <version>`                   | Write version to a manifest — shared by both prerelease and release actions                                                                                                                                               |
+| `listArtifactManifests.ts`   | `node lib/scripts/listArtifactManifests.ts <artifact-dir>`                      | Print the manifests that exist in an artifact folder (`.claude-plugin/plugin.json`, `plugin.json`, `package.json`), one per line                                                                                          |
+| `createPrereleaseVersion.ts` | `node lib/scripts/createPrereleaseVersion.ts <base> <branch> <timestamp> <sha>` | Print `<base>-<branch>.<timestamp>.g<sha>`, with a `b` prefix on a branch of only digits                                                                                                                                  |
+| `listArtifacts.ts`           | `node lib/scripts/listArtifacts.ts [root]`                                      | Print the artifacts as one line of JSON `[{"name","dir"}]`: folders in `skills/` and packages in `extensions/<harness>/<package>/`                                                                                        |
+| `checkMarketplaceEntries.ts` | `node lib/scripts/checkMarketplaceEntries.ts [root]`                            | Print one line per mismatch between `marketplace.json` and the plugin folders, including a plugin name that differs from its artifact name, exit 1 if there is one — used by the `lint marketplace` step of `shared/test` |
 
 ---
 

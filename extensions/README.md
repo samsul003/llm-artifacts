@@ -24,6 +24,8 @@ Put code that two harnesses use in `lib/<topic>/`, such as `lib/statusline/` and
 | Folder   | `extensions/<harness>/<package>/`    | `extensions/pi/alias-skills/`    |
 | npm name | `@llm-artifacts/<harness>-<package>` | `@llm-artifacts/pi-alias-skills` |
 
+The harness in a name is the folder name, except Claude Code, which is `cc`, because the plugin names that start with `claude-` and `claude-code` itself are reserved. The plugin name and the npm name without the scope are equal.
+
 **Configs**
 
 Configs live in the harness folder, not in the packages: a `tsconfig.json`, a `tsconfig.source.json`, a `tsconfig.test.json` and a `vite.config.ts`. The source config extends the root `tsconfig.rules.json`, which holds every rule, and adds only what the harness needs. The test config extends the source config and covers the `*.test.ts` files. The `tsconfig.json` only lists the two. A new harness adds its folder as a reference in the root `tsconfig.json`. See [TypeScript and Vite config](../docs/typescript-config.md).
@@ -32,5 +34,5 @@ Configs live in the harness folder, not in the packages: a `tsconfig.json`, a `t
 
 | Harness                              | Packages                                                         |
 | ------------------------------------ | ---------------------------------------------------------------- |
-| [Claude Code](claude-code/README.md) | `@llm-artifacts/claude-code-statusline`                          |
+| [Claude Code](claude-code/README.md) | `@llm-artifacts/cc-statusline`                                   |
 | [Pi](pi/README.md)                   | `@llm-artifacts/pi-alias-skills`, `@llm-artifacts/pi-statusline` |
