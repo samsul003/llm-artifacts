@@ -1,6 +1,6 @@
 {
   "name": "cc-statusline",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Draws the status line under the prompt: folder, model, tokens, cache, context use and rate limits",
   "author": {
     "name": "Samsul Arefin"
