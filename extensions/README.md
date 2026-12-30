@@ -1,10 +1,10 @@
-# harnesses
+# extensions
 
-Each folder is a harness, and each folder inside it is one npm package.
+Each folder is a harness (Claude Code, Pi), and each folder inside it is one extension: an npm package that runs inside that harness. Claude Code calls these packages plugins.
 
 **Add a package**
 
-Create `harnesses/<harness>/<package>/package.json` with these fields:
+Create `extensions/<harness>/<package>/package.json` with these fields:
 
 `name` ● `version` ● `repository`
 
@@ -12,7 +12,7 @@ CI finds the package by that file. The release name is the `name` without the sc
 
 **Share code between packages**
 
-Put code that two harnesses use in `lib/<topic>/`, such as `lib/statusline/` and import it from the package's `src/`. A harness loads one self-contained file, so the package needs a `build` script that bundles `src/` into `dist/` with Vite, and the harness loads the file from there. The harness's `vite.config.ts` extends the one at the repo root, and each `build` script runs `vite build --config ../vite.config.ts`. Commit `dist/`. `npm run build:harnesses` runs every `build` script, and CI fails if a committed bundle is out of date.
+Put code that two harnesses use in `lib/<topic>/`, such as `lib/statusline/` and import it from the package's `src/`. A harness loads one self-contained file, so the package needs a `build` script that bundles `src/` into `dist/` with Vite, and the harness loads the file from there. The harness's `vite.config.ts` extends the one at the repo root, and each `build` script runs `vite build --config ../vite.config.ts`. Commit `dist/`. `npm run build:extensions` runs every `build` script, and CI fails if a committed bundle is out of date.
 
 **Naming Convention**
 
@@ -21,7 +21,7 @@ Put code that two harnesses use in `lib/<topic>/`, such as `lib/statusline/` and
 | What     | Pattern                              | Example                          |
 | -------- | ------------------------------------ | -------------------------------- |
 | Package  | `<verb>-<noun>`                      | `alias-skills`                   |
-| Folder   | `harnesses/<harness>/<package>/`     | `harnesses/pi/alias-skills/`     |
+| Folder   | `extensions/<harness>/<package>/`    | `extensions/pi/alias-skills/`    |
 | npm name | `@llm-artifacts/<harness>-<package>` | `@llm-artifacts/pi-alias-skills` |
 
 **Configs**

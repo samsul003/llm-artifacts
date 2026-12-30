@@ -82,13 +82,13 @@ describe("the Oxlint config", () => {
       "no-use-before-define"
     ],
     [
-      "lib importing a harness",
+      "lib importing an extension",
       {
-        "harnesses/claude-code/y/src/b.ts": "export const y = 1;\n",
+        "extensions/claude-code/y/src/b.ts": "export const y = 1;\n",
         "lib/scripts/up.ts":
-          'import { y } from "../../harnesses/claude-code/y/src/b.ts";\nexport const up = y;\n'
+          'import { y } from "../../extensions/claude-code/y/src/b.ts";\nexport const up = y;\n'
       },
-      "lib must not import harnesses"
+      "lib must not import extensions"
     ],
     [
       "constants importing code above them",
@@ -101,8 +101,8 @@ describe("the Oxlint config", () => {
     [
       "a Pi package importing a Claude Code package",
       {
-        "harnesses/claude-code/y/src/b.ts": "export const y = 1;\n",
-        "harnesses/pi/x/src/a.ts":
+        "extensions/claude-code/y/src/b.ts": "export const y = 1;\n",
+        "extensions/pi/x/src/a.ts":
           'import { y } from "../../../claude-code/y/src/b.ts";\nexport const x = y;\n'
       },
       "a Pi package must not import a Claude Code package"
@@ -110,8 +110,8 @@ describe("the Oxlint config", () => {
     [
       "a Claude Code package importing a Pi package",
       {
-        "harnesses/pi/x/src/a.ts": "export const x = 1;\n",
-        "harnesses/claude-code/y/src/b.ts":
+        "extensions/pi/x/src/a.ts": "export const x = 1;\n",
+        "extensions/claude-code/y/src/b.ts":
           'import { x } from "../../../pi/x/src/a.ts";\nexport const y = x;\n'
       },
       "a Claude Code package must not import a Pi package"

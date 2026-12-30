@@ -14,7 +14,7 @@
 
 ## Goal
 
-Reusable CI actions for artifact versioning and npm publishing: one Node config (`repo-config`) and shared actions that work for every artifact and harness package. Every push first passes the checks (lint and tests), and only then do the versioning jobs run.
+Reusable CI actions for artifact versioning and npm publishing: one Node config (`repo-config`) and shared actions that work for every artifact and extension. Every push first passes the checks (lint and tests), and only then do the versioning jobs run.
 
 ---
 
@@ -69,14 +69,14 @@ lib/
     artifact.ts
     prerelease.ts
     release.ts
-vitest.config.ts   ← also runs harnesses/**/*.test.ts
+vitest.config.ts   ← also runs extensions/**/*.test.ts
 ```
 
 ---
 
 ## Config Action
 
-`repo-config/action.yml` outputs `node-version` → `26`. The release workflows use it to set up Node. Artifacts are found from the folders (`skills/*/` and `harnesses/*/*/`), so the config holds no path.
+`repo-config/action.yml` outputs `node-version` → `26`. The release workflows use it to set up Node. Artifacts are found from the folders (`skills/*/` and `extensions/*/*/`), so the config holds no path.
 
 Workflow usage:
 
@@ -116,7 +116,7 @@ Workflow usage:
 5. `lint workflows` runs `npm run lint:workflows`.
 6. `lint marketplace` runs `node lib/scripts/checkMarketplaceEntries.ts`.
 7. `lint source code` runs `npm run lint:source-code`.
-8. `verify harness build` runs `npm run build:harnesses` and fails if `git diff --exit-code -- harnesses` finds a difference.
+8. `verify extension build` runs `npm run build:extensions` and fails if `git diff --exit-code -- extensions` finds a difference.
 9. `run tests` runs `npm test`, which runs the Vitest tests and type-checks every project (see [TypeScript and Vite config](typescript-config.md)).
 10. `run claude plugin tests` runs `npm run test:claude`.
 
@@ -145,7 +145,7 @@ The `test` job runs the type check inside the `run tests` step. The check also f
 | `setArtifactVersion.ts`      | `node lib/scripts/setArtifactVersion.ts <manifest> <version>`                   | Write version to a manifest — shared by both prerelease and release actions                                                                                   |
 | `listArtifactManifests.ts`   | `node lib/scripts/listArtifactManifests.ts <artifact-dir>`                      | Print the manifests that exist in an artifact folder (`.claude-plugin/plugin.json`, `plugin.json`, `package.json`), one per line                              |
 | `createPrereleaseVersion.ts` | `node lib/scripts/createPrereleaseVersion.ts <base> <branch> <timestamp> <sha>` | Print `<base>-<branch>.<timestamp>.g<sha>`, with a `b` prefix on a branch of only digits                                                                      |
-| `listArtifacts.ts`           | `node lib/scripts/listArtifacts.ts [root]`                                      | Print the artifacts as one line of JSON `[{"name","dir"}]`: folders in `skills/` and packages in `harnesses/<harness>/<package>/`                             |
+| `listArtifacts.ts`           | `node lib/scripts/listArtifacts.ts [root]`                                      | Print the artifacts as one line of JSON `[{"name","dir"}]`: folders in `skills/` and packages in `extensions/<harness>/<package>/`                            |
 | `checkMarketplaceEntries.ts` | `node lib/scripts/checkMarketplaceEntries.ts [root]`                            | Print one line per mismatch between `marketplace.json` and the plugin folders, exit 1 if there is one — used by the `lint marketplace` step of `shared/test`  |
 
 ---
@@ -162,11 +162,11 @@ install  →  test  →  release  (calls the release workflow)
 
 What each job does:
 
-| Job       | What it does                                                                                                                                                                                                 |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `install` | `shared/install-dependencies`: install once, save `node_modules` to the cache                                                                                                                                |
-| `test`    | `shared/test`: restore the cache, then the secret scan, Prettier, `actionlint` on the workflow files, the repo checks, the type check, the harness build check, then Vitest and the Claude Code plugin tests |
-| `release` | Calls `release-on-production.yml` or `release-on-stage.yml`, which have no trigger of their own. Passes `secrets: inherit` and grants `contents: write`                                                      |
+| Job       | What it does                                                                                                                                                                                                   |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `install` | `shared/install-dependencies`: install once, save `node_modules` to the cache                                                                                                                                  |
+| `test`    | `shared/test`: restore the cache, then the secret scan, Prettier, `actionlint` on the workflow files, the repo checks, the type check, the extension build check, then Vitest and the Claude Code plugin tests |
+| `release` | Calls `release-on-production.yml` or `release-on-stage.yml`, which have no trigger of their own. Passes `secrets: inherit` and grants `contents: write`                                                        |
 
 Jobs run on separate machines, so `node_modules` passes from `install` to `test` through the Actions cache. The release workflow runs only after `test` passes, and [Branch Protection](branch-protection.md) requires the `test` job before a PR can merge.
 

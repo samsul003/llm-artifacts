@@ -1,6 +1,6 @@
 # npm Publishing
 
-The release and prerelease jobs publish each artifact and harness package to npm with `npm publish`. The jobs authenticate with the repository secret `LLM_ARTIFACTS_NPM_TOKEN`, a granular npm token with Bypass 2FA and the `@llm-artifacts` scope.
+The release and prerelease jobs publish each artifact and extension to npm with `npm publish`. The jobs authenticate with the repository secret `LLM_ARTIFACTS_NPM_TOKEN`, a granular npm token with Bypass 2FA and the `@llm-artifacts` scope.
 
 **Rules**
 

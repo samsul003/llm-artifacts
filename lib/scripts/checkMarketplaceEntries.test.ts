@@ -30,11 +30,11 @@ function writePlugin(dir: string, name: string): void {
 describe("checkMarketplaceEntries", () => {
   it("returns no errors when every plugin folder is listed", () => {
     writePlugin("skills/helix", "helix");
-    writePlugin("harnesses/claude-code/statusline", "statusline");
+    writePlugin("extensions/claude-code/statusline", "statusline");
     write(".claude-plugin/marketplace.json", {
       plugins: [
         { name: "helix", source: "./skills/helix" },
-        { name: "statusline", source: "./harnesses/claude-code/statusline" }
+        { name: "statusline", source: "./extensions/claude-code/statusline" }
       ]
     });
 

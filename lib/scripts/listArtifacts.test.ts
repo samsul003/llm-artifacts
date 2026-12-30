@@ -23,21 +23,21 @@ function write(relative: string, content = "{}"): void {
 }
 
 describe("listArtifacts", () => {
-  it("lists artifacts by folder name and harness packages by package name", () => {
+  it("lists artifacts by folder name and extensions by package name", () => {
     write("skills/helix/.claude-plugin/plugin.json");
     write(
-      "harnesses/pi/alias-skills/package.json",
+      "extensions/pi/alias-skills/package.json",
       JSON.stringify({ name: "@llm-artifacts/pi-alias-skills" })
     );
-    fs.mkdirSync(path.join(root, "harnesses/pi/not-a-package"), { recursive: true });
+    fs.mkdirSync(path.join(root, "extensions/pi/not-a-package"), { recursive: true });
 
     expect(listArtifacts(root)).toEqual([
-      { name: "pi-alias-skills", dir: "harnesses/pi/alias-skills" },
+      { name: "pi-alias-skills", dir: "extensions/pi/alias-skills" },
       { name: "helix", dir: "skills/helix" }
     ]);
   });
 
-  it("returns an empty list when skills/ and harnesses/ are missing", () => {
+  it("returns an empty list when skills/ and extensions/ are missing", () => {
     expect(listArtifacts(root)).toEqual([]);
   });
 
@@ -47,8 +47,8 @@ describe("listArtifacts", () => {
     expect(listArtifacts(root)).toEqual([{ name: "helix", dir: "skills/helix" }]);
   });
 
-  it("skips a harness folder without package.json", () => {
-    fs.mkdirSync(path.join(root, "harnesses/pi/not-a-package"), { recursive: true });
+  it("skips an extension folder without package.json", () => {
+    fs.mkdirSync(path.join(root, "extensions/pi/not-a-package"), { recursive: true });
 
     expect(listArtifacts(root)).toEqual([]);
   });
@@ -56,10 +56,10 @@ describe("listArtifacts", () => {
   it("sorts the result by dir", () => {
     write("skills/zeta/plugin.json");
     write("skills/alpha/plugin.json");
-    write("harnesses/pi/beta/package.json", JSON.stringify({ name: "@llm-artifacts/beta" }));
+    write("extensions/pi/beta/package.json", JSON.stringify({ name: "@llm-artifacts/beta" }));
 
     expect(listArtifacts(root).map(item => item.dir)).toEqual([
-      "harnesses/pi/beta",
+      "extensions/pi/beta",
       "skills/alpha",
       "skills/zeta"
     ]);

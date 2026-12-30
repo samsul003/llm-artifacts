@@ -8,9 +8,9 @@ const forbiddenLibIndex = (from: string) => ({
 
 const forbiddenImports = (group: string, message: string) => ({ group: [group], message });
 
-const FORBIDDEN_HARNESS_IMPORTS = forbiddenImports(
-  "**/harnesses/**",
-  "lib must not import harnesses"
+const FORBIDDEN_EXTENSION_IMPORTS = forbiddenImports(
+  "**/extensions/**",
+  "lib must not import extensions"
 );
 
 const FORBIDDEN_UPWARD_IMPORTS = {
@@ -64,28 +64,28 @@ const RULES = {
   testFiles: {
     "max-lines-per-function": "off"
   },
-  // The lowest layer: no `lib/index.ts`, no harnesses, nothing from the code above it
+  // The lowest layer: no `lib/index.ts`, no extensions, nothing from the code above it
   constantsAndTypes: {
     "no-restricted-imports": [
       "error",
       {
         paths: [forbiddenLibIndex("../index.ts")],
-        patterns: [FORBIDDEN_HARNESS_IMPORTS, FORBIDDEN_UPWARD_IMPORTS]
+        patterns: [FORBIDDEN_EXTENSION_IMPORTS, FORBIDDEN_UPWARD_IMPORTS]
       }
     ]
   },
-  // The middle layer, one folder below `lib/`: no `lib/index.ts`, no harnesses
+  // The middle layer, one folder below `lib/`: no `lib/index.ts`, no extensions
   libTopLevel: {
     "no-restricted-imports": [
       "error",
-      { paths: [forbiddenLibIndex("../index.ts")], patterns: [FORBIDDEN_HARNESS_IMPORTS] }
+      { paths: [forbiddenLibIndex("../index.ts")], patterns: [FORBIDDEN_EXTENSION_IMPORTS] }
     ]
   },
   // Folders inside a topic: `../index.ts` is the topic's own index, `../../index.ts` is `lib/index.ts`
   libInsideTopic: {
     "no-restricted-imports": [
       "error",
-      { paths: [forbiddenLibIndex("../../index.ts")], patterns: [FORBIDDEN_HARNESS_IMPORTS] }
+      { paths: [forbiddenLibIndex("../../index.ts")], patterns: [FORBIDDEN_EXTENSION_IMPORTS] }
     ]
   },
   // A Pi package never imports a Claude Code package
@@ -130,9 +130,9 @@ const config: OxlintConfig = {
       rules: RULES.libTopLevel
     },
     { files: ["lib/*/*/*.ts"], rules: RULES.libInsideTopic },
-    { files: ["harnesses/pi/**/*.ts", "harnesses/pi/**/*.tsx"], rules: RULES.piPackage },
+    { files: ["extensions/pi/**/*.ts", "extensions/pi/**/*.tsx"], rules: RULES.piPackage },
     {
-      files: ["harnesses/claude-code/**/*.ts", "harnesses/claude-code/**/*.tsx"],
+      files: ["extensions/claude-code/**/*.ts", "extensions/claude-code/**/*.tsx"],
       rules: RULES.claudeCodePackage
     }
   ]

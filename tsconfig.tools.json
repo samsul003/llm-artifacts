@@ -4,6 +4,6 @@
     "oxlint.config.ts",
     "vite.config.ts",
     "vitest.config.ts",
-    "harnesses/*/vite.config.ts"
+    "extensions/*/vite.config.ts"
   ]
 }
