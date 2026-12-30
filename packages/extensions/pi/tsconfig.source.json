@@ -1,0 +1,10 @@
+{
+  "extends": "../../../tsconfig.rules.json",
+  "compilerOptions": {
+    "module": "esnext",
+    "moduleResolution": "bundler"
+  },
+  "include": ["*/src"],
+  "exclude": ["*/src/**/*.test.ts", ".tsbuild"],
+  "references": [{ "path": "../../shared/statusline/tsconfig.source.json" }]
+}

@@ -8,11 +8,11 @@
   "plugins": [
     {
       "name": "helix",
-      "source": "./skills/helix"
+      "source": "./packages/skills/helix"
     },
     {
       "name": "cc-statusline",
-      "source": "./extensions/claude-code/statusline"
+      "source": "./packages/extensions/claude-code/statusline"
     }
   ],
   "renames": {

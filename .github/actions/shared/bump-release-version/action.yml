@@ -3,7 +3,7 @@ description: Derive semver bump from conventional commits and write new versions
 
 inputs:
   artifacts-json:
-    description: JSON array of artifacts as { name, dir } objects (e.g. [{"name":"helix","dir":"skills/helix"}])
+    description: JSON array of artifacts as { name, dir } objects (e.g. [{"name":"helix","dir":"packages/skills/helix"}])
     required: true
 
 outputs:
@@ -24,7 +24,7 @@ runs:
         while read -r ITEM; do
           ARTIFACT=$(echo "$ITEM" | jq -r '.name')
           DIR=$(echo "$ITEM" | jq -r '.dir')
-          MANIFESTS=$(node lib/scripts/listArtifactManifests.ts "$DIR")
+          MANIFESTS=$(node tooling/artifacts/listArtifactManifests.ts "$DIR")
           JSON=$(echo "$MANIFESTS" | head -1)
 
           LAST_TAG=$(git tag --list "$ARTIFACT/v*" --sort=-version:refname | head -1)
@@ -34,7 +34,7 @@ runs:
             COMMITS=$(git log --pretty=format:"%s" "$LAST_TAG"..HEAD -- "$DIR/")
           fi
 
-          BUMP=$(echo "$COMMITS" | node lib/scripts/classifyCommits.ts)
+          BUMP=$(echo "$COMMITS" | node tooling/release/classifyCommits.ts)
           if [ "$BUMP" = "none" ]; then
             echo "skipping $ARTIFACT: no feat, fix or breaking commits since ${LAST_TAG:-the first commit}"
             continue
@@ -46,9 +46,9 @@ runs:
             CURRENT=$(jq -r '.version | split("-")[0]' "$JSON")
           fi
 
-          NEXT=$(node lib/scripts/bumpVersion.ts "$CURRENT" "$BUMP")
+          NEXT=$(node tooling/release/bumpVersion.ts "$CURRENT" "$BUMP")
           for MANIFEST in $MANIFESTS; do
-            node lib/scripts/setArtifactVersion.ts "$MANIFEST" "$NEXT"
+            node tooling/release/setArtifactVersion.ts "$MANIFEST" "$NEXT"
           done
 
           RELEASES=$(echo "$RELEASES" | jq -c --arg p "$ARTIFACT" --arg v "$NEXT" '.[$p] = $v')

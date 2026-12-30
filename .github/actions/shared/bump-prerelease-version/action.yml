@@ -3,7 +3,7 @@ description: Publish a prerelease to npm under the canary tag, then create a pre
 
 inputs:
   artifacts-json:
-    description: JSON array of artifacts as { name, dir } objects (e.g. [{"name":"helix","dir":"skills/helix"}])
+    description: JSON array of artifacts as { name, dir } objects (e.g. [{"name":"helix","dir":"packages/skills/helix"}])
     required: true
   branch:
     description: Current branch name
@@ -37,26 +37,26 @@ runs:
         while read -r ITEM; do
           ARTIFACT=$(echo "$ITEM" | jq -r '.name')
           DIR=$(echo "$ITEM" | jq -r '.dir')
-          MANIFESTS=$(node lib/scripts/listArtifactManifests.ts "$DIR")
+          MANIFESTS=$(node tooling/artifacts/listArtifactManifests.ts "$DIR")
           JSON=$(echo "$MANIFESTS" | head -1)
           if [ -z "$JSON" ]; then continue; fi
 
           BASE=$(jq -r '.version | split("-")[0]' "$JSON")
-          PRERELEASE=$(node lib/scripts/createPrereleaseVersion.ts "$BASE" "$BRANCH" "$TIMESTAMP" "$SHORT_SHA")
+          PRERELEASE=$(node tooling/release/createPrereleaseVersion.ts "$BASE" "$BRANCH" "$TIMESTAMP" "$SHORT_SHA")
           TAG="$ARTIFACT--v$PRERELEASE"
 
           # patch a workspace copy — without modifying the branch
           ASSET=$(basename "$JSON")
           PATCHED="/tmp/$ARTIFACT-$ASSET"
           cp "$JSON" "$PATCHED"
-          node lib/scripts/setArtifactVersion.ts "$PATCHED" "$PRERELEASE"
+          node tooling/release/setArtifactVersion.ts "$PATCHED" "$PRERELEASE"
 
           # publish a patched copy of the folder to npm under the canary tag, never latest
           PUBLISH_DIR="/tmp/$ARTIFACT-publish"
           rm -rf "$PUBLISH_DIR"
           cp -r "$DIR" "$PUBLISH_DIR"
           for MANIFEST in $MANIFESTS; do
-            node lib/scripts/setArtifactVersion.ts "$PUBLISH_DIR/${MANIFEST#"$DIR/"}" "$PRERELEASE"
+            node tooling/release/setArtifactVersion.ts "$PUBLISH_DIR/${MANIFEST#"$DIR/"}" "$PRERELEASE"
           done
           PKG=$(jq -r .name "$PUBLISH_DIR/package.json")
           if npm view "$PKG@$PRERELEASE" version >/dev/null 2>&1; then

@@ -10,12 +10,12 @@ learning-topics claude-sonnet-5-5                ↑46 ↓12.2k ♻7.2M ✔99.7%
 
 **What it holds**
 
-| Name                                                         | Type      | Works in        | What it does                                                     |
-| ------------------------------------------------------------ | --------- | --------------- | ---------------------------------------------------------------- |
-| [helix](skills/helix/README.md)                              | Skills    | Claude Code, Pi | Code review, proposals and specifications                        |
-| [cc-statusline](extensions/claude-code/statusline/README.md) | Extension | Claude Code     | Draws the status line: tokens, cache, context and rate limits    |
-| [pi-alias-skills](extensions/pi/alias-skills/README.md)      | Extension | Pi              | Aliases the skills of installed packages as `/<package>:<skill>` |
-| [pi-statusline](extensions/pi/statusline/README.md)          | Extension | Pi              | Replaces the footer with one line of tokens, cache and context   |
+| Name                                                                  | Type      | Works in        | What it does                                                     |
+| --------------------------------------------------------------------- | --------- | --------------- | ---------------------------------------------------------------- |
+| [helix](packages/skills/helix/README.md)                              | Skills    | Claude Code, Pi | Code review, proposals and specifications                        |
+| [cc-statusline](packages/extensions/claude-code/statusline/README.md) | Extension | Claude Code     | Draws the status line: tokens, cache, context and rate limits    |
+| [pi-alias-skills](packages/extensions/pi/alias-skills/README.md)      | Extension | Pi              | Aliases the skills of installed packages as `/<package>:<skill>` |
+| [pi-statusline](packages/extensions/pi/statusline/README.md)          | Extension | Pi              | Replaces the footer with one line of tokens, cache and context   |
 
 ## Claude Code
 
@@ -87,8 +87,9 @@ pi remove npm:@llm-artifacts/helix
 | Doc                                                | What it covers                                                   |
 | -------------------------------------------------- | ---------------------------------------------------------------- |
 | [CONTRIBUTING.md](CONTRIBUTING.md)                 | Branch name, checks and PR rules                                 |
-| [Extensions](extensions/README.md)                 | Add a package and share code between packages                    |
-| [Skills](skills/README.md)                         | Add a skill artifact                                             |
+| [Repo layout](docs/repo-layout.md)                 | The folders under `packages/` and `tooling/`, and how to add one |
+| [Extensions](packages/extensions/README.md)        | Add a package and share code between packages                    |
+| [Skills](packages/skills/README.md)                | Add a skill artifact                                             |
 | [Testing and linting](docs/testing-and-linting.md) | The checks to run before you push                                |
 | [Versioning](docs/artifact-versioning.md)          | How versions and prereleases work                                |
 | [CI workflows](docs/ci-workflows.md)               | The pipeline, with [troubleshooting](docs/ci-troubleshooting.md) |

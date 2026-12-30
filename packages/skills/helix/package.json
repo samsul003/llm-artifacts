@@ -1,0 +1,33 @@
+{
+  "name": "@llm-artifacts/helix",
+  "version": "0.4.2",
+  "description": "Agentic dev workflows — code review, proposals, and specifications",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/samsul003/llm-artifacts.git",
+    "directory": "packages/skills/helix"
+  },
+  "keywords": [
+    "pi-package",
+    "claude-code",
+    "pi",
+    "skills",
+    "code-review",
+    "proposal",
+    "llm"
+  ],
+  "files": [
+    ".claude-plugin",
+    "skills",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "pi": {
+    "skills": [
+      "./skills"
+    ]
+  }
+}

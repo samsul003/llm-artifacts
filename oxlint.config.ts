@@ -1,22 +1,27 @@
 import type { OxlintConfig } from "oxlint";
 
-/** `from` is how a file in that folder reaches `lib/index.ts`: `../index.ts` from `lib/<folder>/`. */
-const forbiddenLibIndex = (from: string) => ({
-  name: from,
-  message: "Code in lib imports the file it needs, not lib/index.ts"
-});
-
 const forbiddenImports = (group: string, message: string) => ({ group: [group], message });
 
-const FORBIDDEN_EXTENSION_IMPORTS = forbiddenImports(
-  "**/extensions/**",
-  "lib must not import extensions"
+const FORBIDDEN_CONSUMER_IMPORTS = {
+  group: ["**/extensions/**", "**/skills/**"],
+  message: "shared code must not import extensions or skills"
+};
+
+const FORBIDDEN_SHARED_PATH_IMPORTS = forbiddenImports(
+  "**/shared/**",
+  "import a shared package by name, not by path"
 );
 
-const FORBIDDEN_UPWARD_IMPORTS = {
-  group: ["../scripts/**", "../statusline/**", "../pi/**"],
-  message: "constants and types are the lowest layer and import no code above them"
-};
+const FORBIDDEN_PACKAGE_IMPORTS = forbiddenImports(
+  "**/packages/**",
+  "tooling must not import packages"
+);
+
+// `../*.ts` are the job's own files one level above `constants/` or `types/`
+const FORBIDDEN_UPWARD_IMPORTS = forbiddenImports(
+  "../*.ts",
+  "constants and types are the lowest layer and import no code above them"
+);
 
 // A later override replaces the options of `no-restricted-imports` for its files, so each set lists them all
 const RULES = {
@@ -64,31 +69,22 @@ const RULES = {
   testFiles: {
     "max-lines-per-function": "off"
   },
-  // The lowest layer: no `lib/index.ts`, no extensions, nothing from the code above it
-  constantsAndTypes: {
+  // Repo tooling, one folder per job: no packages
+  toolingTopLevel: {
+    "no-restricted-imports": ["error", { patterns: [FORBIDDEN_PACKAGE_IMPORTS] }]
+  },
+  // The lowest layer of a tooling job: no packages, nothing from the code above it
+  toolingConstantsAndTypes: {
     "no-restricted-imports": [
       "error",
-      {
-        paths: [forbiddenLibIndex("../index.ts")],
-        patterns: [FORBIDDEN_EXTENSION_IMPORTS, FORBIDDEN_UPWARD_IMPORTS]
-      }
+      { patterns: [FORBIDDEN_PACKAGE_IMPORTS, FORBIDDEN_UPWARD_IMPORTS] }
     ]
   },
-  // The middle layer, one folder below `lib/`: no `lib/index.ts`, no extensions
-  libTopLevel: {
-    "no-restricted-imports": [
-      "error",
-      { paths: [forbiddenLibIndex("../index.ts")], patterns: [FORBIDDEN_EXTENSION_IMPORTS] }
-    ]
+  // A shared package never imports the packages that use it
+  sharedPackage: {
+    "no-restricted-imports": ["error", { patterns: [FORBIDDEN_CONSUMER_IMPORTS] }]
   },
-  // Folders inside a topic: `../index.ts` is the topic's own index, `../../index.ts` is `lib/index.ts`
-  libInsideTopic: {
-    "no-restricted-imports": [
-      "error",
-      { paths: [forbiddenLibIndex("../../index.ts")], patterns: [FORBIDDEN_EXTENSION_IMPORTS] }
-    ]
-  },
-  // A Pi package never imports a Claude Code package
+  // A Pi package never imports a Claude Code package, and imports shared code by name
   piPackage: {
     "no-restricted-imports": [
       "error",
@@ -97,18 +93,20 @@ const RULES = {
           forbiddenImports(
             "**/claude-code/**",
             "a Pi package must not import a Claude Code package"
-          )
+          ),
+          FORBIDDEN_SHARED_PATH_IMPORTS
         ]
       }
     ]
   },
-  // A Claude Code package never imports a Pi package
+  // A Claude Code package never imports a Pi package, and imports shared code by name
   claudeCodePackage: {
     "no-restricted-imports": [
       "error",
       {
         patterns: [
-          forbiddenImports("**/pi/**", "a Claude Code package must not import a Pi package")
+          forbiddenImports("**/pi/**", "a Claude Code package must not import a Pi package"),
+          FORBIDDEN_SHARED_PATH_IMPORTS
         ]
       }
     ]
@@ -124,15 +122,21 @@ const config: OxlintConfig = {
   overrides: [
     { files: ["**/types/**", "**/constants/**"], rules: RULES.kebabCaseFileNames },
     { files: ["**/*.test.ts", "**/*.test.tsx"], rules: RULES.testFiles },
-    { files: ["lib/constants/*.ts", "lib/types/*.ts"], rules: RULES.constantsAndTypes },
+    { files: ["tooling/*/*.ts"], rules: RULES.toolingTopLevel },
     {
-      files: ["lib/scripts/*.ts", "lib/pi/*.ts", "lib/statusline/*.ts"],
-      rules: RULES.libTopLevel
+      files: ["tooling/*/constants/*.ts", "tooling/*/types/*.ts"],
+      rules: RULES.toolingConstantsAndTypes
     },
-    { files: ["lib/*/*/*.ts"], rules: RULES.libInsideTopic },
-    { files: ["extensions/pi/**/*.ts", "extensions/pi/**/*.tsx"], rules: RULES.piPackage },
+    { files: ["packages/shared/**/*.ts"], rules: RULES.sharedPackage },
     {
-      files: ["extensions/claude-code/**/*.ts", "extensions/claude-code/**/*.tsx"],
+      files: ["packages/extensions/pi/**/*.ts", "packages/extensions/pi/**/*.tsx"],
+      rules: RULES.piPackage
+    },
+    {
+      files: [
+        "packages/extensions/claude-code/**/*.ts",
+        "packages/extensions/claude-code/**/*.tsx"
+      ],
       rules: RULES.claudeCodePackage
     }
   ]

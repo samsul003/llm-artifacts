@@ -1,0 +1,32 @@
+{
+  "name": "@llm-artifacts/cc-statusline",
+  "version": "0.3.0",
+  "description": "Draws the Claude Code status line: folder, model, tokens, cache, context use and rate limits",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/samsul003/llm-artifacts.git",
+    "directory": "packages/extensions/claude-code/statusline"
+  },
+  "keywords": [
+    "claude-code",
+    "plugin",
+    "mod",
+    "statusline"
+  ],
+  "files": [
+    ".claude-plugin",
+    "hooks",
+    "dist",
+    "types",
+    "README.md"
+  ],
+  "scripts": {
+    "test:claude": "claude plugin test .",
+    "build": "vite build --config ../vite.config.ts"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

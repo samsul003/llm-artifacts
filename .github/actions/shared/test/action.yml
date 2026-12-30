@@ -38,7 +38,15 @@ runs:
 
     - name: lint marketplace
       shell: bash
-      run: node lib/scripts/checkMarketplaceEntries.ts
+      run: node tooling/artifacts/checkMarketplaceEntries.ts
+
+    - name: lint package visibility
+      shell: bash
+      run: node tooling/artifacts/checkPackageVisibility.ts
+
+    - name: lint shared dependencies
+      shell: bash
+      run: node tooling/artifacts/checkSharedDependencies.ts
 
     - name: validate marketplace
       shell: bash
@@ -52,7 +60,7 @@ runs:
       shell: bash
       run: |
         npm run build:extensions
-        git diff --exit-code -- extensions
+        git diff --exit-code -- packages/extensions
 
     - name: run tests
       shell: bash
