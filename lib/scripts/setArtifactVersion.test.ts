@@ -52,4 +52,13 @@ describe("set-artifact-version command line", () => {
     expect(result.status).toBe(0);
     expect(JSON.parse(fs.readFileSync(file, "utf8")).version).toBe("3.0.0");
   });
+
+  it("prints the usage and exits with 1 when the version is missing", () => {
+    const result = spawnSync("node", ["lib/scripts/setArtifactVersion.ts", file], {
+      encoding: "utf8"
+    });
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("Usage: setArtifactVersion.ts");
+  });
 });

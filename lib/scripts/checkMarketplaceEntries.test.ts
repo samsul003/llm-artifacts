@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -77,5 +78,33 @@ describe("checkMarketplaceEntries", () => {
     });
 
     expect(checkMarketplaceEntries(root)).toEqual([]);
+  });
+});
+
+describe("check-marketplace-entries command line", () => {
+  const script = "lib/scripts/checkMarketplaceEntries.ts";
+
+  it("exits with 0 when marketplace.json is consistent", () => {
+    writePlugin("skills/helix", "helix");
+    write(".claude-plugin/marketplace.json", {
+      plugins: [{ name: "helix", source: "./skills/helix" }]
+    });
+
+    const result = spawnSync("node", [script, root], { encoding: "utf8" });
+
+    expect(result.status).toBe(0);
+    expect(result.stderr).toBe("");
+  });
+
+  it("prints each error and exits with 1 when marketplace.json is out of date", () => {
+    writePlugin("skills/helix", "helix");
+    write(".claude-plugin/marketplace.json", { plugins: [] });
+
+    const result = spawnSync("node", [script, root], { encoding: "utf8" });
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(
+      'skills/helix has a plugin.json but "helix" is not in marketplace.json'
+    );
   });
 });

@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -68,5 +69,18 @@ describe("listArtifacts", () => {
     write("skills/README.md", "x");
 
     expect(listArtifacts(root)).toEqual([]);
+  });
+});
+
+describe("list-artifacts command line", () => {
+  it("prints the artifacts as JSON", () => {
+    write("skills/helix/.claude-plugin/plugin.json");
+
+    const result = spawnSync("node", ["lib/scripts/listArtifacts.ts", root], {
+      encoding: "utf8"
+    });
+
+    expect(result.status).toBe(0);
+    expect(JSON.parse(result.stdout)).toEqual([{ name: "helix", dir: "skills/helix" }]);
   });
 });

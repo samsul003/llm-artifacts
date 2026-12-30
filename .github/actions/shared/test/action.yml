@@ -44,10 +44,6 @@ runs:
       shell: bash
       run: npm run lint:source-code
 
-    - name: lint types
-      shell: bash
-      run: npm run lint:types
-
     - name: verify harness build
       shell: bash
       run: |

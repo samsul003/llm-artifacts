@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -40,5 +41,29 @@ describe("listArtifactManifests", () => {
 
   it("returns an empty list when there is no manifest", () => {
     expect(listArtifactManifests(dir)).toEqual([]);
+  });
+});
+
+describe("list-artifact-manifests command line", () => {
+  const script = "lib/scripts/listArtifactManifests.ts";
+
+  it("prints one manifest path per line", () => {
+    write("package.json");
+    write(".claude-plugin/plugin.json");
+
+    const result = spawnSync("node", [script, dir], { encoding: "utf8" });
+
+    expect(result.status).toBe(0);
+    expect(result.stdout.trim().split("\n")).toEqual([
+      path.join(dir, ".claude-plugin/plugin.json"),
+      path.join(dir, "package.json")
+    ]);
+  });
+
+  it("prints the usage and exits with 1 when the folder is missing", () => {
+    const result = spawnSync("node", [script], { encoding: "utf8" });
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("Usage: listArtifactManifests.ts");
   });
 });

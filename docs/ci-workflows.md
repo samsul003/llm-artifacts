@@ -116,10 +116,9 @@ Workflow usage:
 5. `lint workflows` runs `npm run lint:workflows`.
 6. `lint marketplace` runs `node lib/scripts/checkMarketplaceEntries.ts`.
 7. `lint source code` runs `npm run lint:source-code`.
-8. `lint types` runs `npm run lint:types`.
-9. `verify harness build` runs `npm run build:harnesses` and fails if `git diff --exit-code -- harnesses` finds a difference.
-10. `run tests` runs `npm test`.
-11. `run claude plugin tests` runs `npm run test:claude`.
+8. `verify harness build` runs `npm run build:harnesses` and fails if `git diff --exit-code -- harnesses` finds a difference.
+9. `run tests` runs `npm test`, which runs the Vitest tests and type-checks every project (see [TypeScript and Vite config](typescript-config.md)).
+10. `run claude plugin tests` runs `npm run test:claude`.
 
 [Testing and Linting](testing-and-linting.md) lists the commands to run on your machine.
 
@@ -135,9 +134,9 @@ The code that the workflows run lives in `lib/` at the repo root:
 - `lib/index.ts` is the entry point for code outside `lib/`. It exports the constants, the types and the script functions.
 - The unit tests import the functions from `lib/index.ts`, so a broken export fails a test. Scripts inside `lib/` do not import it, which would make an import loop.
 
-Node runs the `.ts` files directly and removes the types, so it never reports a type error. `npm run lint:types` runs `tsc -b tsconfig.json`. [TypeScript and Vite config](typescript-config.md) explains the projects it builds.
+Node runs the `.ts` files directly and removes the types, so it never reports a type error. `npm test` type-checks the projects with `tsc -b` through the `typecheck` setting of `vitest.config.ts`, and `npm run lint:types` runs the same check without the tests, for a quick check on your machine. CI does not run it. [TypeScript and Vite config](typescript-config.md) explains the projects it builds.
 
-The `test` job runs the type check before Vitest. The check also fails on code that Node cannot run: an `enum`, a `namespace` with runtime code, a parameter property, a type import without `import type`, or an import without the `.ts` ending.
+The `test` job runs the type check inside the `run tests` step. The check also fails on code that Node cannot run: an `enum`, a `namespace` with runtime code, a parameter property, a type import without `import type`, or an import without the `.ts` ending.
 
 | Script                       | Usage                                                                           | Purpose                                                                                                                                                       |
 | ---------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |

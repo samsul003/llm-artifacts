@@ -1,6 +1,6 @@
 # TypeScript and Vite config
 
-The repo type-checks with `tsc -b` and builds each harness package with Vite. Every compiler rule lives in one file, and each project adds only what it needs.
+The repo type-checks with `tsc -b`, run by `npm test` and by `npm run lint:types`, and builds each harness package with Vite. Every compiler rule lives in one file, and each project adds only what it needs.
 
 ## Files
 
@@ -11,7 +11,7 @@ tsconfig.rules.json                        the compiler options every project ex
 tsconfig.json                              the solution file: lists the projects
 tsconfig.tools.json                        type-checks the vite.config.ts and vitest.config.ts files
 vite.config.ts                             the build options every harness shares
-vitest.config.ts                           the test and coverage settings
+vitest.config.ts                           the test, type check and coverage settings
 lib/tsconfig.json                          lists the two projects of lib/
 lib/tsconfig.source.json                   type-checks the source code of lib
 lib/tsconfig.test.json                     type-checks the tests of lib/
@@ -25,7 +25,7 @@ A harness package has no config of its own.
 
 ## Type check
 
-`npm run lint:types` runs `tsc -b tsconfig.json`. The root `tsconfig.json` is a solution file: it owns no files and lists the projects to build.
+`npm run lint:types` runs `tsc -b tsconfig.json`. Use it for a quick type check on your machine. `npm test` runs the same check, through the `typecheck` setting of `vitest.config.ts`, so a type error in a source file, a test file or a tool config fails the test run, and CI needs no separate step. The setting uses `build: true`, because the root `tsconfig.json` is a solution file: it owns no files and lists the projects to build, and plain `tsc` would check nothing.
 
 ```json
 {

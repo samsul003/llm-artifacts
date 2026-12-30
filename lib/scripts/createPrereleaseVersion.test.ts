@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import { createPrereleaseVersion } from "./createPrereleaseVersion.ts";
 
@@ -61,5 +62,36 @@ describe("createPrereleaseVersion", () => {
         sha: "abc1234"
       })
     ).toThrow();
+  });
+});
+
+describe("create-prerelease-version command line", () => {
+  const script = "lib/scripts/createPrereleaseVersion.ts";
+
+  it("prints the version", () => {
+    const result = spawnSync(
+      "node",
+      [script, "0.2.3", "47-issue-templates", "20261219T170000", "abc1234"],
+      { encoding: "utf8" }
+    );
+
+    expect(result.status).toBe(0);
+    expect(result.stdout.trim()).toBe("0.2.3-47-issue-templates.20261219T170000.gabc1234");
+  });
+
+  it("prints the usage and exits with 1 when an argument is missing", () => {
+    const result = spawnSync("node", [script, "0.2.3"], { encoding: "utf8" });
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("Usage: createPrereleaseVersion.ts");
+  });
+
+  it("prints the error and exits with 1 for an invalid base", () => {
+    const result = spawnSync("node", [script, "1.0", "b", "20261219T170000", "abc1234"], {
+      encoding: "utf8"
+    });
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('Invalid version "1.0"');
   });
 });
