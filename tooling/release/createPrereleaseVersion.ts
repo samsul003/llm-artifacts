@@ -4,8 +4,8 @@ import {
   PRERELEASE_BRANCH_REGEX,
   PRERELEASE_SHA_PREFIX,
   SEMVER_REGEX
-} from "../constants/index.ts";
-import type { PrereleaseVersionParts } from "../types/index.ts";
+} from "./constants/index.ts";
+import type { PrereleaseVersionParts } from "./types/index.ts";
 
 /**
  * Builds the version of a branch prerelease.

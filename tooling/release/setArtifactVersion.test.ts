@@ -45,7 +45,7 @@ describe("setArtifactVersion", () => {
 
 describe("set-artifact-version command line", () => {
   it("updates the file", () => {
-    const result = spawnSync("node", ["lib/scripts/setArtifactVersion.ts", file, "3.0.0"], {
+    const result = spawnSync("node", ["tooling/release/setArtifactVersion.ts", file, "3.0.0"], {
       encoding: "utf8"
     });
 
@@ -54,7 +54,7 @@ describe("set-artifact-version command line", () => {
   });
 
   it("prints the usage and exits with 1 when the version is missing", () => {
-    const result = spawnSync("node", ["lib/scripts/setArtifactVersion.ts", file], {
+    const result = spawnSync("node", ["tooling/release/setArtifactVersion.ts", file], {
       encoding: "utf8"
     });
 

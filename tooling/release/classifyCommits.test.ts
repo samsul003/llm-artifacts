@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { RELEASE_TYPE } from "../constants/index.ts";
-import type { ReleaseType } from "../types/index.ts";
+import { RELEASE_TYPE } from "./constants/index.ts";
+import type { ReleaseType } from "./types/index.ts";
 import { classifyCommits } from "./classifyCommits.ts";
 
 describe("classifyCommits", () => {
@@ -42,7 +42,7 @@ describe("classifyCommits", () => {
 // workflow shell reads, so a changed constant value would fail them.
 describe("classify-commits command line", () => {
   const run = (input: string) =>
-    spawnSync("node", ["lib/scripts/classifyCommits.ts"], {
+    spawnSync("node", ["tooling/release/classifyCommits.ts"], {
       input,
       encoding: "utf8"
     });

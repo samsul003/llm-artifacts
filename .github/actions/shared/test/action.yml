@@ -38,7 +38,7 @@ runs:
 
     - name: lint marketplace
       shell: bash
-      run: node lib/scripts/checkMarketplaceEntries.ts
+      run: node tooling/artifacts/checkMarketplaceEntries.ts
 
     - name: validate marketplace
       shell: bash

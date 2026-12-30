@@ -13,10 +13,16 @@ const FORBIDDEN_EXTENSION_IMPORTS = forbiddenImports(
   "lib must not import extensions"
 );
 
-const FORBIDDEN_UPWARD_IMPORTS = {
-  group: ["../scripts/**", "../statusline/**", "../pi/**"],
-  message: "constants and types are the lowest layer and import no code above them"
-};
+const FORBIDDEN_PACKAGE_IMPORTS = forbiddenImports(
+  "**/packages/**",
+  "tooling must not import packages"
+);
+
+// `../*.ts` are the job's own files one level above `constants/` or `types/`
+const FORBIDDEN_UPWARD_IMPORTS = forbiddenImports(
+  "../*.ts",
+  "constants and types are the lowest layer and import no code above them"
+);
 
 // A later override replaces the options of `no-restricted-imports` for its files, so each set lists them all
 const RULES = {
@@ -64,14 +70,15 @@ const RULES = {
   testFiles: {
     "max-lines-per-function": "off"
   },
-  // The lowest layer: no `lib/index.ts`, no extensions, nothing from the code above it
-  constantsAndTypes: {
+  // Repo tooling, one folder per job: no packages
+  toolingTopLevel: {
+    "no-restricted-imports": ["error", { patterns: [FORBIDDEN_PACKAGE_IMPORTS] }]
+  },
+  // The lowest layer of a tooling job: no packages, nothing from the code above it
+  toolingConstantsAndTypes: {
     "no-restricted-imports": [
       "error",
-      {
-        paths: [forbiddenLibIndex("../index.ts")],
-        patterns: [FORBIDDEN_EXTENSION_IMPORTS, FORBIDDEN_UPWARD_IMPORTS]
-      }
+      { patterns: [FORBIDDEN_PACKAGE_IMPORTS, FORBIDDEN_UPWARD_IMPORTS] }
     ]
   },
   // The middle layer, one folder below `lib/`: no `lib/index.ts`, no extensions
@@ -124,11 +131,12 @@ const config: OxlintConfig = {
   overrides: [
     { files: ["**/types/**", "**/constants/**"], rules: RULES.kebabCaseFileNames },
     { files: ["**/*.test.ts", "**/*.test.tsx"], rules: RULES.testFiles },
-    { files: ["lib/constants/*.ts", "lib/types/*.ts"], rules: RULES.constantsAndTypes },
+    { files: ["tooling/*/*.ts"], rules: RULES.toolingTopLevel },
     {
-      files: ["lib/scripts/*.ts", "lib/pi/*.ts", "lib/statusline/*.ts"],
-      rules: RULES.libTopLevel
+      files: ["tooling/*/constants/*.ts", "tooling/*/types/*.ts"],
+      rules: RULES.toolingConstantsAndTypes
     },
+    { files: ["lib/pi/*.ts", "lib/statusline/*.ts"], rules: RULES.libTopLevel },
     { files: ["lib/*/*/*.ts"], rules: RULES.libInsideTopic },
     {
       files: ["packages/extensions/pi/**/*.ts", "packages/extensions/pi/**/*.tsx"],

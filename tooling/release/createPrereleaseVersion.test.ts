@@ -66,7 +66,7 @@ describe("createPrereleaseVersion", () => {
 });
 
 describe("create-prerelease-version command line", () => {
-  const script = "lib/scripts/createPrereleaseVersion.ts";
+  const script = "tooling/release/createPrereleaseVersion.ts";
 
   it("prints the version", () => {
     const result = spawnSync(

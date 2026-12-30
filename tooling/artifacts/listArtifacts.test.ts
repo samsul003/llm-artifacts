@@ -79,7 +79,7 @@ describe("list-artifacts command line", () => {
   it("prints the artifacts as JSON", () => {
     write("packages/skills/helix/.claude-plugin/plugin.json");
 
-    const result = spawnSync("node", ["lib/scripts/listArtifacts.ts", root], {
+    const result = spawnSync("node", ["tooling/artifacts/listArtifacts.ts", root], {
       encoding: "utf8"
     });
 

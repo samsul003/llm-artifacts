@@ -1,7 +1,7 @@
 name: detect-changed-artifacts
 description: List the artifacts whose folder changed since their own last release tag, as a JSON array of { name, dir } objects
 
-# Needs a checkout with fetch-depth 0 and Node 24.2 or later (lib/scripts/listArtifacts.ts).
+# Needs a checkout with fetch-depth 0 and Node 24.2 or later (tooling/artifacts/listArtifacts.ts).
 
 outputs:
   artifacts:
@@ -31,6 +31,6 @@ runs:
           if [ -n "$(git diff --name-only "$DIFF_BASE"..HEAD -- "$DIR/")" ]; then
             CHANGED=$(echo "$CHANGED" | jq -c --argjson item "$ITEM" '. + [$item]')
           fi
-        done < <(node lib/scripts/listArtifacts.ts . | jq -c '.[]')
+        done < <(node tooling/artifacts/listArtifacts.ts . | jq -c '.[]')
 
         echo "artifacts=$CHANGED" >> "$GITHUB_OUTPUT"

@@ -1,4 +1,4 @@
-import { RELEASE_TYPE, SEMVER_REGEX } from "../constants/index.ts";
+import { RELEASE_TYPE, SEMVER_REGEX } from "./constants/index.ts";
 
 /**
  * Raises an x.y.z version by one `major`, `minor` or `patch` step, with the lower parts reset to 0.

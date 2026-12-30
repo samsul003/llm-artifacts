@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { EXTENSIONS_DIR, PACKAGE_SCOPE_REGEX, SKILLS_DIR } from "../constants/index.ts";
-import type { ArtifactEntry } from "../types/index.ts";
+import { EXTENSIONS_DIR, PACKAGE_SCOPE_REGEX, SKILLS_DIR } from "./constants/index.ts";
+import type { ArtifactEntry } from "./types/index.ts";
 
 /**
  * Lists the folders in a directory.

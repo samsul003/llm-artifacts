@@ -45,7 +45,7 @@ describe("listArtifactManifests", () => {
 });
 
 describe("list-artifact-manifests command line", () => {
-  const script = "lib/scripts/listArtifactManifests.ts";
+  const script = "tooling/artifacts/listArtifactManifests.ts";
 
   it("prints one manifest path per line", () => {
     write("package.json");

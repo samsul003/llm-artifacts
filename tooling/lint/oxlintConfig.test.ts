@@ -47,36 +47,39 @@ describe("the Oxlint config", () => {
     [
       "a circular import between two files",
       {
-        "lib/scripts/one.ts": 'import { two } from "./two.ts";\nexport const one = () => two();\n',
-        "lib/scripts/two.ts": 'import { one } from "./one.ts";\nexport const two = () => one();\n'
+        "tooling/release/one.ts":
+          'import { two } from "./two.ts";\nexport const one = () => two();\n',
+        "tooling/release/two.ts":
+          'import { one } from "./one.ts";\nexport const two = () => one();\n'
       },
       "import(no-cycle)"
     ],
     [
       "a circular import through three files",
       {
-        "lib/scripts/a.ts":
+        "tooling/release/a.ts":
           'import { b } from "./b.ts";\nexport const a = (): number => b() + 1;\n',
-        "lib/scripts/b.ts":
+        "tooling/release/b.ts":
           'import { c } from "./c.ts";\nexport const b = (): number => c() + 1;\n',
-        "lib/scripts/c.ts": 'import { a } from "./a.ts";\nexport const c = (): number => a() + 1;\n'
+        "tooling/release/c.ts":
+          'import { a } from "./a.ts";\nexport const c = (): number => a() + 1;\n'
       },
       "import(no-cycle)"
     ],
     [
       "a circular import through a barrel file",
       {
-        "lib/scripts/index.ts": 'export { x } from "./x.ts";\nexport { y } from "./y.ts";\n',
-        "lib/scripts/x.ts":
+        "tooling/release/index.ts": 'export { x } from "./x.ts";\nexport { y } from "./y.ts";\n',
+        "tooling/release/x.ts":
           'import { y } from "./index.ts";\nexport const x = (): number => y();\n',
-        "lib/scripts/y.ts": "export const y = (): number => 1;\n"
+        "tooling/release/y.ts": "export const y = (): number => 1;\n"
       },
       "import(no-cycle)"
     ],
     [
       "a function used above its declaration",
       {
-        "lib/scripts/order.ts":
+        "tooling/release/order.ts":
           "export function exported(): number {\n  return helper();\n}\n\nfunction helper(): number {\n  return 1;\n}\n"
       },
       "no-use-before-define"
@@ -85,16 +88,35 @@ describe("the Oxlint config", () => {
       "lib importing an extension",
       {
         "packages/extensions/claude-code/y/src/b.ts": "export const y = 1;\n",
-        "lib/scripts/up.ts":
+        "lib/statusline/up.ts":
           'import { y } from "../../packages/extensions/claude-code/y/src/b.ts";\nexport const up = y;\n'
       },
       "lib must not import extensions"
     ],
     [
+      "tooling importing a package",
+      {
+        "packages/extensions/claude-code/y/src/b.ts": "export const y = 1;\n",
+        "tooling/artifacts/up.ts":
+          'import { y } from "../../packages/extensions/claude-code/y/src/b.ts";\nexport const up = y;\n'
+      },
+      "tooling must not import packages"
+    ],
+    [
       "constants importing code above them",
       {
-        "lib/scripts/one.ts": "export const one = 1;\n",
-        "lib/constants/c.ts": 'import { one } from "../scripts/one.ts";\nexport const c = one;\n'
+        "tooling/release/one.ts": "export const one = 1;\n",
+        "tooling/release/constants/c.ts":
+          'import { one } from "../one.ts";\nexport const c = one;\n'
+      },
+      "import no code above them"
+    ],
+    [
+      "types importing code above them",
+      {
+        "tooling/release/one.ts": "export const one = 1;\n",
+        "tooling/release/types/t.ts":
+          'import { one } from "../one.ts";\nexport type T = typeof one;\n'
       },
       "import no code above them"
     ],
@@ -120,7 +142,7 @@ describe("the Oxlint config", () => {
       "a file in lib importing lib/index.ts",
       {
         "lib/index.ts": "export const root = 1;\n",
-        "lib/scripts/idx.ts": 'import { root } from "../index.ts";\nexport const idx = root;\n'
+        "lib/statusline/idx.ts": 'import { root } from "../index.ts";\nexport const idx = root;\n'
       },
       "not lib/index.ts"
     ],
@@ -136,8 +158,8 @@ describe("the Oxlint config", () => {
     [
       "two imports from one module",
       {
-        "lib/scripts/m.ts": "export const a = 1;\nexport const b = 2;\n",
-        "lib/scripts/d.ts":
+        "tooling/release/m.ts": "export const a = 1;\nexport const b = 2;\n",
+        "tooling/release/d.ts":
           'import { a } from "./m.ts";\nimport { b } from "./m.ts";\nexport const d = a + b;\n'
       },
       "no-duplicates"
@@ -145,8 +167,8 @@ describe("the Oxlint config", () => {
     [
       "an import after another statement",
       {
-        "lib/scripts/m.ts": "export const a = 1;\n",
-        "lib/scripts/f.ts":
+        "tooling/release/m.ts": "export const a = 1;\n",
+        "tooling/release/f.ts":
           'export const f = 1;\nimport { a } from "./m.ts";\nexport const g = a;\n'
       },
       "import(first)"
@@ -154,7 +176,7 @@ describe("the Oxlint config", () => {
     [
       "a file importing itself",
       {
-        "lib/scripts/self.ts":
+        "tooling/release/self.ts":
           'import { s } from "./self.ts";\nexport const s = 1;\nexport const t = s;\n'
       },
       "no-self-import"
@@ -162,21 +184,21 @@ describe("the Oxlint config", () => {
     [
       "an inline type import that leaves a side-effect import",
       {
-        "lib/scripts/m.ts": "export type A = number;\n",
-        "lib/scripts/t.ts": 'import { type A } from "./m.ts";\nexport const x: A = 1;\n'
+        "tooling/release/m.ts": "export type A = number;\n",
+        "tooling/release/t.ts": 'import { type A } from "./m.ts";\nexport const x: A = 1;\n'
       },
       "no-import-type-side-effects"
     ],
-    ["var", { "lib/scripts/v.ts": "var v = 1;\nexport { v };\n" }, "no-var"],
+    ["var", { "tooling/release/v.ts": "var v = 1;\nexport { v };\n" }, "no-var"],
     [
       "let that is never reassigned",
-      { "lib/scripts/l.ts": "let l = 1;\nexport const m = l;\n" },
+      { "tooling/release/l.ts": "let l = 1;\nexport const m = l;\n" },
       "prefer-const"
     ],
     [
       "a name that shadows an outer one",
       {
-        "lib/scripts/s.ts":
+        "tooling/release/s.ts":
           "const a = 1;\nexport function f(a: number): number {\n  return a;\n}\nexport const b = a;\n"
       },
       "no-shadow"
@@ -184,31 +206,32 @@ describe("the Oxlint config", () => {
     [
       "a parameter that is reassigned",
       {
-        "lib/scripts/p.ts": "export function f(a: number): number {\n  a = 2;\n  return a;\n}\n"
+        "tooling/release/p.ts": "export function f(a: number): number {\n  a = 2;\n  return a;\n}\n"
       },
       "no-param-reassign"
     ],
     [
       "new Array with elements",
-      { "lib/scripts/arr.ts": "export const a = new Array(1, 2);\n" },
+      { "tooling/release/arr.ts": "export const a = new Array(1, 2);\n" },
       "no-array-constructor"
     ],
     [
       "a nested ternary",
       {
-        "lib/scripts/n.ts": "export const f = (a: number): number => (a > 1 ? 1 : a > 0 ? 2 : 3);\n"
+        "tooling/release/n.ts":
+          "export const f = (a: number): number => (a > 1 ? 1 : a > 0 ? 2 : 3);\n"
       },
       "no-nested-ternary"
     ],
     [
       "a ternary that returns true and false",
-      { "lib/scripts/u.ts": "export const f = (a: boolean): boolean => (a ? true : false);\n" },
+      { "tooling/release/u.ts": "export const f = (a: boolean): boolean => (a ? true : false);\n" },
       "no-unneeded-ternary"
     ],
     [
       "an else after a return",
       {
-        "lib/scripts/e.ts":
+        "tooling/release/e.ts":
           "export function f(a: boolean): number {\n  if (a) {\n    return 1;\n  } else {\n    return 2;\n  }\n}\n"
       },
       "no-else-return"
@@ -216,7 +239,7 @@ describe("the Oxlint config", () => {
     [
       "an if alone in an else",
       {
-        "lib/scripts/i.ts":
+        "tooling/release/i.ts":
           "export function f(a: boolean, b: boolean): number {\n  if (a) {\n    return 0;\n  } else {\n    if (b) {\n      return 1;\n    }\n  }\n  return 2;\n}\n"
       },
       "no-lonely-if"
@@ -224,43 +247,43 @@ describe("the Oxlint config", () => {
     [
       "an import renamed to its own name",
       {
-        "lib/scripts/m.ts": "export const a = 1;\n",
-        "lib/scripts/r.ts": 'import { a as a } from "./m.ts";\nexport const x = a;\n'
+        "tooling/release/m.ts": "export const a = 1;\n",
+        "tooling/release/r.ts": 'import { a as a } from "./m.ts";\nexport const x = a;\n'
       },
       "no-useless-rename"
     ],
     [
       "a loose equality check",
-      { "lib/scripts/q.ts": "export const f = (a: number): boolean => a == 1;\n" },
+      { "tooling/release/q.ts": "export const f = (a: number): boolean => a == 1;\n" },
       "eqeqeq"
     ],
     [
       "an if whose body spans lines without braces",
       {
-        "lib/scripts/c.ts":
+        "tooling/release/c.ts":
           "export function f(a: boolean): number {\n  let r = 0;\n  if (a)\n    r = 1;\n  return r;\n}\n"
       },
       "curly"
     ],
     [
       "a comment at the end of a line",
-      { "lib/scripts/cm.ts": "export const a = 1; // the answer\n" },
+      { "tooling/release/cm.ts": "export const a = 1; // the answer\n" },
       "no-inline-comments"
     ],
     [
       "a kebab-case file name outside types and constants",
-      { "lib/scripts/some-name.ts": "export const a = 1;\n" },
+      { "tooling/release/some-name.ts": "export const a = 1;\n" },
       "filename-case"
     ],
     [
       "a camelCase file name in types",
-      { "lib/types/someType.ts": "export type SomeType = number;\n" },
+      { "tooling/release/types/someType.ts": "export type SomeType = number;\n" },
       "filename-case"
     ],
-    ["the any type", { "lib/scripts/any.ts": "export const a: any = 1;\n" }, "no-explicit-any"],
+    ["the any type", { "tooling/release/any.ts": "export const a: any = 1;\n" }, "no-explicit-any"],
     [
       "a non-null assertion",
-      { "lib/scripts/nn.ts": "export const f = (a?: number): number => a!;\n" },
+      { "tooling/release/nn.ts": "export const f = (a?: number): number => a!;\n" },
       "no-non-null-assertion"
     ]
   ];
@@ -293,27 +316,27 @@ describe("the Oxlint config", () => {
   const warnings: [string, Record<string, string>, string][] = [
     [
       "a property read that could be destructured",
-      { "lib/scripts/de.ts": "const o = { a: 1 };\nexport const a = o.a;\n" },
+      { "tooling/release/de.ts": "const o = { a: 1 };\nexport const a = o.a;\n" },
       "prefer-destructuring"
     ],
     [
       "a function with too many branches",
       {
-        "lib/scripts/cx.ts": `export function f(a: number): number {\n  let r = 0;\n${ifs(9)}  return r;\n}\n`
+        "tooling/release/cx.ts": `export function f(a: number): number {\n  let r = 0;\n${ifs(9)}  return r;\n}\n`
       },
       "complexity"
     ],
     [
       "blocks nested four deep",
       {
-        "lib/scripts/dp.ts":
+        "tooling/release/dp.ts":
           "export function f(a: number): number {\n  let r = 0;\n  if (a > 0) {\n    if (a > 1) {\n      if (a > 2) {\n        if (a > 3) {\n          r = 1;\n        }\n      }\n    }\n  }\n  return r;\n}\n"
       },
       "max-depth"
     ],
     [
       "a function over 60 lines",
-      { "lib/scripts/ln.ts": longFunction(62) },
+      { "tooling/release/ln.ts": longFunction(62) },
       "max-lines-per-function"
     ]
   ];
@@ -328,7 +351,7 @@ describe("the Oxlint config", () => {
   });
 
   it("does not apply the function length limit to a test file", () => {
-    writeFiles({ "lib/scripts/ln.test.ts": longFunction(62) });
+    writeFiles({ "tooling/release/ln.test.ts": longFunction(62) });
 
     const { status, output } = runOxlint();
 
@@ -338,9 +361,9 @@ describe("the Oxlint config", () => {
 
   it("passes on kebab-case file names in types and constants, and on camelCase elsewhere", () => {
     writeFiles({
-      "lib/types/some-type.ts": "export type SomeType = number;\n",
-      "lib/constants/some-constant.ts": "export const SOME = 1;\n",
-      "lib/scripts/someScript.ts": "export const some = 1;\n"
+      "tooling/release/types/some-type.ts": "export type SomeType = number;\n",
+      "tooling/release/constants/some-constant.ts": "export const SOME = 1;\n",
+      "tooling/release/someScript.ts": "export const some = 1;\n"
     });
 
     expect(runOxlint().status).toBe(0);
@@ -348,8 +371,8 @@ describe("the Oxlint config", () => {
 
   it("passes on a cycle made only of type imports, which is gone at run time", () => {
     writeFiles({
-      "lib/scripts/ta.ts": 'import type { B } from "./tb.ts";\nexport type A = { b?: B };\n',
-      "lib/scripts/tb.ts": 'import type { A } from "./ta.ts";\nexport type B = { a?: A };\n'
+      "tooling/release/ta.ts": 'import type { B } from "./tb.ts";\nexport type A = { b?: B };\n',
+      "tooling/release/tb.ts": 'import type { A } from "./ta.ts";\nexport type B = { a?: A };\n'
     });
 
     expect(runOxlint().status).toBe(0);

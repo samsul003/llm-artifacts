@@ -3,6 +3,7 @@
   "references": [
     { "path": "./tsconfig.tools.json" },
     { "path": "./lib" },
+    { "path": "./tooling" },
     { "path": "./packages/extensions/pi" },
     { "path": "./packages/extensions/claude-code" }
   ]

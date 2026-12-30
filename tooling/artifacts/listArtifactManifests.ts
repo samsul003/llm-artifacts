@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { ARTIFACT_MANIFESTS } from "../constants/index.ts";
+import { ARTIFACT_MANIFESTS } from "./constants/index.ts";
 
 /**
  * Lists the manifest files of an artifact folder, in a fixed order.

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
-import { CONVENTIONAL_COMMIT_TYPES_REGEX, RELEASE_TYPE } from "../constants/index.ts";
-import type { ReleaseType } from "../types/index.ts";
+import { CONVENTIONAL_COMMIT_TYPES_REGEX, RELEASE_TYPE } from "./constants/index.ts";
+import type { ReleaseType } from "./types/index.ts";
 
 /**
  * Classifies commit subjects by their conventional commit type.

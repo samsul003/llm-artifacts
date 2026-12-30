@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { RELEASE_TYPE } from "../constants/index.ts";
-import type { ReleaseType } from "../types/index.ts";
+import { RELEASE_TYPE } from "./constants/index.ts";
+import type { ReleaseType } from "./types/index.ts";
 import { bumpVersion } from "./bumpVersion.ts";
 
 describe("bumpVersion", () => {
@@ -29,12 +29,12 @@ describe("bumpVersion", () => {
 // output the workflow shell uses, so a changed constant value would fail them.
 describe("bump-release-version command line", () => {
   const run = (...args: string[]) =>
-    spawnSync("node", ["lib/scripts/bumpVersion.ts", ...args], {
+    spawnSync("node", ["tooling/release/bumpVersion.ts", ...args], {
       encoding: "utf8"
     });
 
   it("prints the next version", () => {
-    const out = execFileSync("node", ["lib/scripts/bumpVersion.ts", "0.1.2", "minor"], {
+    const out = execFileSync("node", ["tooling/release/bumpVersion.ts", "0.1.2", "minor"], {
       encoding: "utf8"
     });
 

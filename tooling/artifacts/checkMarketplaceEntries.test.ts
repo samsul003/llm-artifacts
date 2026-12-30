@@ -98,7 +98,7 @@ describe("checkMarketplaceEntries", () => {
 });
 
 describe("check-marketplace-entries command line", () => {
-  const script = "lib/scripts/checkMarketplaceEntries.ts";
+  const script = "tooling/artifacts/checkMarketplaceEntries.ts";
 
   it("exits with 0 when marketplace.json is consistent", () => {
     writePlugin("packages/skills/helix", "helix");

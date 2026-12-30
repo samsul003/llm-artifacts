@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { MARKETPLACE_MANIFEST, PLUGIN_MANIFEST } from "../constants/index.ts";
-import type { MarketplacePlugin } from "../types/index.ts";
+import { MARKETPLACE_MANIFEST, PLUGIN_MANIFEST } from "./constants/index.ts";
+import type { MarketplacePlugin } from "./types/index.ts";
 import { listArtifacts } from "./listArtifacts.ts";
 
 /**
