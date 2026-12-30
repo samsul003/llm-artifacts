@@ -30,11 +30,11 @@ function writePlugin(dir: string, name: string): void {
 describe("checkMarketplaceEntries", () => {
   it("returns no errors when every plugin folder is listed", () => {
     writePlugin("packages/skills/helix", "helix");
-    writePlugin("extensions/claude-code/statusline", "statusline");
+    writePlugin("packages/extensions/claude-code/statusline", "statusline");
     write(".claude-plugin/marketplace.json", {
       plugins: [
         { name: "helix", source: "./packages/skills/helix" },
-        { name: "statusline", source: "./extensions/claude-code/statusline" }
+        { name: "statusline", source: "./packages/extensions/claude-code/statusline" }
       ]
     });
 
@@ -72,18 +72,18 @@ describe("checkMarketplaceEntries", () => {
   });
 
   it("reports a plugin whose name differs from its artifact name", () => {
-    write("extensions/claude-code/statusline/.claude-plugin/plugin.json", {
+    write("packages/extensions/claude-code/statusline/.claude-plugin/plugin.json", {
       name: "cc-statusline"
     });
-    write("extensions/claude-code/statusline/package.json", {
+    write("packages/extensions/claude-code/statusline/package.json", {
       name: "@scope/claude-code-statusline"
     });
     write(".claude-plugin/marketplace.json", {
-      plugins: [{ name: "cc-statusline", source: "./extensions/claude-code/statusline" }]
+      plugins: [{ name: "cc-statusline", source: "./packages/extensions/claude-code/statusline" }]
     });
 
     expect(checkMarketplaceEntries(root)).toEqual([
-      'extensions/claude-code/statusline: plugin.json name "cc-statusline" differs from artifact name "claude-code-statusline"'
+      'packages/extensions/claude-code/statusline: plugin.json name "cc-statusline" differs from artifact name "claude-code-statusline"'
     ]);
   });
 

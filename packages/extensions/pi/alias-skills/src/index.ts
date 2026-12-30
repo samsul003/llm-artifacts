@@ -1,5 +1,5 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { PI_EVENT } from "../../../../lib/pi/index.ts";
+import { PI_EVENT } from "../../../../../lib/pi/index.ts";
 import { SKILL_COMMAND_PREFIX } from "./constants/index.ts";
 import { createSkillAliases } from "./utils/createSkillAliases.ts";
 import { readPackageName } from "./utils/readPackageName.ts";

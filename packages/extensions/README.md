@@ -37,4 +37,4 @@ The harness's `vite.config.ts` extends the one at the repo root, and each `build
 
 Configs live in the harness folder, not in the packages: a `tsconfig.json`, a `tsconfig.source.json`, a `tsconfig.test.json` and a `vite.config.ts`. The source config extends the root `tsconfig.rules.json`, which holds every rule, and adds only what the harness needs. The test config extends the source config and covers the `*.test.ts` files.
 
-The `tsconfig.json` only lists the two. A new harness adds its folder as a reference in the root `tsconfig.json`. See [TypeScript and Vite config](../docs/typescript-config.md).
+The `tsconfig.json` only lists the two. A new harness adds its folder as a reference in the root `tsconfig.json`. See [TypeScript and Vite config](../../docs/typescript-config.md).

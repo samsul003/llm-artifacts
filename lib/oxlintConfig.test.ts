@@ -84,9 +84,9 @@ describe("the Oxlint config", () => {
     [
       "lib importing an extension",
       {
-        "extensions/claude-code/y/src/b.ts": "export const y = 1;\n",
+        "packages/extensions/claude-code/y/src/b.ts": "export const y = 1;\n",
         "lib/scripts/up.ts":
-          'import { y } from "../../extensions/claude-code/y/src/b.ts";\nexport const up = y;\n'
+          'import { y } from "../../packages/extensions/claude-code/y/src/b.ts";\nexport const up = y;\n'
       },
       "lib must not import extensions"
     ],
@@ -101,8 +101,8 @@ describe("the Oxlint config", () => {
     [
       "a Pi package importing a Claude Code package",
       {
-        "extensions/claude-code/y/src/b.ts": "export const y = 1;\n",
-        "extensions/pi/x/src/a.ts":
+        "packages/extensions/claude-code/y/src/b.ts": "export const y = 1;\n",
+        "packages/extensions/pi/x/src/a.ts":
           'import { y } from "../../../claude-code/y/src/b.ts";\nexport const x = y;\n'
       },
       "a Pi package must not import a Claude Code package"
@@ -110,8 +110,8 @@ describe("the Oxlint config", () => {
     [
       "a Claude Code package importing a Pi package",
       {
-        "extensions/pi/x/src/a.ts": "export const x = 1;\n",
-        "extensions/claude-code/y/src/b.ts":
+        "packages/extensions/pi/x/src/a.ts": "export const x = 1;\n",
+        "packages/extensions/claude-code/y/src/b.ts":
           'import { x } from "../../../pi/x/src/a.ts";\nexport const y = x;\n'
       },
       "a Claude Code package must not import a Pi package"

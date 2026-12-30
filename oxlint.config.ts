@@ -130,9 +130,15 @@ const config: OxlintConfig = {
       rules: RULES.libTopLevel
     },
     { files: ["lib/*/*/*.ts"], rules: RULES.libInsideTopic },
-    { files: ["extensions/pi/**/*.ts", "extensions/pi/**/*.tsx"], rules: RULES.piPackage },
     {
-      files: ["extensions/claude-code/**/*.ts", "extensions/claude-code/**/*.tsx"],
+      files: ["packages/extensions/pi/**/*.ts", "packages/extensions/pi/**/*.tsx"],
+      rules: RULES.piPackage
+    },
+    {
+      files: [
+        "packages/extensions/claude-code/**/*.ts",
+        "packages/extensions/claude-code/**/*.tsx"
+      ],
       rules: RULES.claudeCodePackage
     }
   ]

@@ -4,7 +4,7 @@ import {
   calculateSessionTokenUsage,
   DEFAULT_SESSION_TOKEN_USAGE,
   type SessionTokenUsage
-} from "../../../../../lib/statusline/index.ts";
+} from "../../../../../../lib/statusline/index.ts";
 import { MESSAGE_ROLE, SESSION_ENTRY_TYPE } from "../constants/index.ts";
 
 /**

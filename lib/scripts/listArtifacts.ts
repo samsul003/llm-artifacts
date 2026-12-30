@@ -33,7 +33,7 @@ function readPackageName(packageJson: string): string | null {
 }
 
 /**
- * Lists the artifacts in `packages/skills/` and the packages in `extensions/<tool>/`.
+ * Lists the artifacts in `packages/skills/` and the packages in `packages/extensions/<tool>/`.
  * An artifact is named after its folder, an extension after its package name without the scope.
  * @returns `{ name, dir }` for each one, sorted by `dir`.
  */

@@ -52,7 +52,7 @@ runs:
       shell: bash
       run: |
         npm run build:extensions
-        git diff --exit-code -- extensions
+        git diff --exit-code -- packages/extensions
 
     - name: run tests
       shell: bash

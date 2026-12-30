@@ -7,7 +7,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/samsul003/llm-artifacts.git",
-    "directory": "extensions/pi/alias-skills"
+    "directory": "packages/extensions/pi/alias-skills"
   },
   "keywords": [
     "pi-package",

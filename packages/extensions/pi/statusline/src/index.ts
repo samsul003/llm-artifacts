@@ -1,6 +1,6 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { PI_EVENT, PI_MODE } from "../../../../lib/pi/index.ts";
-import { getFolderName } from "../../../../lib/statusline/index.ts";
+import { PI_EVENT, PI_MODE } from "../../../../../lib/pi/index.ts";
+import { getFolderName } from "../../../../../lib/statusline/index.ts";
 import { formatFooter } from "./utils/formatFooter.ts";
 import { getSessionCost } from "./utils/getSessionCost.ts";
 import { getSessionTokenUsage } from "./utils/getSessionTokenUsage.ts";

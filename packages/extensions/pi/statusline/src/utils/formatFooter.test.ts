@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CURRENCY, formatCost } from "../../../../../lib/statusline/index.ts";
+import { CURRENCY, formatCost } from "../../../../../../lib/statusline/index.ts";
 import { formatFooter } from "./formatFooter.ts";
 
 const plain = (_color: string, text: string) => text;

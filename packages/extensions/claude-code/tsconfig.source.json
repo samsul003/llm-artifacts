@@ -1,5 +1,5 @@
 {
-  "extends": "../../tsconfig.rules.json",
+  "extends": "../../../tsconfig.rules.json",
   "compilerOptions": {
     "module": "esnext",
     "moduleResolution": "bundler",
@@ -13,5 +13,5 @@
   },
   "include": ["types", "*/src", "*/types"],
   "exclude": ["*/src/**/*.test.tsx", ".tsbuild"],
-  "references": [{ "path": "../../lib/tsconfig.source.json" }]
+  "references": [{ "path": "../../../lib/tsconfig.source.json" }]
 }

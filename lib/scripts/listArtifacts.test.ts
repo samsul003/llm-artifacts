@@ -26,18 +26,18 @@ describe("listArtifacts", () => {
   it("lists artifacts by folder name and extensions by package name", () => {
     write("packages/skills/helix/.claude-plugin/plugin.json");
     write(
-      "extensions/pi/alias-skills/package.json",
+      "packages/extensions/pi/alias-skills/package.json",
       JSON.stringify({ name: "@llm-artifacts/pi-alias-skills" })
     );
-    fs.mkdirSync(path.join(root, "extensions/pi/not-a-package"), { recursive: true });
+    fs.mkdirSync(path.join(root, "packages/extensions/pi/not-a-package"), { recursive: true });
 
     expect(listArtifacts(root)).toEqual([
-      { name: "pi-alias-skills", dir: "extensions/pi/alias-skills" },
+      { name: "pi-alias-skills", dir: "packages/extensions/pi/alias-skills" },
       { name: "helix", dir: "packages/skills/helix" }
     ]);
   });
 
-  it("returns an empty list when skills/ and extensions/ are missing", () => {
+  it("returns an empty list when packages/skills/ and packages/extensions/ are missing", () => {
     expect(listArtifacts(root)).toEqual([]);
   });
 
@@ -48,7 +48,7 @@ describe("listArtifacts", () => {
   });
 
   it("skips an extension folder without package.json", () => {
-    fs.mkdirSync(path.join(root, "extensions/pi/not-a-package"), { recursive: true });
+    fs.mkdirSync(path.join(root, "packages/extensions/pi/not-a-package"), { recursive: true });
 
     expect(listArtifacts(root)).toEqual([]);
   });
@@ -56,10 +56,13 @@ describe("listArtifacts", () => {
   it("sorts the result by dir", () => {
     write("packages/skills/zeta/plugin.json");
     write("packages/skills/alpha/plugin.json");
-    write("extensions/pi/beta/package.json", JSON.stringify({ name: "@llm-artifacts/beta" }));
+    write(
+      "packages/extensions/pi/beta/package.json",
+      JSON.stringify({ name: "@llm-artifacts/beta" })
+    );
 
     expect(listArtifacts(root).map(item => item.dir)).toEqual([
-      "extensions/pi/beta",
+      "packages/extensions/pi/beta",
       "packages/skills/alpha",
       "packages/skills/zeta"
     ]);
