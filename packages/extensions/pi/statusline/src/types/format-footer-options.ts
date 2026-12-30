@@ -1,5 +1,5 @@
 import type { ContextUsage, ThemeColor } from "@earendil-works/pi-coding-agent";
-import type { SessionTokenUsage } from "../../../../../../lib/statusline/index.ts";
+import type { SessionTokenUsage } from "@llm-artifacts/statusline-core";
 
 export type FormatFooterOptions = {
   /** Columns the footer line may use. */

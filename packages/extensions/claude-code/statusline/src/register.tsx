@@ -12,7 +12,7 @@ import {
   getContextUsagePercent,
   getFolderName,
   STATUSLINE_COLOR
-} from "../../../../../lib/statusline/index.ts";
+} from "@llm-artifacts/statusline-core";
 import {
   RATE_LIMIT_COLOR,
   RATE_LIMIT_LABEL,

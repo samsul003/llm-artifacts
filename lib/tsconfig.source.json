@@ -1,5 +1,0 @@
-{
-  "extends": "../tsconfig.rules.json",
-  "include": ["**/*.ts"],
-  "exclude": ["**/*.test.ts", ".tsbuild"]
-}

@@ -13,5 +13,5 @@
   },
   "include": ["types", "*/src", "*/types"],
   "exclude": ["*/src/**/*.test.tsx", ".tsbuild"],
-  "references": [{ "path": "../../../lib/tsconfig.source.json" }]
+  "references": [{ "path": "../../shared/statusline/tsconfig.source.json" }]
 }

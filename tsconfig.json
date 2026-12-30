@@ -2,7 +2,7 @@
   "files": [],
   "references": [
     { "path": "./tsconfig.tools.json" },
-    { "path": "./lib" },
+    { "path": "./packages/shared/statusline" },
     { "path": "./tooling" },
     { "path": "./packages/extensions/pi" },
     { "path": "./packages/extensions/claude-code" }

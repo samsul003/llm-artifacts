@@ -1,16 +1,15 @@
 import type { OxlintConfig } from "oxlint";
 
-/** `from` is how a file in that folder reaches `lib/index.ts`: `../index.ts` from `lib/<folder>/`. */
-const forbiddenLibIndex = (from: string) => ({
-  name: from,
-  message: "Code in lib imports the file it needs, not lib/index.ts"
-});
-
 const forbiddenImports = (group: string, message: string) => ({ group: [group], message });
 
-const FORBIDDEN_EXTENSION_IMPORTS = forbiddenImports(
-  "**/extensions/**",
-  "lib must not import extensions"
+const FORBIDDEN_CONSUMER_IMPORTS = {
+  group: ["**/extensions/**", "**/skills/**"],
+  message: "shared code must not import extensions or skills"
+};
+
+const FORBIDDEN_SHARED_PATH_IMPORTS = forbiddenImports(
+  "**/shared/**",
+  "import a shared package by name, not by path"
 );
 
 const FORBIDDEN_PACKAGE_IMPORTS = forbiddenImports(
@@ -81,21 +80,11 @@ const RULES = {
       { patterns: [FORBIDDEN_PACKAGE_IMPORTS, FORBIDDEN_UPWARD_IMPORTS] }
     ]
   },
-  // The middle layer, one folder below `lib/`: no `lib/index.ts`, no extensions
-  libTopLevel: {
-    "no-restricted-imports": [
-      "error",
-      { paths: [forbiddenLibIndex("../index.ts")], patterns: [FORBIDDEN_EXTENSION_IMPORTS] }
-    ]
+  // A shared package never imports the packages that use it
+  sharedPackage: {
+    "no-restricted-imports": ["error", { patterns: [FORBIDDEN_CONSUMER_IMPORTS] }]
   },
-  // Folders inside a topic: `../index.ts` is the topic's own index, `../../index.ts` is `lib/index.ts`
-  libInsideTopic: {
-    "no-restricted-imports": [
-      "error",
-      { paths: [forbiddenLibIndex("../../index.ts")], patterns: [FORBIDDEN_EXTENSION_IMPORTS] }
-    ]
-  },
-  // A Pi package never imports a Claude Code package
+  // A Pi package never imports a Claude Code package, and imports shared code by name
   piPackage: {
     "no-restricted-imports": [
       "error",
@@ -104,18 +93,20 @@ const RULES = {
           forbiddenImports(
             "**/claude-code/**",
             "a Pi package must not import a Claude Code package"
-          )
+          ),
+          FORBIDDEN_SHARED_PATH_IMPORTS
         ]
       }
     ]
   },
-  // A Claude Code package never imports a Pi package
+  // A Claude Code package never imports a Pi package, and imports shared code by name
   claudeCodePackage: {
     "no-restricted-imports": [
       "error",
       {
         patterns: [
-          forbiddenImports("**/pi/**", "a Claude Code package must not import a Pi package")
+          forbiddenImports("**/pi/**", "a Claude Code package must not import a Pi package"),
+          FORBIDDEN_SHARED_PATH_IMPORTS
         ]
       }
     ]
@@ -136,8 +127,7 @@ const config: OxlintConfig = {
       files: ["tooling/*/constants/*.ts", "tooling/*/types/*.ts"],
       rules: RULES.toolingConstantsAndTypes
     },
-    { files: ["lib/pi/*.ts", "lib/statusline/*.ts"], rules: RULES.libTopLevel },
-    { files: ["lib/*/*/*.ts"], rules: RULES.libInsideTopic },
+    { files: ["packages/shared/**/*.ts"], rules: RULES.sharedPackage },
     {
       files: ["packages/extensions/pi/**/*.ts", "packages/extensions/pi/**/*.tsx"],
       rules: RULES.piPackage

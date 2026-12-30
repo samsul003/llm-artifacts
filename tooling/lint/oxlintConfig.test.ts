@@ -85,13 +85,40 @@ describe("the Oxlint config", () => {
       "no-use-before-define"
     ],
     [
-      "lib importing an extension",
+      "shared code importing an extension",
       {
         "packages/extensions/claude-code/y/src/b.ts": "export const y = 1;\n",
-        "lib/statusline/up.ts":
-          'import { y } from "../../packages/extensions/claude-code/y/src/b.ts";\nexport const up = y;\n'
+        "packages/shared/statusline/src/up.ts":
+          'import { y } from "../../../extensions/claude-code/y/src/b.ts";\nexport const up = y;\n'
       },
-      "lib must not import extensions"
+      "shared code must not import extensions or skills"
+    ],
+    [
+      "shared code importing a skill",
+      {
+        "packages/skills/helix/src/s.ts": "export const s = 1;\n",
+        "packages/shared/statusline/src/up.ts":
+          'import { s } from "../../../skills/helix/src/s.ts";\nexport const up = s;\n'
+      },
+      "shared code must not import extensions or skills"
+    ],
+    [
+      "a Pi package importing shared code by path",
+      {
+        "packages/shared/statusline/src/index.ts": "export const z = 1;\n",
+        "packages/extensions/pi/x/src/a.ts":
+          'import { z } from "../../../../shared/statusline/src/index.ts";\nexport const x = z;\n'
+      },
+      "import a shared package by name"
+    ],
+    [
+      "a Claude Code package importing shared code by path",
+      {
+        "packages/shared/statusline/src/index.ts": "export const z = 1;\n",
+        "packages/extensions/claude-code/y/src/b.ts":
+          'import { z } from "../../../../shared/statusline/src/index.ts";\nexport const y = z;\n'
+      },
+      "import a shared package by name"
     ],
     [
       "tooling importing a package",
@@ -137,23 +164,6 @@ describe("the Oxlint config", () => {
           'import { x } from "../../../pi/x/src/a.ts";\nexport const y = x;\n'
       },
       "a Claude Code package must not import a Pi package"
-    ],
-    [
-      "a file in lib importing lib/index.ts",
-      {
-        "lib/index.ts": "export const root = 1;\n",
-        "lib/statusline/idx.ts": 'import { root } from "../index.ts";\nexport const idx = root;\n'
-      },
-      "not lib/index.ts"
-    ],
-    [
-      "a file in a lib topic folder importing lib/index.ts",
-      {
-        "lib/index.ts": "export const root = 1;\n",
-        "lib/statusline/utils/u.ts":
-          'import { root } from "../../index.ts";\nexport const u = root;\n'
-      },
-      "not lib/index.ts"
     ],
     [
       "two imports from one module",
@@ -299,8 +309,8 @@ describe("the Oxlint config", () => {
 
   it("passes on files that follow the rules", () => {
     writeFiles({
-      "lib/statusline/index.ts": "export const topic = 1;\n",
-      "lib/statusline/utils/ok.ts":
+      "packages/shared/statusline/src/index.ts": "export const topic = 1;\n",
+      "packages/shared/statusline/src/utils/ok.ts":
         'import { topic } from "../index.ts";\n\nfunction helper(): number {\n  return 1;\n}\n\nexport function ok(): number {\n  return helper() + topic;\n}\n'
     });
 

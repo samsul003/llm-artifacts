@@ -1,6 +1,6 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { PI_EVENT, PI_MODE } from "../../../../../lib/pi/index.ts";
-import { getFolderName } from "../../../../../lib/statusline/index.ts";
+import { getFolderName } from "@llm-artifacts/statusline-core";
+import { PI_MODE } from "./constants/index.ts";
 import { formatFooter } from "./utils/formatFooter.ts";
 import { getSessionCost } from "./utils/getSessionCost.ts";
 import { getSessionTokenUsage } from "./utils/getSessionTokenUsage.ts";
@@ -9,7 +9,7 @@ import { resolveAgentDir } from "./utils/resolveAgentDir.ts";
 
 /** Replaces the footer with `formatFooter`, drawn again whenever the git branch changes. */
 export default function (pi: ExtensionAPI) {
-  pi.on(PI_EVENT.SESSION_START, async (_event, ctx) => {
+  pi.on("session_start", async (_event, ctx) => {
     if (ctx.mode !== PI_MODE.TUI) return;
 
     const autoCompaction = readCompactionEnabled(resolveAgentDir());

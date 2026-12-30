@@ -1,0 +1,11 @@
+{
+  "name": "@llm-artifacts/statusline-core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Formatting helpers that the Pi and Claude Code statuslines share",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

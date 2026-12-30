@@ -9,7 +9,7 @@ import {
   getContextUsageLevel,
   getContextUsagePercent,
   STATUSLINE_COLOR
-} from "../../../../../../lib/statusline/index.ts";
+} from "@llm-artifacts/statusline-core";
 import {
   COMPACTION_ICON,
   MODEL_FORMAT_SUFFIX_REGEX,
