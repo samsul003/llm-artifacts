@@ -3,7 +3,7 @@ description: Publish a prerelease to npm under the canary tag, then create a pre
 
 inputs:
   artifacts-json:
-    description: JSON array of artifacts as { name, dir } objects (e.g. [{"name":"helix","dir":"skills/helix"}])
+    description: JSON array of artifacts as { name, dir } objects (e.g. [{"name":"helix","dir":"packages/skills/helix"}])
     required: true
   branch:
     description: Current branch name

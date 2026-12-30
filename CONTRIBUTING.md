@@ -27,10 +27,16 @@ npm run test:claude
 Run every `lint:*` script with `npm run <script>`: `lint:files`, `lint:workflows`, `lint:source-code` and `lint:types`. Check that `marketplace.json` matches the plugin folders:
 
 ```bash
-node lib/scripts/checkMarketplaceEntries.ts
+node tooling/artifacts/checkMarketplaceEntries.ts
 ```
 
-After a change to an extension or to the code in `lib/` that an extension imports, rebuild the bundles and commit them:
+Check that only the packages under `packages/shared` are private, and that no publishable package lists one of them in `dependencies`:
+
+```bash
+node tooling/artifacts/checkPackageVisibility.ts && node tooling/artifacts/checkSharedDependencies.ts
+```
+
+After a change to an extension or to the code in `packages/shared/` that an extension imports, rebuild the bundles and commit them:
 
 ```bash
 npm run build:extensions
@@ -39,7 +45,7 @@ npm run build:extensions
 Validate the helix plugin:
 
 ```bash
-claude plugin validate skills/helix
+claude plugin validate packages/skills/helix
 ```
 
 **Open a pull request**

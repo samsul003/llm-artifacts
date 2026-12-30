@@ -10,7 +10,7 @@ Each folder is one artifact: skills and templates shared by every tool, with one
 
 **Add an artifact**
 
-Create `skills/<name>/package.json` with these fields:
+Create `packages/skills/<name>/package.json` with these fields:
 
 `name` ● `version` ● `repository`
 
@@ -19,7 +19,7 @@ Add the manifest of each tool the artifact supports:
 - `.claude-plugin/plugin.json` for Claude Code
 - a `pi` field in `package.json` for Pi
 
-CI finds the artifact by its folder and writes each release version to every manifest it finds.
+CI finds the artifact through the workspace pattern `packages/skills/*` in the root `package.json` and writes each release version to every manifest it finds.
 
 To make the artifact installable in Claude Code, add it to `.claude-plugin/marketplace.json`.
 
@@ -27,7 +27,7 @@ To make the artifact installable in Claude Code, add it to `.claude-plugin/marke
 
 `<name>` is the artifact folder.
 
-| What     | Pattern                 | Example                |
-| -------- | ----------------------- | ---------------------- |
-| Folder   | `skills/<name>/`        | `skills/helix/`        |
-| npm name | `@llm-artifacts/<name>` | `@llm-artifacts/helix` |
+| What     | Pattern                   | Example                  |
+| -------- | ------------------------- | ------------------------ |
+| Folder   | `packages/skills/<name>/` | `packages/skills/helix/` |
+| npm name | `@llm-artifacts/<name>`   | `@llm-artifacts/helix`   |

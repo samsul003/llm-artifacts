@@ -9,11 +9,11 @@
 ## Checks
 
 - Before reporting done, run `npm test`, `npm run test:claude` and every `lint:*` script, and report the output.
-- After a change to an extension or to the code in `lib/` that an extension imports, run `npm run build:extensions` first and keep the rebuilt bundles.
+- After a change to an extension or to the code in `packages/shared/` that an extension imports, run `npm run build:extensions` first and keep the rebuilt bundles.
 
 ## Code
 
-These apply to `extensions/` and `lib/`. The import layers, the order of functions in a file and similar rules are in `oxlint.config.ts`, and the compiler rules are in `tsconfig.rules.json`. Do not copy them here.
+These apply to `packages/extensions/`, `packages/shared/` and `tooling/`. The import layers, the order of functions in a file and similar rules are in `oxlint.config.ts`, and the compiler rules are in `tsconfig.rules.json`. Do not copy them here.
 
 - One function per file. The file name is the function name in camelCase, such as `formatTokens.ts`, and its test sits next to it as `<file-name>.test.ts`. The files in `types/` and `constants/` keep kebab-case names.
 - A helper that only one file uses stays a function in that file, not exported, and gets its own file once a second file needs it.
