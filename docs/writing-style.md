@@ -21,11 +21,16 @@ Applies to every doc, GitHub issue body, GitHub comment and PR description.
 
 **Doc types**
 
-| Type            | Format                                                                                                        |
-| --------------- | ------------------------------------------------------------------------------------------------------------- |
-| README          | Title, one sentence on what it is, an example, a table of what it holds, then install and remove commands     |
-| Reference       | A map of the items first, then one section per subject. A procedure only as a short "Add a …" list at the end |
-| Guide           | The goal, then numbered steps with the real command in each, then how to check the result                     |
-| Troubleshooting | One entry per symptom: a sentence that describes it, then a Cause, Check and Fix table                        |
-| Concept         | What it is, why it exists, the rules, then examples. No steps                                                 |
-| ADR             | The template in `docs/adr/README.md`                                                                          |
+| Type            | Use for                                                                           | Format                                                                                                        |
+| --------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| README          | The repo, or a package or skill folder that a user installs                       | Title, one sentence on what it is, an example, a table of what it holds, then install and remove commands     |
+| Reference       | A folder that holds several items and has rules for adding one, such as `skills/` | A map of the items first, then one section per subject. A procedure only as a short "Add a …" list at the end |
+| Guide           | A task with an order, such as setting up a tool                                   | The goal, then numbered steps with the real command in each, then how to check the result                     |
+| Troubleshooting | Failures that a reader sees in a log or an error                                  | One entry per symptom: a sentence that describes it, then a Cause, Check and Fix table                        |
+| Concept         | A decision or an idea that the reader must understand before acting               | What it is, why it exists, the rules, then examples. No steps                                                 |
+| ADR             | A decision that is recorded once and not edited                                   | The template in `docs/adr/README.md`                                                                          |
+
+**Choosing between README and Reference**
+
+- A README answers "how do I use this". A Reference answers "what is in this folder and how do I add to it".
+- A folder README that lists packages is a Reference, so its table goes first. A package README that a user installs from is a README, so its example and table go first and its install and remove commands follow.

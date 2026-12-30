@@ -1,24 +1,21 @@
 # llm-artifacts
 
-A public GitHub repository serving as a distributable marketplace for LLM tooling. Each artifact is one folder that works in every supported tool, and each tool's own code lives in its own folder.
+Skills and extensions for Claude Code and Pi, installed from one marketplace and one npm scope.
 
-## Table of Contents
+An example of what the Claude Code status line draws:
 
-- [Extensions](extensions/README.md)
-- [Claude Code](#claude-code)
-- [Pi](#pi)
-- [Versioning](docs/artifact-versioning.md)
-- [Testing a prerelease build](#testing-a-prerelease-build)
-- [CI workflows](docs/ci-workflows.md)
-- [CI troubleshooting](docs/ci-troubleshooting.md)
-- [Branch protection](docs/branch-protection.md)
-- [npm publishing](docs/npm-publishing.md)
-- [Testing and linting](docs/testing-and-linting.md)
-- [TypeScript and Vite config](docs/typescript-config.md)
-- [Good to Know](docs/good-to-know.md)
-- [Development](#development)
-- [Contributing](#contributing)
-- [Disclosure](#disclosure)
+```text
+learning-topics claude-sonnet-5-5                ↑46 ↓12.2k ♻7.2M ✔99.7% 338k/1M ◔33.8% 5h:14% 7d:24%
+```
+
+**What it holds**
+
+| Name                                                         | Type      | Works in        | What it does                                                     |
+| ------------------------------------------------------------ | --------- | --------------- | ---------------------------------------------------------------- |
+| [helix](skills/helix/README.md)                              | Skills    | Claude Code, Pi | Code review, proposals and specifications                        |
+| [cc-statusline](extensions/claude-code/statusline/README.md) | Extension | Claude Code     | Draws the status line: tokens, cache, context and rate limits    |
+| [pi-alias-skills](extensions/pi/alias-skills/README.md)      | Extension | Pi              | Aliases the skills of installed packages as `/<package>:<skill>` |
+| [pi-statusline](extensions/pi/statusline/README.md)          | Extension | Pi              | Replaces the footer with one line of tokens, cache and context   |
 
 ## Claude Code
 
@@ -28,16 +25,23 @@ Add the marketplace:
 claude plugin marketplace add samsul003/llm-artifacts
 ```
 
-Install the plugin:
+Install a plugin:
 
 ```bash
 claude plugin install helix@llm-artifacts
+claude plugin install cc-statusline@llm-artifacts
 ```
 
-Update the plugin:
+Update a plugin:
 
 ```bash
 claude plugin update helix@llm-artifacts
+```
+
+Remove a plugin:
+
+```bash
+claude plugin uninstall helix@llm-artifacts
 ```
 
 ## Pi
@@ -54,13 +58,13 @@ Install the extension that adds `/helix:review-code` and `/helix:write-proposal`
 pi install npm:@llm-artifacts/pi-alias-skills
 ```
 
-By default, Pi installs for your user, in every project. To install for the current project only, add `-l`. Pi records it in `.pi/settings.json`:
+Install the footer:
 
 ```bash
-pi install -l npm:@llm-artifacts/helix
+pi install npm:@llm-artifacts/pi-statusline
 ```
 
-Reload a running Pi session to load a new install:
+Pi installs for your user, in every project. Add `-l` to install for the current project only. Reload a running session to load a new install:
 
 ```
 /reload
@@ -72,37 +76,23 @@ Update all installed packages:
 pi update --extensions
 ```
 
-Update one package:
+Remove a package:
 
 ```bash
-pi update --extension npm:@llm-artifacts/helix
+pi remove npm:@llm-artifacts/helix
 ```
 
-## Versioning
+## Contribute
 
-See [docs/artifact-versioning.md](docs/artifact-versioning.md).
-
-## Testing a prerelease build
-
-See [Artifact Versioning — Testing a Prerelease](docs/artifact-versioning.md#testing-a-prerelease).
-
-## Development
-
-Clone the repo with SSH to contribute or develop artifacts locally:
-
-```bash
-git clone git@github.com:samsul003/llm-artifacts.git
-```
-
-Clone with HTTPS if you have no SSH key:
-
-```bash
-git clone https://github.com/samsul003/llm-artifacts.git
-```
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+| Doc                                                | What it covers                                                   |
+| -------------------------------------------------- | ---------------------------------------------------------------- |
+| [CONTRIBUTING.md](CONTRIBUTING.md)                 | Branch name, checks and PR rules                                 |
+| [Extensions](extensions/README.md)                 | Add a package and share code between packages                    |
+| [Skills](skills/README.md)                         | Add a skill artifact                                             |
+| [Testing and linting](docs/testing-and-linting.md) | The checks to run before you push                                |
+| [Versioning](docs/artifact-versioning.md)          | How versions and prereleases work                                |
+| [CI workflows](docs/ci-workflows.md)               | The pipeline, with [troubleshooting](docs/ci-troubleshooting.md) |
+| [Good to know](docs/good-to-know.md)               | Gotchas                                                          |
 
 ## Disclosure
 

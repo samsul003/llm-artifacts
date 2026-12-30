@@ -19,3 +19,9 @@ Install the extension:
 ```bash
 pi install npm:@llm-artifacts/pi-alias-skills
 ```
+
+Remove the extension:
+
+```bash
+pi remove npm:@llm-artifacts/pi-alias-skills
+```

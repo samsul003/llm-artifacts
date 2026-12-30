@@ -115,7 +115,7 @@ Workflow usage:
 4. `install actionlint` installs `actionlint` at a pinned version.
 5. `lint workflows` runs `npm run lint:workflows`.
 6. `lint marketplace` runs `node lib/scripts/checkMarketplaceEntries.ts`.
-7. `validate marketplace` runs `npx claude plugin validate . --strict`, with the Claude Code CLI pinned in `package.json`. It fails on a reserved plugin name, such as one that starts with `claude-`, and on any warning.
+7. `validate marketplace` runs `npx claude plugin validate . --strict`, with the Claude Code CLI pinned in `package.json`, and fails on a reserved plugin name, such as one that starts with `claude-`, and on any warning.
 8. `lint source code` runs `npm run lint:source-code`.
 9. `verify extension build` runs `npm run build:extensions` and fails if `git diff --exit-code -- extensions` finds a difference.
 10. `run tests` runs `npm test`, which runs the Vitest tests and type-checks every project (see [TypeScript and Vite config](typescript-config.md)).

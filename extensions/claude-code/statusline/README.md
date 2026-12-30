@@ -48,13 +48,16 @@ claude plugin uninstall cc-statusline@llm-artifacts
 
 **Upgrade from `claude-code-statusline`**
 
-The plugin was renamed from `claude-code-statusline` to `cc-statusline`. Refresh the marketplace:
+The plugin was renamed from `claude-code-statusline` to `cc-statusline`. Refresh the marketplace in one of two ways:
 
-```bash
-claude plugin marketplace update llm-artifacts
-```
+- In a Claude Code session, open `/plugin`, go to the marketplaces, and update `llm-artifacts`.
+- In a terminal, run:
 
-Install it under the new name:
+  ```bash
+  claude plugin marketplace update llm-artifacts
+  ```
+
+The update replaces the old plugin with `cc-statusline`, and no install is needed. If `cc-statusline` does not show in `/plugin`, install it:
 
 ```bash
 claude plugin install cc-statusline@llm-artifacts

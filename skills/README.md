@@ -2,6 +2,12 @@
 
 Each folder is one artifact: skills and templates shared by every tool, with one manifest per tool.
 
+**Artifacts**
+
+| Artifact                 | What it does                                                       |
+| ------------------------ | ------------------------------------------------------------------ |
+| [helix](helix/README.md) | Agentic dev workflows — code review, proposals, and specifications |
+
 **Add an artifact**
 
 Create `skills/<name>/package.json` with these fields:
@@ -25,9 +31,3 @@ To make the artifact installable in Claude Code, add it to `.claude-plugin/marke
 | -------- | ----------------------- | ---------------------- |
 | Folder   | `skills/<name>/`        | `skills/helix/`        |
 | npm name | `@llm-artifacts/<name>` | `@llm-artifacts/helix` |
-
-**Artifacts**
-
-| Artifact                 | What it does                                                       |
-| ------------------------ | ------------------------------------------------------------------ |
-| [helix](helix/README.md) | Agentic dev workflows — code review, proposals, and specifications |
