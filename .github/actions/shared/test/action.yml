@@ -1,5 +1,5 @@
 name: test
-description: Scans for secrets, lints, type-checks, verifies the harness bundles and runs all tests. Run actions/checkout with fetch-depth 0 first.
+description: Scans for secrets, lints, type-checks, verifies the extension bundles and runs all tests. Run actions/checkout with fetch-depth 0 first.
 
 runs:
   using: composite
@@ -44,11 +44,11 @@ runs:
       shell: bash
       run: npm run lint:source-code
 
-    - name: verify harness build
+    - name: verify extension build
       shell: bash
       run: |
-        npm run build:harnesses
-        git diff --exit-code -- harnesses
+        npm run build:extensions
+        git diff --exit-code -- extensions
 
     - name: run tests
       shell: bash

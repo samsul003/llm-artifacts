@@ -1,4 +1,4 @@
-# harnesses/pi
+# extensions/pi
 
 Each subfolder is one Pi package with its own `package.json`.
 

@@ -1,6 +1,6 @@
 # Contributing
 
-Contributions are welcome: a new artifact, a harness package, or a fix to one.
+Contributions are welcome: a new artifact, an extension, or a fix to one.
 
 **Create a branch**
 
@@ -30,10 +30,10 @@ Run every `lint:*` script with `npm run <script>`: `lint:files`, `lint:workflows
 node lib/scripts/checkMarketplaceEntries.ts
 ```
 
-After a change to a harness package or to the code in `lib/` that a harness package imports, rebuild the bundles and commit them:
+After a change to an extension or to the code in `lib/` that an extension imports, rebuild the bundles and commit them:
 
 ```bash
-npm run build:harnesses
+npm run build:extensions
 ```
 
 Validate the helix plugin:

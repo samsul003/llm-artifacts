@@ -1,4 +1,4 @@
-# harnesses/claude-code
+# extensions/claude-code
 
 Each subfolder is one Claude Code plugin with its own `package.json` and `.claude-plugin/plugin.json`.
 

@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { HARNESSES_DIR, PACKAGE_SCOPE_REGEX, SKILLS_DIR } from "../constants/index.ts";
+import { EXTENSIONS_DIR, PACKAGE_SCOPE_REGEX, SKILLS_DIR } from "../constants/index.ts";
 import type { ArtifactEntry } from "../types/index.ts";
 
 /**
@@ -33,8 +33,8 @@ function readPackageName(packageJson: string): string | null {
 }
 
 /**
- * Lists the artifacts in `skills/` and the packages in `harnesses/<tool>/`.
- * An artifact is named after its folder, a harness package after its package name without the scope.
+ * Lists the artifacts in `skills/` and the packages in `extensions/<tool>/`.
+ * An artifact is named after its folder, an extension after its package name without the scope.
  * @returns `{ name, dir }` for each one, sorted by `dir`.
  */
 export function listArtifacts(root: string): ArtifactEntry[] {
@@ -44,9 +44,9 @@ export function listArtifacts(root: string): ArtifactEntry[] {
     entries.push({ name, dir: `${SKILLS_DIR}/${name}` });
   }
 
-  for (const tool of listFolders(path.join(root, HARNESSES_DIR))) {
-    for (const folder of listFolders(path.join(root, HARNESSES_DIR, tool))) {
-      const dir = `${HARNESSES_DIR}/${tool}/${folder}`;
+  for (const tool of listFolders(path.join(root, EXTENSIONS_DIR))) {
+    for (const folder of listFolders(path.join(root, EXTENSIONS_DIR, tool))) {
+      const dir = `${EXTENSIONS_DIR}/${tool}/${folder}`;
       const name = readPackageName(path.join(root, dir, "package.json"));
 
       if (name) entries.push({ name, dir });

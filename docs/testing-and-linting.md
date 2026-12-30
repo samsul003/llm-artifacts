@@ -28,14 +28,14 @@ Run the checks that CI runs on your own machine before you push. Use Node 26, an
    | `npm run lint:source-code`                    | Finds import cycles, imports against the code layers and misordered functions with Oxlint      |
    | `node lib/scripts/checkMarketplaceEntries.ts` | Checks that `marketplace.json` lists every plugin folder and points only at folders that exist |
    | `npm run lint:types`                          | Quick local type check of every project with `tsc -b`. `npm test` runs the same check          |
-   | `npm run build:harnesses`                     | Rebuilds the bundle of every harness package that has a `build` script                         |
+   | `npm run build:extensions`                    | Rebuilds the bundle of every extension that has a `build` script                               |
    | `npm test`                                    | Runs the Vitest tests, type-checks every project and prints a coverage table                   |
    | `npm run test:claude`                         | Runs `claude plugin test` in each Claude Code plugin                                           |
 
-4. Confirm that the committed bundles are current. After `npm run build:harnesses`, this command exits with code 0 when nothing in `harnesses/` changed:
+4. Confirm that the committed bundles are current. After `npm run build:extensions`, this command exits with code 0 when nothing in `extensions/` changed:
 
    ```bash
-   git diff --exit-code -- harnesses
+   git diff --exit-code -- extensions
    ```
 
 **Git hooks**

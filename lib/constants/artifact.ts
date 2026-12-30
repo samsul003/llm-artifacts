@@ -14,8 +14,8 @@ export const MARKETPLACE_MANIFEST = ".claude-plugin/marketplace.json";
 /** Folder that holds artifacts such as the helix plugin. The artifact name is the folder name. */
 export const SKILLS_DIR = "skills";
 
-/** Folder that holds per-tool packages, as `harnesses/<tool>/<package>/`. */
-export const HARNESSES_DIR = "harnesses";
+/** Folder that holds per-tool packages, as `extensions/<tool>/<package>/`. */
+export const EXTENSIONS_DIR = "extensions";
 
 /** Matches the `@scope/` prefix of an npm package name. */
 export const PACKAGE_SCOPE_REGEX = /^@[^/]+\//;
