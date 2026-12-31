@@ -42,6 +42,16 @@ afterEach(() => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
+const CORE_SRC = "packages/shared/statusline/src";
+
+/** Two files of the statusline core: one that imports the other by the given specifier. */
+function coreImport(from: string, specifier: string, target: string): Record<string, string> {
+  return {
+    [`${CORE_SRC}/${from}`]: `import { x } from "${specifier}";\n\nexport const y = x;\n`,
+    [`${CORE_SRC}/${target}`]: "export const x = 1;\n"
+  };
+}
+
 describe("the Oxlint config", () => {
   const violations: [string, Record<string, string>, string][] = [
     [
@@ -276,9 +286,17 @@ describe("the Oxlint config", () => {
       "curly"
     ],
     [
-      "a comment at the end of a line",
-      { "tooling/release/cm.ts": "export const a = 1; // the answer\n" },
-      "no-inline-comments"
+      "a function stored in a constant",
+      { "tooling/release/fn.ts": "export const f = (a: number): number => a;\n" },
+      "func-style"
+    ],
+    [
+      "a switch without a default case",
+      {
+        "tooling/release/sw.ts":
+          "export function f(a: number): number {\n  switch (a) {\n    case 1:\n      return 1;\n  }\n  return 0;\n}\n"
+      },
+      "default-case"
     ],
     [
       "a kebab-case file name outside types and constants",
@@ -295,6 +313,51 @@ describe("the Oxlint config", () => {
       "a non-null assertion",
       { "tooling/release/nn.ts": "export const f = (a?: number): number => a!;\n" },
       "no-non-null-assertion"
+    ],
+    [
+      "a count file importing another concept of the statusline core",
+      coreImport("count/a.ts", "../context/index.ts", "context/index.ts"),
+      "count imports only: no other concept"
+    ],
+    [
+      "a constants file importing another concept of the statusline core",
+      coreImport("constants/a.ts", "../count/index.ts", "count/index.ts"),
+      "constants imports only: no other concept"
+    ],
+    [
+      "a types file importing another concept of the statusline core",
+      coreImport("types/a.ts", "../tokens/index.ts", "tokens/index.ts"),
+      "types imports only: no other concept"
+    ],
+    [
+      "a context file importing the tokens concept",
+      coreImport("context/a.ts", "../tokens/index.ts", "tokens/index.ts"),
+      "context imports only: count"
+    ],
+    [
+      "a tokens file importing the context concept",
+      coreImport("tokens/a.ts", "../context/index.ts", "context/index.ts"),
+      "tokens imports only: count"
+    ],
+    [
+      "a context file importing the pipeline",
+      coreImport("context/a.ts", "../pipeline/index.ts", "pipeline/index.ts"),
+      "context imports only: count"
+    ],
+    [
+      "a helper of the context concept importing the utils concept of the core",
+      coreImport("context/utils/a.ts", "../../utils/index.ts", "utils/index.ts"),
+      "context imports only: count"
+    ],
+    [
+      "a utils file importing the count concept",
+      coreImport("utils/a.ts", "../count/index.ts", "count/index.ts"),
+      "utils imports only: constants, types"
+    ],
+    [
+      "a utils file importing the pipeline",
+      coreImport("utils/a.ts", "../pipeline/index.ts", "pipeline/index.ts"),
+      "utils imports only: constants, types"
     ]
   ];
 
@@ -310,18 +373,37 @@ describe("the Oxlint config", () => {
   it("passes on files that follow the rules", () => {
     writeFiles({
       "packages/shared/statusline/src/index.ts": "export const topic = 1;\n",
+      "packages/shared/statusline/src/constants/topic.ts": "export const TOPIC = 1;\n",
       "packages/shared/statusline/src/utils/ok.ts":
-        'import { topic } from "../index.ts";\n\nfunction helper(): number {\n  return 1;\n}\n\nexport function ok(): number {\n  return helper() + topic;\n}\n'
+        'import { TOPIC } from "../constants/topic.ts";\n\nfunction helper(): number {\n  return 1;\n}\n\nexport function ok(): number {\n  return helper() + TOPIC;\n}\n'
     });
 
     expect(runOxlint().status).toBe(0);
   });
 
-  const ifs = (count: number): string =>
-    Array.from({ length: count }, (_, i) => `  if (a > ${i}) {\n    r += 1;\n  }\n`).join("");
+  it("passes on a concept of the statusline core that imports only the layers below it", () => {
+    writeFiles({
+      ...coreImport("context/utils/a.ts", "../../count/index.ts", "count/index.ts"),
+      ...coreImport("context/b.ts", "./utils/a.ts", "context/utils/a.ts"),
+      ...coreImport("tokens/a.ts", "../count/index.ts", "count/index.ts"),
+      ...coreImport("utils/a.ts", "../constants/index.ts", "constants/index.ts"),
+      ...coreImport("pipeline/a.ts", "../context/index.ts", "context/index.ts"),
+      ...coreImport("pipeline/b.ts", "../utils/index.ts", "utils/index.ts"),
+      ...coreImport("index.ts", "./pipeline/a.ts", "pipeline/a.ts")
+    });
 
-  const longFunction = (lines: number): string =>
-    `export function f(a: number): number {\n  let r = a;\n${"  r += 1;\n".repeat(lines)}  return r;\n}\n`;
+    expect(runOxlint().status).toBe(0);
+  });
+
+  function ifs(count: number): string {
+    return Array.from({ length: count }, (_, i) => `  if (a > ${i}) {\n    r += 1;\n  }\n`).join(
+      ""
+    );
+  }
+
+  function longFunction(lines: number): string {
+    return `export function f(a: number): number {\n  let r = a;\n${"  r += 1;\n".repeat(lines)}  return r;\n}\n`;
+  }
 
   const warnings: [string, Record<string, string>, string][] = [
     [

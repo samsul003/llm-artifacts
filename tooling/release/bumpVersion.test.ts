@@ -1,4 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
+import type { SpawnSyncReturns } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import { RELEASE_TYPE } from "./constants/index.ts";
 import type { ReleaseType } from "./types/index.ts";
@@ -28,10 +29,11 @@ describe("bumpVersion", () => {
 // The command-line tests keep plain strings on purpose: they pin the exact arguments and
 // output the workflow shell uses, so a changed constant value would fail them.
 describe("bump-release-version command line", () => {
-  const run = (...args: string[]) =>
-    spawnSync("node", ["tooling/release/bumpVersion.ts", ...args], {
+  function run(...args: string[]): SpawnSyncReturns<string> {
+    return spawnSync("node", ["tooling/release/bumpVersion.ts", ...args], {
       encoding: "utf8"
     });
+  }
 
   it("prints the next version", () => {
     const out = execFileSync("node", ["tooling/release/bumpVersion.ts", "0.1.2", "minor"], {

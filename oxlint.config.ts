@@ -1,6 +1,15 @@
 import type { OxlintConfig } from "oxlint";
 
-const forbiddenImports = (group: string, message: string) => ({ group: [group], message });
+function forbiddenImportsOf(
+  group: string[],
+  message: string
+): { group: string[]; message: string } {
+  return { group, message };
+}
+
+function forbiddenImports(group: string, message: string): { group: string[]; message: string } {
+  return forbiddenImportsOf([group], message);
+}
 
 const FORBIDDEN_CONSUMER_IMPORTS = {
   group: ["**/extensions/**", "**/skills/**"],
@@ -23,6 +32,42 @@ const FORBIDDEN_UPWARD_IMPORTS = forbiddenImports(
   "constants and types are the lowest layer and import no code above them"
 );
 
+const CORE_SRC = "packages/shared/statusline/src";
+
+const CORE_CONCEPTS = ["constants", "context", "count", "pipeline", "tokens", "types", "utils"];
+
+// The layers of the statusline core below `pipeline/`, each with the concepts it may import.
+// A concept not listed here, and `pipeline/` itself, may import every other concept.
+const CORE_LAYERS: Record<string, string[]> = {
+  constants: [],
+  types: [],
+  count: [],
+  context: ["count"],
+  tokens: ["count"],
+  utils: ["constants", "types"]
+};
+
+/** The import rule of one layer of the core: it imports only the concepts of the layers below it. */
+function createLayerRule(concept: string, allowed: string[]): NonNullable<OxlintConfig["rules"]> {
+  const forbidden = CORE_CONCEPTS.filter(name => name !== concept && !allowed.includes(name));
+
+  return {
+    "no-restricted-imports": [
+      "error",
+      {
+        patterns: [
+          FORBIDDEN_CONSUMER_IMPORTS,
+          forbiddenImportsOf(
+            // One level up reaches a sibling concept, two levels up reaches it from a helper
+            forbidden.flatMap(name => [`../${name}/**`, `../../${name}/**`]),
+            `${concept} imports only: ${allowed.join(", ") || "no other concept"}`
+          )
+        ]
+      }
+    ]
+  };
+}
+
 // A later override replaces the options of `no-restricted-imports` for its files, so each set lists them all
 const RULES = {
   everyFile: {
@@ -41,6 +86,8 @@ const RULES = {
     "no-array-constructor": "error",
     // Control flow
     eqeqeq: "error",
+    "default-case": "error",
+    "func-style": ["error", "declaration"],
     curly: ["error", "multi-line"],
     "no-nested-ternary": "error",
     "no-unneeded-ternary": "error",
@@ -50,8 +97,7 @@ const RULES = {
     // Types
     "typescript/no-explicit-any": "error",
     "typescript/no-non-null-assertion": "error",
-    // Comments and file names
-    "no-inline-comments": "error",
+    // File names
     "unicorn/filename-case": ["error", { case: "camelCase" }]
   },
   // `types/` and `constants/` keep kebab-case file names, every other folder uses camelCase
@@ -128,6 +174,11 @@ const config: OxlintConfig = {
       rules: RULES.toolingConstantsAndTypes
     },
     { files: ["packages/shared/**/*.ts"], rules: RULES.sharedPackage },
+    // After the shared override, which these rules replace for their files
+    ...Object.entries(CORE_LAYERS).map(([concept, allowed]) => ({
+      files: [`${CORE_SRC}/${concept}/**/*.ts`],
+      rules: createLayerRule(concept, allowed)
+    })),
     {
       files: ["packages/extensions/pi/**/*.ts", "packages/extensions/pi/**/*.tsx"],
       rules: RULES.piPackage

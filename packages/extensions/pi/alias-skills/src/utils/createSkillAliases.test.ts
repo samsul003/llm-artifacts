@@ -16,8 +16,9 @@ function skill(name: string, origin: SourceInfo["origin"], baseDir?: string): Sl
 }
 
 const names: Record<string, string> = { "/pkg/helix": "@llm-artifacts/helix" };
-const resolvePackageName = (baseDir?: string): string | null =>
-  baseDir ? (names[baseDir] ?? null) : null;
+function resolvePackageName(baseDir?: string): string | null {
+  return baseDir ? (names[baseDir] ?? null) : null;
+}
 
 describe("createSkillAliases", () => {
   it("names the alias after the package without its scope", () => {

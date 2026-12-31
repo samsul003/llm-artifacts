@@ -23,8 +23,8 @@ The left side is the folder and the model, and the table lists the right side in
 | `♻<cacheRead>`    | Cache read tokens, summed the same way                                                                           |
 | `✔<cacheHit>`     | Cache read tokens as a share of all input tokens, uncached and cached                                            |
 | `<used>/<window>` | Tokens in the context and the context window                                                                     |
-| `◔<percent>`      | Share of the window in use. The circle fills in four steps, and the color goes green, yellow, red at 60% and 85% |
-| `5h`, `7d`        | Rate limit windows, shown only on a subscription after a response reported them. The value turns orange from 75% |
+| `◔<percent>`      | Share of the window in use. The circle fills in steps of 25%, and the color follows five levels from 25% to 100% |
+| `5h`, `7d`        | Rate limit windows, shown only on a subscription after a response reported them. The value uses the same levels  |
 
 The totals start at zero when the plugin loads, so a resumed session does not count what came before.
 
