@@ -185,6 +185,32 @@ describe("the Oxlint config", () => {
       "no-duplicates"
     ],
     [
+      "two exports from one module",
+      {
+        "tooling/release/m.ts": "export const a = 1;\nexport const b = 2;\n",
+        "tooling/release/index.ts": 'export { a } from "./m.ts";\nexport { b } from "./m.ts";\n'
+      },
+      "export is duplicated"
+    ],
+    [
+      "a type export split from a value export of one module",
+      {
+        "tooling/release/m.ts": "export const a = 1;\nexport type B = number;\n",
+        "tooling/release/index.ts":
+          'export { a } from "./m.ts";\nexport type { B } from "./m.ts";\n'
+      },
+      "export is duplicated"
+    ],
+    [
+      "an export from a module that is also imported",
+      {
+        "tooling/release/m.ts": "export const a = 1;\nexport const b = 2;\n",
+        "tooling/release/f.ts":
+          'import { a } from "./m.ts";\nexport { b } from "./m.ts";\nexport const c = a;\n'
+      },
+      "duplicated"
+    ],
+    [
       "an import after another statement",
       {
         "tooling/release/m.ts": "export const a = 1;\n",
@@ -308,6 +334,11 @@ describe("the Oxlint config", () => {
       { "tooling/release/types/someType.ts": "export type SomeType = number;\n" },
       "filename-case"
     ],
+    [
+      "a camelCase file name in components",
+      { "packages/extensions/claude-code/y/src/components/paintX.tsx": "export const a = 1;\n" },
+      "filename-case"
+    ],
     ["the any type", { "tooling/release/any.ts": "export const a: any = 1;\n" }, "no-explicit-any"],
     [
       "a non-null assertion",
@@ -315,49 +346,24 @@ describe("the Oxlint config", () => {
       "no-non-null-assertion"
     ],
     [
-      "a count file importing another concept of the statusline core",
-      coreImport("count/a.ts", "../context/index.ts", "context/index.ts"),
-      "count imports only: no other concept"
+      "a file of core/ importing adapter/",
+      coreImport("core/a.ts", "../adapter/index.ts", "adapter/index.ts"),
+      "core/ must not import adapter or renderer/"
     ],
     [
-      "a constants file importing another concept of the statusline core",
-      coreImport("constants/a.ts", "../count/index.ts", "count/index.ts"),
-      "constants imports only: no other concept"
+      "a file of core/ importing renderer/",
+      coreImport("core/snapshot/a.ts", "../../renderer/index.ts", "renderer/index.ts"),
+      "core/ must not import adapter or renderer/"
     ],
     [
-      "a types file importing another concept of the statusline core",
-      coreImport("types/a.ts", "../tokens/index.ts", "tokens/index.ts"),
-      "types imports only: no other concept"
+      "a file of adapter/ importing renderer/",
+      coreImport("adapter/a.ts", "../renderer/index.ts", "renderer/index.ts"),
+      "adapter/ must not import renderer/"
     ],
     [
-      "a context file importing the tokens concept",
-      coreImport("context/a.ts", "../tokens/index.ts", "tokens/index.ts"),
-      "context imports only: count"
-    ],
-    [
-      "a tokens file importing the context concept",
-      coreImport("tokens/a.ts", "../context/index.ts", "context/index.ts"),
-      "tokens imports only: count"
-    ],
-    [
-      "a context file importing the pipeline",
-      coreImport("context/a.ts", "../pipeline/index.ts", "pipeline/index.ts"),
-      "context imports only: count"
-    ],
-    [
-      "a helper of the context concept importing the utils concept of the core",
-      coreImport("context/utils/a.ts", "../../utils/index.ts", "utils/index.ts"),
-      "context imports only: count"
-    ],
-    [
-      "a utils file importing the count concept",
-      coreImport("utils/a.ts", "../count/index.ts", "count/index.ts"),
-      "utils imports only: constants, types"
-    ],
-    [
-      "a utils file importing the pipeline",
-      coreImport("utils/a.ts", "../pipeline/index.ts", "pipeline/index.ts"),
-      "utils imports only: constants, types"
+      "a file of renderer/ importing adapter/",
+      coreImport("renderer/utils/a.ts", "../../adapter/index.ts", "adapter/index.ts"),
+      "renderer/ must not import adapter/"
     ]
   ];
 
@@ -381,15 +387,11 @@ describe("the Oxlint config", () => {
     expect(runOxlint().status).toBe(0);
   });
 
-  it("passes on a concept of the statusline core that imports only the layers below it", () => {
+  it("passes on layers of the statusline library that import only core/", () => {
     writeFiles({
-      ...coreImport("context/utils/a.ts", "../../count/index.ts", "count/index.ts"),
-      ...coreImport("context/b.ts", "./utils/a.ts", "context/utils/a.ts"),
-      ...coreImport("tokens/a.ts", "../count/index.ts", "count/index.ts"),
-      ...coreImport("utils/a.ts", "../constants/index.ts", "constants/index.ts"),
-      ...coreImport("pipeline/a.ts", "../context/index.ts", "context/index.ts"),
-      ...coreImport("pipeline/b.ts", "../utils/index.ts", "utils/index.ts"),
-      ...coreImport("index.ts", "./pipeline/a.ts", "pipeline/a.ts")
+      ...coreImport("adapter/a.ts", "../core/index.ts", "core/index.ts"),
+      ...coreImport("renderer/utils/a.ts", "../../core/index.ts", "core/index.ts"),
+      ...coreImport("core/view-model/a.ts", "../data-model/index.ts", "core/data-model/index.ts")
     });
 
     expect(runOxlint().status).toBe(0);
@@ -456,6 +458,14 @@ describe("the Oxlint config", () => {
       "tooling/release/types/some-type.ts": "export type SomeType = number;\n",
       "tooling/release/constants/some-constant.ts": "export const SOME = 1;\n",
       "tooling/release/someScript.ts": "export const some = 1;\n"
+    });
+
+    expect(runOxlint().status).toBe(0);
+  });
+
+  it("passes on a PascalCase file name in components", () => {
+    writeFiles({
+      "packages/extensions/claude-code/y/src/components/PaintX.tsx": "export const a = 1;\n"
     });
 
     expect(runOxlint().status).toBe(0);

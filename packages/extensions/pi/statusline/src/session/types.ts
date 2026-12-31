@@ -1,6 +1,6 @@
 import type { ContextUsage, SessionEntry } from "@earendil-works/pi-coding-agent";
 
-export type TransformSessionToFactsOptions = {
+export type ReadPiSessionOptions = {
   /** Working directory of the session. */
   cwd: string;
   /** Git branch, or null outside a repository. */
@@ -11,4 +11,6 @@ export type TransformSessionToFactsOptions = {
   entries: SessionEntry[];
   /** The context as Pi reports it, or undefined when it reports none. */
   context: ContextUsage | undefined;
+  /** Whether Pi compacts the context by itself. */
+  autoCompaction: boolean;
 };

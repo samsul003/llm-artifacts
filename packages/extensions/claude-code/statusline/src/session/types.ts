@@ -1,4 +1,4 @@
-import type { SessionTokenUsage } from "@llm-artifacts/statusline-core";
+import type { TokenUsage } from "@llm-artifacts/statusline";
 
 /** What `$.session.usage()` reports. */
 export type SessionUsageSnapshot = {
@@ -9,12 +9,12 @@ export type SessionUsageSnapshot = {
   cost?: { usd: number };
 };
 
-export type TransformSessionToFactsOptions = {
+export type ReadClaudeCodeSessionOptions = {
   /** Working directory of the session. */
   cwd: string;
   /** The model as `$.session.model()` reports it. */
   model: string;
   /** Token usage of each model request, in order. */
-  usages: SessionTokenUsage[];
+  usages: TokenUsage[];
   snapshot: SessionUsageSnapshot;
 };

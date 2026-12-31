@@ -57,14 +57,14 @@ test("draws no cost when the engine gives none", async ($, on) => {
   await ui.unmount();
 });
 
-test("draws no cost when the cost is 0", async ($, on) => {
+test("draws the cost when the cost is 0, since only Pi reports 0 for no price", async ($, on) => {
   on("session.cwd", () => ({ value: "/Users/me/llm-artifacts" }));
   on("session.model", () => ({ value: "claude-fable-5-1" }));
   on("session.usage", () => ({ value: { ...USAGE, cost: { usd: 0 } } }));
 
   const ui = await $.ui.mount(STATUS_LINE);
 
-  expect(await ui.find({ type: "Text", text: /\$/ })).toBe(undefined);
+  expect((await ui.find({ type: "Text", text: /\$/ }))?.text).toBe("~$0.00");
   await ui.unmount();
 });
 

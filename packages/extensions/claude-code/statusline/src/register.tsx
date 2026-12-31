@@ -1,15 +1,16 @@
-import { read, update } from "claude-code";
-import type { Register } from "claude-code";
-import { getStatusDisplay } from "@llm-artifacts/statusline-core";
-import { transformSessionToFacts } from "./session/index.ts";
-import { usagesAtom } from "./state/usagesAtom.ts";
-import { renderStatusLine } from "./status-line/index.ts";
+import { read, update, type Register } from "claude-code";
+import { createStatusline, DEFAULT_ROW_THEME } from "@llm-artifacts/statusline";
+import { CLAUDE_CODE_PROFILE, readClaudeCodeSession } from "./session/index.ts";
+import { usagesAtom } from "./state/index.ts";
+import { PaintRow } from "./components/index.ts";
 
 /**
  * Records the tokens of every model request and draws them in the status line.
  * The engine requires `register` to be a function declaration.
  */
 export function register(on: Parameters<Register>[0]): void {
+  const statusline = createStatusline(CLAUDE_CODE_PROFILE, DEFAULT_ROW_THEME);
+
   // turn.step streams, so the hook is an async generator that forwards the chunks
   on("turn.step", async function* ($, e, next) {
     const result = yield* next(e);
@@ -38,11 +39,13 @@ export function register(on: Parameters<Register>[0]): void {
       $.session.cwd(),
       $.session.model()
     ]);
-    const facts = transformSessionToFacts({ cwd, model, usages, snapshot });
+    const row = statusline(readClaudeCodeSession({ cwd, model, usages, snapshot }));
 
-    return renderStatusLine(getStatusDisplay(facts), {
-      ...$.ui.resolve(e),
-      columns: e.props.columns
-    });
+    return (
+      <PaintRow
+        row={row}
+        options={{ ...$.ui.resolve(e), columns: e.props.columns, theme: DEFAULT_ROW_THEME }}
+      />
+    );
   });
 }

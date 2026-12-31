@@ -1,5 +1,5 @@
 import type { ThemeColor } from "@earendil-works/pi-coding-agent";
-import type { FOOTER_COLOR_KIND } from "./constants.ts";
+import type { ColorTable, RowTheme } from "@llm-artifacts/statusline";
 
 /** Paints text in a theme color. */
 export type ThemeColorizer = (color: ThemeColor, text: string) => string;
@@ -12,15 +12,10 @@ export type Painter = {
   theme: ThemeColorizer;
 };
 
-/** The color of a footer segment, as data. */
-export type FooterColor =
-  | { kind: typeof FOOTER_COLOR_KIND.HEX; hex: string }
-  | { kind: typeof FOOTER_COLOR_KIND.THEME; name: ThemeColor };
-
-/** One part of the footer: its text, or null when there is none to show, and its color. */
-export type Segment = {
-  text: string | null;
-  color: FooterColor;
+export type PaintSpanOptions = {
+  painter: Painter;
+  /** The hex colors of the theme, for the roles folder and model and for the levels. */
+  colors: ColorTable;
 };
 
 export type FillRowOptions = {
@@ -30,11 +25,11 @@ export type FillRowOptions = {
   width: number;
 };
 
-export type RenderFooterOptions = {
+export type PaintRowOptions = {
   /** Columns the footer line may use. */
   width: number;
-  /** Whether Pi compacts the context by itself. */
-  autoCompaction: boolean;
+  /** The look of the row: the gap between segments and the hex colors. */
+  theme: RowTheme;
   /** Paints text in a theme color, so the footer follows the user's Pi theme. */
   colorize: ThemeColorizer;
 };

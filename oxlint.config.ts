@@ -34,23 +34,19 @@ const FORBIDDEN_UPWARD_IMPORTS = forbiddenImports(
 
 const CORE_SRC = "packages/shared/statusline/src";
 
-const CORE_CONCEPTS = ["constants", "context", "count", "pipeline", "tokens", "types", "utils"];
-
-// The layers of the statusline core below `pipeline/`, each with the concepts it may import.
-// A concept not listed here, and `pipeline/` itself, may import every other concept.
-const CORE_LAYERS: Record<string, string[]> = {
-  constants: [],
-  types: [],
-  count: [],
-  context: ["count"],
-  tokens: ["count"],
-  utils: ["constants", "types"]
+// The layers of the statusline library, each with the layers it must not import.
+// `core/` imports no layer, and `adapter/` and `renderer/` never import each other.
+const LIBRARY_LAYERS: Record<string, string[]> = {
+  core: ["adapter", "renderer"],
+  adapter: ["renderer"],
+  renderer: ["adapter"]
 };
 
-/** The import rule of one layer of the core: it imports only the concepts of the layers below it. */
-function createLayerRule(concept: string, allowed: string[]): NonNullable<OxlintConfig["rules"]> {
-  const forbidden = CORE_CONCEPTS.filter(name => name !== concept && !allowed.includes(name));
-
+/** The import rule of one library layer: it must not import the layers that LIBRARY_LAYERS lists for it. */
+function createLibraryLayerRule(
+  layer: string,
+  forbidden: string[]
+): NonNullable<OxlintConfig["rules"]> {
   return {
     "no-restricted-imports": [
       "error",
@@ -58,9 +54,8 @@ function createLayerRule(concept: string, allowed: string[]): NonNullable<Oxlint
         patterns: [
           FORBIDDEN_CONSUMER_IMPORTS,
           forbiddenImportsOf(
-            // One level up reaches a sibling concept, two levels up reaches it from a helper
-            forbidden.flatMap(name => [`../${name}/**`, `../../${name}/**`]),
-            `${concept} imports only: ${allowed.join(", ") || "no other concept"}`
+            forbidden.map(name => `**/${name}/**`),
+            `${layer}/ must not import ${forbidden.join(" or ")}/`
           )
         ]
       }
@@ -74,6 +69,8 @@ const RULES = {
     // Imports. The compiler already checks `import type` and `export type`, through `verbatimModuleSyntax`
     "import/no-cycle": "error",
     "import/no-duplicates": "error",
+    // Also covers `export … from`, and a type import or export split from a value one of the same module
+    "no-duplicate-imports": ["error", { includeExports: true }],
     "import/first": "error",
     "import/no-self-import": "error",
     "typescript/no-import-type-side-effects": "error",
@@ -103,6 +100,10 @@ const RULES = {
   // `types/` and `constants/` keep kebab-case file names, every other folder uses camelCase
   kebabCaseFileNames: {
     "unicorn/filename-case": ["error", { case: "kebabCase" }]
+  },
+  // A component file is named like its component, which starts with a capital
+  pascalCaseFileNames: {
+    "unicorn/filename-case": ["error", { case: "pascalCase" }]
   },
   // Advisory: each prints a warning and does not fail the check
   advisory: {
@@ -167,6 +168,7 @@ const config: OxlintConfig = {
   rules: { ...RULES.everyFile, ...RULES.advisory },
   overrides: [
     { files: ["**/types/**", "**/constants/**"], rules: RULES.kebabCaseFileNames },
+    { files: ["**/components/*.tsx"], rules: RULES.pascalCaseFileNames },
     { files: ["**/*.test.ts", "**/*.test.tsx"], rules: RULES.testFiles },
     { files: ["tooling/*/*.ts"], rules: RULES.toolingTopLevel },
     {
@@ -175,9 +177,9 @@ const config: OxlintConfig = {
     },
     { files: ["packages/shared/**/*.ts"], rules: RULES.sharedPackage },
     // After the shared override, which these rules replace for their files
-    ...Object.entries(CORE_LAYERS).map(([concept, allowed]) => ({
-      files: [`${CORE_SRC}/${concept}/**/*.ts`],
-      rules: createLayerRule(concept, allowed)
+    ...Object.entries(LIBRARY_LAYERS).map(([layer, forbidden]) => ({
+      files: [`${CORE_SRC}/${layer}/**/*.ts`],
+      rules: createLibraryLayerRule(layer, forbidden)
     })),
     {
       files: ["packages/extensions/pi/**/*.ts", "packages/extensions/pi/**/*.tsx"],

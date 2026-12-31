@@ -1,1 +1,1 @@
-export { renderFooter } from "./renderFooter.ts";
+export { paintRow } from "./paintRow.ts";

@@ -20,7 +20,11 @@ describe("getSessionCost", () => {
     expect(getSessionCost([assistant(0.1), user, assistant(0.25)])).toBeCloseTo(0.35);
   });
 
-  it("returns 0 for no entries", () => {
-    expect(getSessionCost([])).toBe(0);
+  it("returns no cost for no entries", () => {
+    expect(getSessionCost([])).toBeUndefined();
+  });
+
+  it("returns no cost when Pi has no price and reports 0", () => {
+    expect(getSessionCost([assistant(0), user, assistant(0)])).toBeUndefined();
   });
 });

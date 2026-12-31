@@ -1,5 +1,4 @@
-import { execFileSync, spawnSync } from "node:child_process";
-import type { SpawnSyncReturns } from "node:child_process";
+import { execFileSync, spawnSync, type SpawnSyncReturns } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import { RELEASE_TYPE } from "./constants/index.ts";
 import type { ReleaseType } from "./types/index.ts";
