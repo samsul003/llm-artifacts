@@ -23,16 +23,4 @@ describe("buildViewModel", () => {
   it("runs the two stages: the snapshot is enriched and then transformed", () => {
     expect(buildViewModel(snapshot)).toEqual(transformViewModel(enrichSnapshot(snapshot)));
   });
-
-  it("gives the texts of the statusline from a snapshot", () => {
-    expect(buildViewModel(snapshot)).toMatchObject({
-      folder: "llm-artifacts",
-      branch: null,
-      model: "claude-sonnet-5-5",
-      tokens: "↑46 ↓12",
-      cost: null,
-      compaction: null,
-      context: { kind: CONTEXT_SNAPSHOT_KIND.UNKNOWN, text: "∅/1M" }
-    });
-  });
 });

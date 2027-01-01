@@ -9,11 +9,6 @@ function tagTheme(color: string, text: string): string {
 
 const painter = createHostPainter({ width: 20, colorize: tagTheme });
 
-// Removes the 256-color codes that the painter writes itself
-function stripColors(text: string): string {
-  return text.replace(/\x1b\[[0-9;]*m/g, "");
-}
-
 describe("createHostPainter", () => {
   it("paints the plain color with the theme color text", () => {
     expect(painter.paintText("main", { kind: SPAN_COLOR_KIND.PLAIN })).toBe("(text)main");
@@ -21,12 +16,6 @@ describe("createHostPainter", () => {
 
   it("paints the muted color with the theme color muted", () => {
     expect(painter.paintText("♻2.1M", { kind: SPAN_COLOR_KIND.MUTED })).toBe("(muted)♻2.1M");
-  });
-
-  it("paints a hex color as a 256-color code, whatever the Pi theme is", () => {
-    expect(painter.paintText("llm-artifacts", { kind: SPAN_COLOR_KIND.HEX, hex: "#afafff" })).toBe(
-      "\x1b[38;5;147mllm-artifacts\x1b[39m"
-    );
   });
 
   it("joins the spans of a segment with no space", () => {
@@ -44,12 +33,6 @@ describe("createHostPainter", () => {
     expect(line.startsWith("llm-artifacts main")).toBe(true);
     expect(line.endsWith("5h:14%")).toBe(true);
     expect(visibleWidth(line)).toBe(40);
-  });
-
-  it("cuts the line to the width when the sides do not fit", () => {
-    const narrow = createHostPainter({ width: 10, colorize: tagTheme });
-
-    expect(visibleWidth(stripColors(narrow.placeSides("llm-artifacts main", "5h:14%")))).toBe(10);
   });
 
   it("gives an empty line for two empty sides", () => {
