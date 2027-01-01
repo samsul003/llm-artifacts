@@ -1,1 +1,1 @@
-export { createHostPainter } from "./utils/index.ts";
+export { createHostPainter } from "./createHostPainter.ts";

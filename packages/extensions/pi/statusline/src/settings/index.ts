@@ -1,1 +1,2 @@
-export * from "./utils/index.ts";
+export { readCompactionEnabled } from "./readCompactionEnabled.ts";
+export { resolveAgentDir } from "./resolveAgentDir.ts";

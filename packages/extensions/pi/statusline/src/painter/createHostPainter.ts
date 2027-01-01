@@ -1,8 +1,7 @@
 import { SPAN_COLOR_KIND, type HostPainter, type SpanColor } from "@llm-artifacts/statusline";
-import { THEME_COLOR } from "../constants.ts";
-import type { ColorPainter, CreateHostPainterOptions } from "../types.ts";
-import { createColorPainter } from "./createColorPainter.ts";
-import { fillRow } from "./fillRow.ts";
+import { THEME_COLOR } from "./constants.ts";
+import type { ColorPainter, CreateHostPainterOptions } from "./types.ts";
+import { createColorPainter, fillRow } from "./utils/index.ts";
 
 /** Paints text in a color of the library: plain and muted follow the Pi theme, a hex color is written as a 256-color code. */
 function paintColor(painter: ColorPainter, text: string, color: SpanColor): string {
