@@ -4,9 +4,9 @@ Each folder is a private package that code in `packages/extensions/` imports by 
 
 **Packages**
 
-| Package                     | Folder        | What it holds                                                                                            |
-| --------------------------- | ------------- | -------------------------------------------------------------------------------------------------------- |
-| `@llm-artifacts/statusline` | `statusline/` | The statusline library: the adapter, core and renderer layers behind one entry point, `createStatusline` |
+| Package                     | Folder        | What it holds                                                                                      |
+| --------------------------- | ------------- | -------------------------------------------------------------------------------------------------- |
+| `@llm-artifacts/statusline` | `statusline/` | The statusline library: the adapter, core and renderer layers behind one entry point, `statusline` |
 
 **Rules**
 

@@ -94,6 +94,11 @@ const RULES = {
     // Types
     "typescript/no-explicit-any": "error",
     "typescript/no-non-null-assertion": "error",
+    // A type error is fixed in the code, never silenced with a comment
+    "typescript/ban-ts-comment": [
+      "error",
+      { "ts-expect-error": true, "ts-ignore": true, "ts-nocheck": true, "ts-check": false }
+    ],
     // File names
     "unicorn/filename-case": ["error", { case: "camelCase" }]
   },

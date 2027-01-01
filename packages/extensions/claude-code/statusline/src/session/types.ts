@@ -9,7 +9,7 @@ export type SessionUsageSnapshot = {
   cost?: { usd: number };
 };
 
-export type ReadClaudeCodeSessionOptions = {
+export type BuildHostRecordOptions = {
   /** Working directory of the session. */
   cwd: string;
   /** The model as `$.session.model()` reports it. */

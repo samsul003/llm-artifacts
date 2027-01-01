@@ -1,6 +1,6 @@
 import type { ContextUsage, SessionEntry } from "@earendil-works/pi-coding-agent";
 
-export type ReadPiSessionOptions = {
+export type BuildHostRecordOptions = {
   /** Working directory of the session. */
   cwd: string;
   /** Git branch, or null outside a repository. */

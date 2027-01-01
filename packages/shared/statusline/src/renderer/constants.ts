@@ -1,4 +1,4 @@
-import { LEVEL } from "../core/index.ts";
+import { LEVEL, type StatuslineViewModel } from "../core/index.ts";
 import type { ColorTable, RowTheme } from "./types.ts";
 
 /** The meaning of a style that is not a level: what a text is. */
@@ -19,6 +19,16 @@ export const STYLE_KIND = {
   VALUE_LEVEL: "valueLevel"
 } as const;
 
+/** What decides how a host colors a span. */
+export const SPAN_COLOR_KIND = {
+  /** The text color of the host. */
+  PLAIN: "plain",
+  /** The dimmed text color of the host. */
+  MUTED: "muted",
+  /** A hex color that the library resolved. */
+  HEX: "hex"
+} as const;
+
 /** The sides of the row. */
 export const SIDE = {
   LEFT: "left",
@@ -37,6 +47,17 @@ export const VIEW_FIELD = {
   COMPACTION: "compaction",
   RATE_LIMITS: "rateLimits"
 } as const;
+
+/** The fields that are one text, and where to read it in the view model. */
+export const TEXT_OF_FIELD = {
+  [VIEW_FIELD.FOLDER]: view => view.folder,
+  [VIEW_FIELD.BRANCH]: view => view.branch,
+  [VIEW_FIELD.MODEL]: view => view.model,
+  [VIEW_FIELD.TOKENS]: view => view.tokens,
+  [VIEW_FIELD.CACHE]: view => view.cache,
+  [VIEW_FIELD.COST]: view => view.cost,
+  [VIEW_FIELD.COMPACTION]: view => view.compaction
+} satisfies Record<string, (view: StatuslineViewModel) => string | null>;
 
 /** The cases of the field `context` that a theme styles: a known context, or a plain one that is unavailable or unknown. */
 export const CONTEXT_CASE = {

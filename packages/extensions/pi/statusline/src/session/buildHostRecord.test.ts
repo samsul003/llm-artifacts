@@ -1,7 +1,7 @@
 import type { ContextUsage, SessionEntry } from "@earendil-works/pi-coding-agent";
 import { describe, expect, it } from "vitest";
 import { MESSAGE_ROLE, SESSION_ENTRY_TYPE } from "./constants.ts";
-import { readPiSession } from "./readPiSession.ts";
+import { buildHostRecord } from "./buildHostRecord.ts";
 
 function assistant(input: number, output: number, cost: number): SessionEntry {
   return {
@@ -13,12 +13,12 @@ function assistant(input: number, output: number, cost: number): SessionEntry {
   } as unknown as SessionEntry;
 }
 
-describe("readPiSession", () => {
+describe("buildHostRecord", () => {
   it("maps the Pi session to the host record of the profile pi", () => {
     const context = { tokens: 43_000, contextWindow: 82_000, percent: 52.4 } as ContextUsage;
 
     expect(
-      readPiSession({
+      buildHostRecord({
         cwd: "/Users/me/llm-artifacts",
         branch: "main",
         modelId: "unsloth/Qwen3.5-35B-A3B-GGUF:Q4_K_M",
@@ -42,7 +42,7 @@ describe("readPiSession", () => {
 
   it("leaves out the tokens of the context when Pi has no count yet", () => {
     const context = { tokens: null, contextWindow: 82_000, percent: null } as ContextUsage;
-    const record = readPiSession({
+    const record = buildHostRecord({
       cwd: "/a",
       branch: null,
       modelId: undefined,
@@ -56,7 +56,7 @@ describe("readPiSession", () => {
 
   it("leaves out the branch, model, cost and context when Pi gives none", () => {
     expect(
-      readPiSession({
+      buildHostRecord({
         cwd: "/a",
         branch: null,
         modelId: undefined,

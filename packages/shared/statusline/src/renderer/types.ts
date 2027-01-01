@@ -1,5 +1,12 @@
 import type { Level } from "../core/index.ts";
-import type { CONTEXT_CASE, ROLE, SIDE, STYLE_KIND, VIEW_FIELD } from "./constants.ts";
+import type {
+  CONTEXT_CASE,
+  ROLE,
+  SIDE,
+  SPAN_COLOR_KIND,
+  STYLE_KIND,
+  VIEW_FIELD
+} from "./constants.ts";
 
 /** What a text is, for the styles that are not a level. */
 export type Role = (typeof ROLE)[keyof typeof ROLE];
@@ -22,6 +29,12 @@ export type LevelStyle = { level: Level };
 /** How a span is styled in a row: by a role or by a level. No color is stored, because a renderer looks it up. */
 export type UISegmentStyle =
   ({ kind: typeof STYLE_KIND.ROLE } & RoleStyle) | ({ kind: typeof STYLE_KIND.LEVEL } & LevelStyle);
+
+/** The color of a span as a host applies it: the host's own plain or muted color, or a hex color. */
+export type SpanColor =
+  | { kind: typeof SPAN_COLOR_KIND.PLAIN }
+  | { kind: typeof SPAN_COLOR_KIND.MUTED }
+  | { kind: typeof SPAN_COLOR_KIND.HEX; hex: string };
 
 /** A run of text with one style, which is never empty. */
 export type UISpan = {
@@ -75,4 +88,23 @@ export type RowTheme = {
   segmentGap: number;
   placements: FieldPlacement[];
   colors: ColorTable;
+};
+
+/** What depends on the host when the row is painted, where `Output` is what the host draws with: a string in Pi, an Ink node in Claude Code. */
+export type HostPainter<Output> = {
+  /** Paints a text in one color. */
+  paintText: (text: string, color: SpanColor) => Output;
+  /** Joins the spans of one segment, with no space between them. */
+  joinSpans: (spans: Output[]) => Output;
+  /** Joins the segments of one side, with the gap between two segments. */
+  joinSegments: (segments: Output[], gap: number) => Output;
+  /** Puts the left side and the right side in one row. */
+  placeSides: (left: Output, right: Output) => Output;
+};
+
+/** What `paintRow` needs besides the row. */
+export type PaintRowOptions<Output> = {
+  painter: HostPainter<Output>;
+  /** The look of the row: the gap between segments and the hex colors. */
+  theme: RowTheme;
 };

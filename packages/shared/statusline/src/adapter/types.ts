@@ -41,10 +41,13 @@ type FieldsWithRule<Profile extends HostProfile, Rule extends FieldRule> = {
   [Field in HostField]: Profile["rules"][Field] extends Rule ? Field : never;
 }[HostField];
 
+/** What a harness reads from its host, before a profile narrows it: only the directory is always set. */
+export type HostRecord = Pick<HostValues, "directory"> & Partial<Omit<HostValues, "directory">>;
+
 /**
- * What a harness reads from its host, typed by its profile: it must give the required fields, may give the optional ones and cannot give a field that is not allowed.
+ * The record of one host, derived from its profile: it must give the required fields, may give the optional ones and cannot give a field that is not allowed. Every `ProfileRecord` is a `HostRecord`.
  */
-export type HostRecord<Profile extends HostProfile> = {
+export type ProfileRecord<Profile extends HostProfile> = {
   [Field in FieldsWithRule<Profile, typeof FIELD_RULE.REQUIRED>]: HostValues[Field];
 } & {
   [Field in FieldsWithRule<Profile, typeof FIELD_RULE.OPTIONAL>]?: HostValues[Field];

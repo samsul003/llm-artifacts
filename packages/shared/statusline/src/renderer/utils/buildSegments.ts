@@ -1,18 +1,7 @@
 import { CONTEXT_SNAPSHOT_KIND, type Level, type StatuslineViewModel } from "../../core/index.ts";
-import { CONTEXT_CASE, VIEW_FIELD } from "../constants.ts";
+import { CONTEXT_CASE, TEXT_OF_FIELD, VIEW_FIELD } from "../constants.ts";
 import type { ContextCase, FieldPlacement, FieldStyle, UISegment } from "../types.ts";
 import { resolveStyle } from "./resolveStyle.ts";
-
-/** The fields that are one text, and where to read it in the view model. */
-const TEXT_OF_FIELD = {
-  [VIEW_FIELD.FOLDER]: view => view.folder,
-  [VIEW_FIELD.BRANCH]: view => view.branch,
-  [VIEW_FIELD.MODEL]: view => view.model,
-  [VIEW_FIELD.TOKENS]: view => view.tokens,
-  [VIEW_FIELD.CACHE]: view => view.cache,
-  [VIEW_FIELD.COST]: view => view.cost,
-  [VIEW_FIELD.COMPACTION]: view => view.compaction
-} satisfies Record<string, (view: StatuslineViewModel) => string | null>;
 
 /** Finds the style the theme gives to one span of a field, for the case of the context when the field is the context. */
 function findStyle(placement: FieldPlacement, span: number, contextCase?: ContextCase): FieldStyle {

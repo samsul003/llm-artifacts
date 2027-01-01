@@ -117,6 +117,31 @@ test("draws the rate limit label in the default text color, like the tokens", as
   await ui.unmount();
 });
 
+test("draws the folder and the model in their own hex colors", async ($, on) => {
+  on("session.cwd", () => ({ value: "/Users/me/llm-artifacts" }));
+  on("session.model", () => ({ value: "claude-fable-5-1" }));
+  on("session.usage", () => ({ value: { ...USAGE, rateLimits: [] } }));
+
+  const ui = await $.ui.mount(STATUS_LINE);
+
+  expect((await ui.find({ type: "Text", text: /llm-artifacts/ }))?.props.color).toBe("#afafff");
+  expect((await ui.find({ type: "Text", text: /claude-fable-5-1/ }))?.props.color).toBe("#87d7ff");
+  await ui.unmount();
+});
+
+test("draws the two sides in one box of the full width, the right side on the right edge", async ($, on) => {
+  on("session.cwd", () => ({ value: "/Users/me/llm-artifacts" }));
+  on("session.model", () => ({ value: "claude-fable-5-1" }));
+  on("session.usage", () => ({ value: { ...USAGE, rateLimits: [] } }));
+
+  const ui = await $.ui.mount(STATUS_LINE);
+  const box = await ui.find({ type: "Box" });
+
+  expect(box?.props.width).toBe(100);
+  expect(box?.props.justifyContent).toBe("space-between");
+  await ui.unmount();
+});
+
 test("adds up the tokens of every model request", async ($, on) => {
   on("session.cwd", () => ({ value: "/Users/me/llm-artifacts" }));
   on("session.model", () => ({ value: "claude-fable-5-1" }));
@@ -150,5 +175,6 @@ test("adds up the tokens of every model request", async ($, on) => {
 
   expect((await ui.find({ type: "Text", text: /↑/ }))?.text).toBe("↑2.0k ↓1.0k");
   expect((await ui.find({ type: "Text", text: /♻/ }))?.text).toBe("♻4.0k ✔66.7%");
+  expect((await ui.find({ type: "Text", text: /♻/ }))?.props.dimColor).toBe(true);
   await ui.unmount();
 });

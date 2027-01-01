@@ -1,8 +1,8 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
-import { CONTEXT_SNAPSHOT_KIND } from "../core/index.ts";
+import { CONTEXT_SNAPSHOT_KIND, type TokenUsage } from "../core/index.ts";
 import { buildSnapshot } from "./buildSnapshot.ts";
 import { FIELD_RULE } from "./constants.ts";
-import type { HostProfile, HostRecord } from "./types.ts";
+import type { HostProfile, HostRecord, ProfileRecord } from "./types.ts";
 
 const piProfile = {
   name: "pi",
@@ -34,9 +34,7 @@ const claudeCodeProfile = {
 
 describe("buildSnapshot", () => {
   it("fills the defaults of what a host leaves out", () => {
-    expect(
-      buildSnapshot(piProfile, { directory: "/work", usages: [], autoCompaction: true })
-    ).toEqual({
+    expect(buildSnapshot({ directory: "/work", usages: [], autoCompaction: true })).toEqual({
       directory: "/work",
       branch: null,
       model: null,
@@ -52,7 +50,7 @@ describe("buildSnapshot", () => {
     const usages = [{ input: 1, output: 2, cacheRead: 3, cacheWrite: 4 }];
 
     expect(
-      buildSnapshot(piProfile, {
+      buildSnapshot({
         directory: "/work",
         branch: "main",
         model: "claude-sonnet-5-5",
@@ -75,7 +73,7 @@ describe("buildSnapshot", () => {
 
   it("builds the snapshot of a host with rate limits and no branch or auto-compaction", () => {
     expect(
-      buildSnapshot(claudeCodeProfile, {
+      buildSnapshot({
         directory: "/work",
         model: "claude-sonnet-5-5",
         usages: [],
@@ -93,45 +91,31 @@ describe("buildSnapshot", () => {
       rateLimits: [{ label: "5h", percentUsed: 14 }]
     });
   });
-
-  it("throws when a record breaks the rules of its profile, for a caller that is not type-checked", () => {
-    const missingDirectory = { usages: [], autoCompaction: true } as unknown as HostRecord<
-      typeof piProfile
-    >;
-    const notAllowed = {
-      directory: "/work",
-      usages: [],
-      autoCompaction: true,
-      rateLimits: []
-    } as unknown as HostRecord<typeof piProfile>;
-
-    expect(() => buildSnapshot(piProfile, missingDirectory)).toThrow("pi requires directory");
-    expect(() => buildSnapshot(piProfile, notAllowed)).toThrow("pi does not allow rateLimits");
-  });
 });
 
 describe("HostRecord", () => {
+  it("requires only the directory", () => {
+    expectTypeOf<HostRecord["directory"]>().toEqualTypeOf<string>();
+    expectTypeOf<HostRecord["branch"]>().toEqualTypeOf<string | undefined>();
+    expectTypeOf<HostRecord["usages"]>().toEqualTypeOf<TokenUsage[] | undefined>();
+  });
+
+  it("accepts the record of every profile", () => {
+    expectTypeOf<ProfileRecord<typeof piProfile>>().toExtend<HostRecord>();
+    expectTypeOf<ProfileRecord<typeof claudeCodeProfile>>().toExtend<HostRecord>();
+  });
+});
+
+describe("ProfileRecord", () => {
   it("requires the required fields and allows the optional ones", () => {
-    expectTypeOf<HostRecord<typeof piProfile>>().toHaveProperty("directory");
-    expectTypeOf<HostRecord<typeof piProfile>["branch"]>().toEqualTypeOf<string | undefined>();
-    expectTypeOf<HostRecord<typeof piProfile>["autoCompaction"]>().toEqualTypeOf<boolean>();
+    expectTypeOf<ProfileRecord<typeof piProfile>>().toHaveProperty("directory");
+    expectTypeOf<ProfileRecord<typeof piProfile>["branch"]>().toEqualTypeOf<string | undefined>();
+    expectTypeOf<ProfileRecord<typeof piProfile>["autoCompaction"]>().toEqualTypeOf<boolean>();
   });
 
   it("leaves out a field that is not allowed", () => {
-    expectTypeOf<HostRecord<typeof piProfile>>().not.toHaveProperty("rateLimits");
-    expectTypeOf<HostRecord<typeof claudeCodeProfile>>().not.toHaveProperty("branch");
-    expectTypeOf<HostRecord<typeof claudeCodeProfile>>().not.toHaveProperty("autoCompaction");
-  });
-
-  it("rejects a field that is not allowed when a harness builds the record", () => {
-    expect(() => {
-      buildSnapshot(piProfile, {
-        directory: "/",
-        usages: [],
-        autoCompaction: true,
-        // @ts-expect-error Pi gives no rate limits
-        rateLimits: []
-      });
-    }).toThrow("pi does not allow rateLimits");
+    expectTypeOf<ProfileRecord<typeof piProfile>>().not.toHaveProperty("rateLimits");
+    expectTypeOf<ProfileRecord<typeof claudeCodeProfile>>().not.toHaveProperty("branch");
+    expectTypeOf<ProfileRecord<typeof claudeCodeProfile>>().not.toHaveProperty("autoCompaction");
   });
 });
