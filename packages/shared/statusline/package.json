@@ -1,8 +1,8 @@
 {
-  "name": "@llm-artifacts/statusline-core",
+  "name": "@llm-artifacts/statusline",
   "version": "0.0.0",
   "private": true,
-  "description": "Formatting helpers that the Pi and Claude Code statuslines share",
+  "description": "The statusline library that the Pi and Claude Code statuslines share: it turns what a host reports into a row of styled segments",
   "license": "MIT",
   "type": "module",
   "exports": {

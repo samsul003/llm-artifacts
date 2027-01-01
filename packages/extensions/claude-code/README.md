@@ -12,7 +12,7 @@ A plugin test imports `claude-code/testing`, which only the engine provides, so 
 
 **Type-check**
 
-Claude Code publishes no types for the `claude-code` module that a plugin imports, and the repo does not carry the engine's own copy. `types/claude-code-api.d.ts` is written by hand and declares only what the plugins here use.
+Claude Code publishes no types for the `claude-code` module that a plugin imports, and the repo does not carry the engine's own copy. `claudeCodeApi.d.ts` is written by hand and declares only what the plugins here use.
 
 This folder holds the configs for every plugin:
 

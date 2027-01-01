@@ -19,7 +19,7 @@ CI finds the package through the workspace pattern `packages/extensions/*/*` in 
 
 **Share code between packages**
 
-Put code that two harnesses use in the private package `packages/shared/<topic>/`, such as `packages/shared/statusline/`, and import it by its name, such as `@llm-artifacts/statusline-core`. Do not list it in `dependencies`: the bundle holds its code, and a check fails otherwise. A harness loads one self-contained file, so the package needs a `build` script that bundles `src/` into `dist/` with Vite, and the harness loads the file from there.
+Put code that two harnesses use in the private package `packages/shared/<topic>/`, such as `packages/shared/statusline/`, and import it by its name, such as `@llm-artifacts/statusline`. Do not list it in `dependencies`: the bundle holds its code, and a check fails otherwise. A harness loads one self-contained file, so the package needs a `build` script that bundles `src/` into `dist/` with Vite, and the harness loads the file from there.
 
 The harness's `vite.config.ts` extends the one at the repo root, and each `build` script runs `vite build --config ../vite.config.ts`. Commit `dist/`. `npm run build:extensions` runs every `build` script, and CI fails if a committed bundle is out of date.
 

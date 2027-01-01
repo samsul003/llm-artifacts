@@ -1,6 +1,15 @@
 import type { OxlintConfig } from "oxlint";
 
-const forbiddenImports = (group: string, message: string) => ({ group: [group], message });
+function forbiddenImportsOf(
+  group: string[],
+  message: string
+): { group: string[]; message: string } {
+  return { group, message };
+}
+
+function forbiddenImports(group: string, message: string): { group: string[]; message: string } {
+  return forbiddenImportsOf([group], message);
+}
 
 const FORBIDDEN_CONSUMER_IMPORTS = {
   group: ["**/extensions/**", "**/skills/**"],
@@ -23,12 +32,45 @@ const FORBIDDEN_UPWARD_IMPORTS = forbiddenImports(
   "constants and types are the lowest layer and import no code above them"
 );
 
+const CORE_SRC = "packages/shared/statusline/src";
+
+// The layers of the statusline library, each with the layers it must not import.
+// `core/` imports no layer, and `adapter/` and `renderer/` never import each other.
+const LIBRARY_LAYERS: Record<string, string[]> = {
+  core: ["adapter", "renderer"],
+  adapter: ["renderer"],
+  renderer: ["adapter"]
+};
+
+/** The import rule of one library layer: it must not import the layers that LIBRARY_LAYERS lists for it. */
+function createLibraryLayerRule(
+  layer: string,
+  forbidden: string[]
+): NonNullable<OxlintConfig["rules"]> {
+  return {
+    "no-restricted-imports": [
+      "error",
+      {
+        patterns: [
+          FORBIDDEN_CONSUMER_IMPORTS,
+          forbiddenImportsOf(
+            forbidden.map(name => `**/${name}/**`),
+            `${layer}/ must not import ${forbidden.join(" or ")}/`
+          )
+        ]
+      }
+    ]
+  };
+}
+
 // A later override replaces the options of `no-restricted-imports` for its files, so each set lists them all
 const RULES = {
   everyFile: {
     // Imports. The compiler already checks `import type` and `export type`, through `verbatimModuleSyntax`
     "import/no-cycle": "error",
     "import/no-duplicates": "error",
+    // Also covers `export … from`, and a type import or export split from a value one of the same module
+    "no-duplicate-imports": ["error", { includeExports: true }],
     "import/first": "error",
     "import/no-self-import": "error",
     "typescript/no-import-type-side-effects": "error",
@@ -41,6 +83,8 @@ const RULES = {
     "no-array-constructor": "error",
     // Control flow
     eqeqeq: "error",
+    "default-case": "error",
+    "func-style": ["error", "declaration"],
     curly: ["error", "multi-line"],
     "no-nested-ternary": "error",
     "no-unneeded-ternary": "error",
@@ -50,13 +94,21 @@ const RULES = {
     // Types
     "typescript/no-explicit-any": "error",
     "typescript/no-non-null-assertion": "error",
-    // Comments and file names
-    "no-inline-comments": "error",
+    // A type error is fixed in the code, never silenced with a comment
+    "typescript/ban-ts-comment": [
+      "error",
+      { "ts-expect-error": true, "ts-ignore": true, "ts-nocheck": true, "ts-check": false }
+    ],
+    // File names
     "unicorn/filename-case": ["error", { case: "camelCase" }]
   },
   // `types/` and `constants/` keep kebab-case file names, every other folder uses camelCase
   kebabCaseFileNames: {
     "unicorn/filename-case": ["error", { case: "kebabCase" }]
+  },
+  // A component file is named like its component, which starts with a capital
+  pascalCaseFileNames: {
+    "unicorn/filename-case": ["error", { case: "pascalCase" }]
   },
   // Advisory: each prints a warning and does not fail the check
   advisory: {
@@ -121,6 +173,7 @@ const config: OxlintConfig = {
   rules: { ...RULES.everyFile, ...RULES.advisory },
   overrides: [
     { files: ["**/types/**", "**/constants/**"], rules: RULES.kebabCaseFileNames },
+    { files: ["**/components/*.tsx"], rules: RULES.pascalCaseFileNames },
     { files: ["**/*.test.ts", "**/*.test.tsx"], rules: RULES.testFiles },
     { files: ["tooling/*/*.ts"], rules: RULES.toolingTopLevel },
     {
@@ -128,6 +181,11 @@ const config: OxlintConfig = {
       rules: RULES.toolingConstantsAndTypes
     },
     { files: ["packages/shared/**/*.ts"], rules: RULES.sharedPackage },
+    // After the shared override, which these rules replace for their files
+    ...Object.entries(LIBRARY_LAYERS).map(([layer, forbidden]) => ({
+      files: [`${CORE_SRC}/${layer}/**/*.ts`],
+      rules: createLibraryLayerRule(layer, forbidden)
+    })),
     {
       files: ["packages/extensions/pi/**/*.ts", "packages/extensions/pi/**/*.tsx"],
       rules: RULES.piPackage

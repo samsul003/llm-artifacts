@@ -20,7 +20,7 @@ Every deliverable and every shared library is a workspace package under `package
 
 **Shared packages**
 
-- A shared package is private and is imported by its name, such as `@llm-artifacts/statusline-core`. Lint fails on a relative import of one.
+- A shared package is private and is imported by its name, such as `@llm-artifacts/statusline`. Lint fails on a relative import of one.
 - A publishable package bundles the code and does not list a shared package in `dependencies`.
 - Shared code imports no extension and no skill.
 - Two checks in the `test` job enforce the first two rules: `checkPackageVisibility` and `checkSharedDependencies`.

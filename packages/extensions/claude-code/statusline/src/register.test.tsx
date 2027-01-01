@@ -1,5 +1,9 @@
 import { expect, test } from "claude-code/testing";
-import { RATE_LIMIT_COLOR } from "./constants/index.ts";
+// A test file may import only "claude-code", so these repeat the level colors of the core
+const LEVEL_COLOR = {
+  HIGH: "#ffd75f",
+  CRITICAL: "#ff8700"
+} as const;
 
 const STATUS_LINE = {
   plugin: "cc-statusline",
@@ -53,30 +57,52 @@ test("draws no cost when the engine gives none", async ($, on) => {
   await ui.unmount();
 });
 
-test("draws no cost when the cost is 0", async ($, on) => {
+test("draws the cost when the cost is 0, since only Pi reports 0 for no price", async ($, on) => {
   on("session.cwd", () => ({ value: "/Users/me/llm-artifacts" }));
   on("session.model", () => ({ value: "claude-fable-5-1" }));
   on("session.usage", () => ({ value: { ...USAGE, cost: { usd: 0 } } }));
 
   const ui = await $.ui.mount(STATUS_LINE);
 
-  expect(await ui.find({ type: "Text", text: /\$/ })).toBe(undefined);
+  expect((await ui.find({ type: "Text", text: /\$/ }))?.text).toBe("~$0.00");
   await ui.unmount();
 });
 
-test("turns a rate limit orange from 75%", async ($, on) => {
+test("colors a rate limit by its level on the shared scale", async ($, on) => {
   on("session.cwd", () => ({ value: "/Users/me/llm-artifacts" }));
   on("session.model", () => ({ value: "claude-fable-5-1" }));
   on("session.usage", () => ({ value: USAGE }));
 
   const ui = await $.ui.mount(STATUS_LINE);
 
-  expect((await ui.find({ type: "Text", text: /^80%$/ }))?.props.color).toBe(
-    RATE_LIMIT_COLOR.WARNING
-  );
-  expect((await ui.find({ type: "Text", text: /^75%$/ }))?.props.color).toBe(
-    RATE_LIMIT_COLOR.NORMAL
-  );
+  expect((await ui.find({ type: "Text", text: /^80%$/ }))?.props.color).toBe(LEVEL_COLOR.CRITICAL);
+  expect((await ui.find({ type: "Text", text: /^75%$/ }))?.props.color).toBe(LEVEL_COLOR.HIGH);
+  await ui.unmount();
+});
+
+test("draws no rate limit whose kind has no label", async ($, on) => {
+  on("session.cwd", () => ({ value: "/Users/me/llm-artifacts" }));
+  on("session.model", () => ({ value: "claude-fable-5-1" }));
+  on("session.usage", () => ({
+    value: { ...USAGE, rateLimits: [{ kind: "monthly", percentUsed: 90 }] }
+  }));
+
+  const ui = await $.ui.mount(STATUS_LINE);
+
+  expect(await ui.find({ type: "Text", text: /^90%$/ })).toBe(undefined);
+  await ui.unmount();
+});
+
+test("draws the unknown icon while the token count is missing", async ($, on) => {
+  on("session.cwd", () => ({ value: "/Users/me/llm-artifacts" }));
+  on("session.model", () => ({ value: "claude-fable-5-1" }));
+  on("session.usage", () => ({
+    value: { ...USAGE, context: { window: 81_920 }, rateLimits: [] }
+  }));
+
+  const ui = await $.ui.mount(STATUS_LINE);
+
+  expect((await ui.find({ type: "Text", text: /∅/ }))?.text).toBe("∅/82k");
   await ui.unmount();
 });
 
@@ -88,6 +114,31 @@ test("draws the rate limit label in the default text color, like the tokens", as
   const ui = await $.ui.mount(STATUS_LINE);
 
   expect((await ui.find({ type: "Text", text: /5h:/ }))?.props.color).toBe(undefined);
+  await ui.unmount();
+});
+
+test("draws the folder and the model in their own hex colors", async ($, on) => {
+  on("session.cwd", () => ({ value: "/Users/me/llm-artifacts" }));
+  on("session.model", () => ({ value: "claude-fable-5-1" }));
+  on("session.usage", () => ({ value: { ...USAGE, rateLimits: [] } }));
+
+  const ui = await $.ui.mount(STATUS_LINE);
+
+  expect((await ui.find({ type: "Text", text: /llm-artifacts/ }))?.props.color).toBe("#afafff");
+  expect((await ui.find({ type: "Text", text: /claude-fable-5-1/ }))?.props.color).toBe("#87d7ff");
+  await ui.unmount();
+});
+
+test("draws the two sides in one box of the full width, the right side on the right edge", async ($, on) => {
+  on("session.cwd", () => ({ value: "/Users/me/llm-artifacts" }));
+  on("session.model", () => ({ value: "claude-fable-5-1" }));
+  on("session.usage", () => ({ value: { ...USAGE, rateLimits: [] } }));
+
+  const ui = await $.ui.mount(STATUS_LINE);
+  const box = await ui.find({ type: "Box" });
+
+  expect(box?.props.width).toBe(100);
+  expect(box?.props.justifyContent).toBe("space-between");
   await ui.unmount();
 });
 
@@ -124,5 +175,6 @@ test("adds up the tokens of every model request", async ($, on) => {
 
   expect((await ui.find({ type: "Text", text: /↑/ }))?.text).toBe("↑2.0k ↓1.0k");
   expect((await ui.find({ type: "Text", text: /♻/ }))?.text).toBe("♻4.0k ✔66.7%");
+  expect((await ui.find({ type: "Text", text: /♻/ }))?.props.dimColor).toBe(true);
   await ui.unmount();
 });

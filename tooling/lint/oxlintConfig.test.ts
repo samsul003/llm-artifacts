@@ -42,6 +42,16 @@ afterEach(() => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
+const CORE_SRC = "packages/shared/statusline/src";
+
+/** Two files of the statusline core: one that imports the other by the given specifier. */
+function coreImport(from: string, specifier: string, target: string): Record<string, string> {
+  return {
+    [`${CORE_SRC}/${from}`]: `import { x } from "${specifier}";\n\nexport const y = x;\n`,
+    [`${CORE_SRC}/${target}`]: "export const x = 1;\n"
+  };
+}
+
 describe("the Oxlint config", () => {
   const violations: [string, Record<string, string>, string][] = [
     [
@@ -175,6 +185,32 @@ describe("the Oxlint config", () => {
       "no-duplicates"
     ],
     [
+      "two exports from one module",
+      {
+        "tooling/release/m.ts": "export const a = 1;\nexport const b = 2;\n",
+        "tooling/release/index.ts": 'export { a } from "./m.ts";\nexport { b } from "./m.ts";\n'
+      },
+      "export is duplicated"
+    ],
+    [
+      "a type export split from a value export of one module",
+      {
+        "tooling/release/m.ts": "export const a = 1;\nexport type B = number;\n",
+        "tooling/release/index.ts":
+          'export { a } from "./m.ts";\nexport type { B } from "./m.ts";\n'
+      },
+      "export is duplicated"
+    ],
+    [
+      "an export from a module that is also imported",
+      {
+        "tooling/release/m.ts": "export const a = 1;\nexport const b = 2;\n",
+        "tooling/release/f.ts":
+          'import { a } from "./m.ts";\nexport { b } from "./m.ts";\nexport const c = a;\n'
+      },
+      "duplicated"
+    ],
+    [
       "an import after another statement",
       {
         "tooling/release/m.ts": "export const a = 1;\n",
@@ -276,9 +312,17 @@ describe("the Oxlint config", () => {
       "curly"
     ],
     [
-      "a comment at the end of a line",
-      { "tooling/release/cm.ts": "export const a = 1; // the answer\n" },
-      "no-inline-comments"
+      "a function stored in a constant",
+      { "tooling/release/fn.ts": "export const f = (a: number): number => a;\n" },
+      "func-style"
+    ],
+    [
+      "a switch without a default case",
+      {
+        "tooling/release/sw.ts":
+          "export function f(a: number): number {\n  switch (a) {\n    case 1:\n      return 1;\n  }\n  return 0;\n}\n"
+      },
+      "default-case"
     ],
     [
       "a kebab-case file name outside types and constants",
@@ -290,11 +334,36 @@ describe("the Oxlint config", () => {
       { "tooling/release/types/someType.ts": "export type SomeType = number;\n" },
       "filename-case"
     ],
+    [
+      "a camelCase file name in components",
+      { "packages/extensions/claude-code/y/src/components/paintX.tsx": "export const a = 1;\n" },
+      "filename-case"
+    ],
     ["the any type", { "tooling/release/any.ts": "export const a: any = 1;\n" }, "no-explicit-any"],
     [
       "a non-null assertion",
       { "tooling/release/nn.ts": "export const f = (a?: number): number => a!;\n" },
       "no-non-null-assertion"
+    ],
+    [
+      "a file of core/ importing adapter/",
+      coreImport("core/a.ts", "../adapter/index.ts", "adapter/index.ts"),
+      "core/ must not import adapter or renderer/"
+    ],
+    [
+      "a file of core/ importing renderer/",
+      coreImport("core/snapshot/a.ts", "../../renderer/index.ts", "renderer/index.ts"),
+      "core/ must not import adapter or renderer/"
+    ],
+    [
+      "a file of adapter/ importing renderer/",
+      coreImport("adapter/a.ts", "../renderer/index.ts", "renderer/index.ts"),
+      "adapter/ must not import renderer/"
+    ],
+    [
+      "a file of renderer/ importing adapter/",
+      coreImport("renderer/utils/a.ts", "../../adapter/index.ts", "adapter/index.ts"),
+      "renderer/ must not import adapter/"
     ]
   ];
 
@@ -310,18 +379,33 @@ describe("the Oxlint config", () => {
   it("passes on files that follow the rules", () => {
     writeFiles({
       "packages/shared/statusline/src/index.ts": "export const topic = 1;\n",
+      "packages/shared/statusline/src/constants/topic.ts": "export const TOPIC = 1;\n",
       "packages/shared/statusline/src/utils/ok.ts":
-        'import { topic } from "../index.ts";\n\nfunction helper(): number {\n  return 1;\n}\n\nexport function ok(): number {\n  return helper() + topic;\n}\n'
+        'import { TOPIC } from "../constants/topic.ts";\n\nfunction helper(): number {\n  return 1;\n}\n\nexport function ok(): number {\n  return helper() + TOPIC;\n}\n'
     });
 
     expect(runOxlint().status).toBe(0);
   });
 
-  const ifs = (count: number): string =>
-    Array.from({ length: count }, (_, i) => `  if (a > ${i}) {\n    r += 1;\n  }\n`).join("");
+  it("passes on layers of the statusline library that import only core/", () => {
+    writeFiles({
+      ...coreImport("adapter/a.ts", "../core/index.ts", "core/index.ts"),
+      ...coreImport("renderer/utils/a.ts", "../../core/index.ts", "core/index.ts"),
+      ...coreImport("core/view-model/a.ts", "../data-model/index.ts", "core/data-model/index.ts")
+    });
 
-  const longFunction = (lines: number): string =>
-    `export function f(a: number): number {\n  let r = a;\n${"  r += 1;\n".repeat(lines)}  return r;\n}\n`;
+    expect(runOxlint().status).toBe(0);
+  });
+
+  function ifs(count: number): string {
+    return Array.from({ length: count }, (_, i) => `  if (a > ${i}) {\n    r += 1;\n  }\n`).join(
+      ""
+    );
+  }
+
+  function longFunction(lines: number): string {
+    return `export function f(a: number): number {\n  let r = a;\n${"  r += 1;\n".repeat(lines)}  return r;\n}\n`;
+  }
 
   const warnings: [string, Record<string, string>, string][] = [
     [
@@ -374,6 +458,14 @@ describe("the Oxlint config", () => {
       "tooling/release/types/some-type.ts": "export type SomeType = number;\n",
       "tooling/release/constants/some-constant.ts": "export const SOME = 1;\n",
       "tooling/release/someScript.ts": "export const some = 1;\n"
+    });
+
+    expect(runOxlint().status).toBe(0);
+  });
+
+  it("passes on a PascalCase file name in components", () => {
+    writeFiles({
+      "packages/extensions/claude-code/y/src/components/PaintX.tsx": "export const a = 1;\n"
     });
 
     expect(runOxlint().status).toBe(0);

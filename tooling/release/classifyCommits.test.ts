@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import { RELEASE_TYPE } from "./constants/index.ts";
 import type { ReleaseType } from "./types/index.ts";
@@ -41,11 +41,12 @@ describe("classifyCommits", () => {
 // The command-line tests keep plain strings on purpose: they pin the exact text the
 // workflow shell reads, so a changed constant value would fail them.
 describe("classify-commits command line", () => {
-  const run = (input: string) =>
-    spawnSync("node", ["tooling/release/classifyCommits.ts"], {
+  function run(input: string): SpawnSyncReturns<string> {
+    return spawnSync("node", ["tooling/release/classifyCommits.ts"], {
       input,
       encoding: "utf8"
     });
+  }
 
   it("reads subjects from stdin and prints the bump", () => {
     const result = run("fix: a\nfeat: b\n");

@@ -11,7 +11,7 @@
     "jsxFactory": "h",
     "jsxFragmentFactory": "Fragment"
   },
-  "include": ["types", "*/src", "*/types"],
+  "include": ["claudeCodeApi.d.ts", "*/src", "*/types"],
   "exclude": ["*/src/**/*.test.tsx", ".tsbuild"],
   "references": [{ "path": "../../shared/statusline/tsconfig.source.json" }]
 }
